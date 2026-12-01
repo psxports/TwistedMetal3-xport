@@ -1,73 +1,77 @@
 #include "game_draft_signatures.h"
+#include <string.h>
 
 /* Unverified C draft, no equivalence or build claim */
 
 uint32 sub_8004A66C(void)
 {
-    FUNCTION_MARKER(0x8004A66Cu, "SCUS_942.49");
+    FUNCTION_MARKER(0x8004A66C, "SCUS_942.49");
     sub_8004A5A0();
-    sub_8004A5D8(0x80089894u);
-    return sub_8004A5D8(0x80089898u);
+    sub_8004A5D8(0x80089894);
+    return sub_8004A5D8(0x80089898);
 }
 
-uint32 sub_80049F50(uint32 a1)
+uint32 sub_80049F50(uint32 *cursor)
 {
-    FUNCTION_MARKER(0x80049F50u, "SCUS_942.49");
-    uint32 result = r_u32(a1) + 1u;
-    if ((r_u32(a1) & 3u) != 0u)
+    FUNCTION_MARKER(0x80049F50, "SCUS_942.49");
+    uint32 value = *cursor;
+    uint32 result = value + 1;
+    while ((value & 3) != 0)
     {
-        do
-        {
-            w_u32(a1, result);
-        } while ((result++ & 3u) != 0u);
+        *cursor = result;
+        value = result;
+        result = value + 1;
     }
     return result;
 }
 
-void sub_80038A10(uint32 a1)
+/* sound-object destructor; the factory cleanup consumer discards its result */
+void sub_80038A10(uint32 object)
 {
-    FUNCTION_MARKER(0x80038A10u, "SCUS_942.49");
-    sint32 value = (sint32)r_u32(a1 + 8u);
-    /* Cleanup caller discards the volatile return register */
-    if (value >= 0)
-        sub_80040804((uint32)value);
+    FUNCTION_MARKER(0x80038A10, "SCUS_942.49");
+    sint32 voice = r_s32(object + 8);
+    if (voice >= 0)
+        sub_80040804(voice);
 }
 
-uint32 sub_8004A4E4(uint32 a1, uint32 a2)
+uint32 sub_8004A4E4(uint32 header, uint32 node)
 {
-    FUNCTION_MARKER(0x8004A4E4u, "SCUS_942.49");
-    if (a2 == 0u)
-        return 0u;
-    for (;;)
+    FUNCTION_MARKER(0x8004A4E4, "SCUS_942.49");
+    while (node != 0)
     {
-        if (a2 == a1)
-            return 1u;
-        a2 = r_u32(a2 + 8u);
-        if (a2 == 0u)
-            return 0u;
+        if (node == header)
+            return 1;
+        node = r_u32(node + 8);
     }
+    return 0;
 }
 
-uint32 sub_8002E668(uint32 a1)
+/* original 0x8002E668, complete MIPS and updater callback ABI reviewed */
+void sub_8002E668(uint32 object)
 {
-    FUNCTION_MARKER(0x8002E668u, "SCUS_942.49");
-    uint32 table = r_u32(a1 + 156u);
-    /* The descriptor update receives the same object in A0 */
-    return tm3_draft_indirect(r_u32(table + 8u), 1u, a1);
+    FUNCTION_MARKER(0x8002E668, "SCUS_942.49");
+    uint32 descriptor = r_u32(object + 156);
+    uint32 callback = r_u32(descriptor + 8);
+    draft_indirect(callback, 1, object);
 }
 
+/* Original SCUS_942.49 0x80039FD4, complete MIPS and pseudocode reviewed */
 uint32 sub_80039FD4(void)
 {
-    FUNCTION_MARKER(0x80039FD4u, "SCUS_942.49");
-    uint32 value = r_u32(0x80089da0u) * 1103515245u + 12345u;
-    w_u32(0x80089da0u, value);
-    return (value >> 16) & 0x7fffu;
+    FUNCTION_MARKER(0x80039FD4, "SCUS_942.49");
+    uint32 value = r_u32(0x80089DA0) * 1103515245 + 12345;
+    w_u32(0x80089DA0, value);
+    return (value >> 16) & 0x7FFF;
 }
 
 uint32 sub_80052978(void)
 {
-    FUNCTION_MARKER(0x80052978u, "SCUS_942.49");
-    return (sint32)(r_u32(0x800d28b8u) + r_u32(0x800d28bcu) + r_u32(0x800d2968u)) >= 2;
+    FUNCTION_MARKER(0x80052978, "SCUS_942.49");
+    uint32 players = r_u32(0x800D28B8);
+    uint32 others = r_u32(0x800D28BC);
+    uint32 extra = r_u32(0x800D2968);
+    uint32 total = players + others + extra;
+    return (sint32)total >= 2;
 }
 
 uint32 sub_8005ADC4(uint32 a1, uint32 a2)
@@ -88,10 +92,10 @@ uint32 sub_8005AD94(uint32 a1, uint32 a2)
     return value;
 }
 
-uint32 sub_80020608(uint32 a1, uint32 a2, uint32 a3, uint32 a4)
+uint32 sub_80020608(uint32 base, uint32 offset, uint32 addend, sint32 factor)
 {
-    FUNCTION_MARKER(0x80020608u, "SCUS_942.49");
-    return sub_800205A4(a1 + a3, a2, a4);
+    FUNCTION_MARKER(0x80020608, "SCUS_942.49");
+    return sub_800205A4(base + addend, offset, factor);
 }
 
 uint32 sub_800607C4(void)
@@ -100,41 +104,43 @@ uint32 sub_800607C4(void)
     return sub_800607E4(0u);
 }
 
-uint32 sub_8002C0F8(uint32 a1, uint32 a2)
+uint32 sub_8002C0F8(uint32 vehicle, uint32 pickup)
 {
-    FUNCTION_MARKER(0x8002C0F8u, "SCUS_942.49");
-    return sub_8002C050(a1, a2, 0u);
+    FUNCTION_MARKER(0x8002C0F8, "SCUS_942.49");
+    return sub_8002C050(vehicle, pickup, 0);
 }
 
-uint32 sub_80040DA8(uint32 a1, uint32 a2)
+uint32 sub_80040DA8(uint32 owner, sint32 sample)
 {
-    FUNCTION_MARKER(0x80040DA8u, "SCUS_942.49");
-    return sub_80040D40(a1, a2, a2);
+    FUNCTION_MARKER(0x80040DA8, "SCUS_942.49");
+    return sub_80040D40(owner, sample, sample);
 }
 
-uint32 sub_8002C138(uint32 a1, uint32 a2)
+uint32 sub_8002C138(uint32 vehicle, uint32 pickup)
 {
-    FUNCTION_MARKER(0x8002C138u, "SCUS_942.49");
-    return sub_8002C050(a1, a2, 1u);
+    FUNCTION_MARKER(0x8002C138, "SCUS_942.49");
+    return sub_8002C050(vehicle, pickup, 1);
 }
 
-uint32 sub_8004A1CC(uint32 a1, uint32 a2)
+uint32 sub_8004A1CC(uint32 node, uint32 list)
 {
-    FUNCTION_MARKER(0x8004A1CCu, "SCUS_942.49");
-    w_u32(a1 + 4u, 0u);
-    uint32 result = r_u32(a2);
-    uint32 empty = r_u32(a2) == 0u;
-    w_u32(a1 + 8u, r_u32(a2));
-    if (!empty)
-        w_u32(result + 4u, a1);
-    w_u32(a2, a1);
-    return result;
+    FUNCTION_MARKER(0x8004A1CC, "SCUS_942.49");
+    uint32 head;
+    w_u32(node + 4, 0);
+    head = r_u32(list);
+    w_u32(node + 8, head);
+    if (head != 0)
+        w_u32(head + 4, node);
+    w_u32(list, node);
+    return head;
 }
 
-uint32 sub_800266B4(uint32 a1, uint32 a2)
+/* Select the base matrix for the matching vehicle attachment */
+uint32 sub_800266B4(uint32 vehicle, uint32 selector)
 {
-    FUNCTION_MARKER(0x800266B4u, "SCUS_942.49");
-    return a2 == r_u32(a1 + 4384u) + 4u ? 0x1f800080u : 0u;
+    FUNCTION_MARKER(0x800266B4, "SCUS_942.49");
+    uint32 attachment = r_u32(vehicle + 4384);
+    return selector == attachment + 4 ? 0x1F800080 : 0;
 }
 
 void sub_80056444(void)
@@ -143,10 +149,10 @@ void sub_80056444(void)
     xport_bios_exit_critical();
 }
 
-uint32 sub_80040388(uint32 a1)
+uint32 sub_80040388(uint32 sample)
 {
-    FUNCTION_MARKER(0x80040388u, "SCUS_942.49");
-    return (uint32)(sint32)(sint16)r_u16(16u * a1 + 0x800d1fe8u + 4u);
+    FUNCTION_MARKER(0x80040388, "SCUS_942.49");
+    return r_s16(0x800D1FEC + sample * 16);
 }
 
 uint32 sub_8005AE74(uint32 a1)
@@ -176,22 +182,22 @@ uint32 sub_8005AE54(uint32 a1)
 
 uint32 sub_80040AD8(void)
 {
-    FUNCTION_MARKER(0x80040AD8u, "SCUS_942.49");
-    uint32 result = r_u32(0x80089834u);
-    w_u32(0x80089830u, r_u32(0x80089834u));
-    return result;
+    FUNCTION_MARKER(0x80040AD8, "SCUS_942.49");
+    uint32 count = r_u32(0x80089834);
+    w_u32(0x80089830, count);
+    return count;
 }
 
 uint32 sub_800435F0(void)
 {
-    FUNCTION_MARKER(0x800435F0u, "SCUS_942.49");
-    return r_u32(0x80089858u) - 1u;
+    FUNCTION_MARKER(0x800435F0, "SCUS_942.49");
+    return r_u32(0x80089858) - 1;
 }
 
 uint32 sub_80039FC8(void)
 {
-    FUNCTION_MARKER(0x80039FC8u, "SCUS_942.49");
-    return r_u32(0x80089780u);
+    FUNCTION_MARKER(0x80039FC8, "SCUS_942.49");
+    return r_u32(0x80089780);
 }
 
 void sub_80040898(uint32 a1)
@@ -200,156 +206,191 @@ void sub_80040898(uint32 a1)
     w_u32(0x8008982cu, a1);
 }
 
-void sub_80025F0C(uint32 a1, uint32 a2)
+/* Select the vehicle damage appearance */
+void sub_80025F0C(uint32 vehicle, uint32 damaged)
 {
-    FUNCTION_MARKER(0x80025F0Cu, "SCUS_942.49");
-    w_u32(a1 + 52u, a2);
+    FUNCTION_MARKER(0x80025F0C, "SCUS_942.49");
+    w_u32(vehicle + 52, damaged);
 }
 
-void sub_80027A50()
+/* Original SCUS_942.49 0x80027A50, reviewed empty return body */
+void sub_80027A50(void)
 {
-    FUNCTION_MARKER(0x80027A50u, "SCUS_942.49");
-    /* Original function has no body */
+    FUNCTION_MARKER(0x80027A50, "SCUS_942.49");
 }
 
-void sub_80015904()
+/* Original SCUS_942.49 0x80015904, reviewed empty return body */
+void sub_80015904(void)
 {
-    FUNCTION_MARKER(0x80015904u, "SCUS_942.49");
-    /* Original function has no body */
+    FUNCTION_MARKER(0x80015904, "SCUS_942.49");
 }
 
-uint32 sub_8003E0FC(uint32 a1)
+uint32 sub_8003E0FC(uint32 resource)
 {
-    FUNCTION_MARKER(0x8003E0FCu, "SCUS_942.49");
-    uint32 base = a1 != 0u ? a1 : 0x8008980cu;
-    w_u32(0x80089de0u, base);
-    w_u32(0x80089de4u, base + 8u);
-    w_u32(0x80089de8u, base + 8u + 176u * r_u8(base));
-    w_u32(0x80089dd8u, r_u32(0x80089de8u) + (r_u8(base + 1u) << 7));
-    uint32 result = 196u * r_u8(base + 2u);
-    w_u32(0x80089ddcu, r_u32(0x80089dd8u) + result);
-    return result;
+    FUNCTION_MARKER(0x8003E0FC, "SCUS_942.49");
+    uint32 header;
+    uint32 cursor;
+    uint32 size;
+    w_u32(0x80089DE0, resource ? resource : 0x8008980C);
+    header = r_u32(0x80089DE0);
+    cursor = header + 8;
+    w_u32(0x80089DE4, cursor);
+    cursor += r_u8(header) * 176;
+    w_u32(0x80089DE8, cursor);
+    cursor += r_u8(header + 1) * 128;
+    w_u32(0x80089DD8, cursor);
+    size = r_u8(header + 2) * 196;
+    w_u32(0x80089DDC, cursor + size);
+    return size;
 }
 
-uint32 sub_8001A8C4(uint32 a1, uint32 a2, uint32 a3)
+/* Original SCUS_942.49 0x8001A8C4, complete MIPS and pseudocode reviewed */
+uint32 sub_8001A8C4(uint32 vehicle, uint32 target, uint32 metadata)
 {
-    FUNCTION_MARKER(0x8001A8C4u, "SCUS_942.49");
-    for (sint32 i = (sint32)r_u32(0x800d2e98u) - 1; i >= 0; --i)
-        w_u32(r_u32(a1 + 3440u) + (uint32)i * 4u, 0u);
-    uint32 old = r_u32(a1 + 3684u);
-    if (old != 0u)
-        w_u8(old + 3700u, r_u8(old + 3700u) - 1u);
-    w_u32(a1 + 3684u, a2);
-    w_u32(a1 + 3688u, a3);
-    uint32 result;
-    if (a2 != 0u)
+    FUNCTION_MARKER(0x8001A8C4, "SCUS_942.49");
+    uint32 index = r_u32(0x800D2E98) - 1;
+    if ((sint32)index >= 0)
     {
-        w_u8(a2 + 3700u, r_u8(a2 + 3700u) + 1u);
-        result = r_u16(r_u32(a1 + 3684u) + 3386u);
+        do
+        {
+            uint32 offset = index << 2;
+            uint32 table = r_u32(vehicle + 3440);
+            index -= 1;
+            w_u32(table + offset, 0);
+        } while ((sint32)index >= 0);
+    }
+    uint32 old_target = r_u32(vehicle + 3684);
+    if (old_target)
+    {
+        uint32 users = r_u8(old_target + 3700);
+        w_u8(old_target + 3700, users - 1);
+    }
+    w_u32(vehicle + 3684, target);
+    w_u32(vehicle + 3688, metadata);
+    uint32 result;
+    if (target)
+    {
+        uint32 users = r_u8(target + 3700);
+        w_u8(target + 3700, users + 1);
+        uint32 current_target = r_u32(vehicle + 3684);
+        result = r_u16(current_target + 3386);
     }
     else
-        result = 0xffffffffu;
-    w_u16(a1 + 3702u, result);
+        result = 0xFFFFFFFF;
+    w_u16(vehicle + 3702, result);
     return result;
 }
 
-void sub_8001C2E0(uint32 a1)
+/* Original SCUS_942.49 0x8001C2E0, complete MIPS and pseudocode reviewed */
+void sub_8001C2E0(uint32 vehicle)
 {
-    FUNCTION_MARKER(0x8001C2E0u, "SCUS_942.49");
-    sint32 saved = (sint16)r_u16(a1 + 3702u);
-    if (saved >= 0)
+    FUNCTION_MARKER(0x8001C2E0, "SCUS_942.49");
+    sint32 saved_node = r_s16(vehicle + 3702);
+    if (saved_node < 0)
+        return;
+    uint32 target = r_u32(vehicle + 3684);
+    sint32 target_node = r_s16(target + 3386);
+    if (target_node < 0 || target_node == saved_node)
+        return;
+    if (sub_8001BD70(vehicle, target_node))
     {
-        sint32 current = (sint16)r_u16(r_u32(a1 + 3684u) + 3386u);
-        if (current >= 0 && current != saved && sub_8001BD70(a1, (uint32)current))
-            w_u16(a1 + 3702u, r_u16(r_u32(a1 + 3684u) + 3386u));
+        target = r_u32(vehicle + 3684);
+        uint32 current_node = r_u16(target + 3386);
+        w_u16(vehicle + 3702, current_node);
     }
 }
 
-uint32 sub_80034750(uint32 a1, uint32 a2)
+uint32 sub_80034750(uint32 object)
 {
-    FUNCTION_MARKER(0x80034750u, "SCUS_942.49");
-    for (uint32 i = 0u; i < 16u; ++i)
+    FUNCTION_MARKER(0x80034750, "SCUS_942.49");
+    for (uint32 index = 0; index < 16; ++index)
     {
-        uint32 object = r_u32(a1 + 40u + i * 4u);
-        if (object != 0u)
-            sub_8004A570(object);
+        uint32 child = r_u32(object + 40 + (index << 2));
+        if (child)
+            sub_8004A570(child);
     }
-    uint32 object = r_u32(a1 + 4u);
-    if (object != 0u)
-        sub_8004A570(object);
-    if (r_u32(a1) == 0u)
+    uint32 voice = r_u32(object + 4);
+    if (voice)
+        sub_8004A570(voice);
+    if (!r_u32(object))
     {
-        w_u8(0x80089d20u, 255u);
-        w_u8(0x80089d21u, 255u);
-        w_u8(0x80089d22u, 255u);
-        w_u32(0x80089838u, 0u);
+        w_u8(0x80089D20, 255);
+        w_u8(0x80089D21, 255);
+        w_u8(0x80089D22, 255);
+        w_u32(0x80089838, 0);
     }
-    return 255u;
+    return 255;
 }
 
-uint32 sub_8004A914(uint32 a1)
+uint32 sub_8004A914(uint32 object)
 {
-    FUNCTION_MARKER(0x8004A914u, "SCUS_942.49");
-    uint32 result = sub_8004A874(a1);
-    uint32 node = result;
-    if (node != 0u)
+    FUNCTION_MARKER(0x8004A914, "SCUS_942.49");
+    uint32 result = sub_8004A874(object);
+    uint32 cell = result;
+
+    if (cell != 0)
     {
-        if (r_u32(node + 12u) == 0u && r_u32(node + 16u) == 0u)
+        if (r_u32(cell + 12) == 0 && r_u32(cell + 16) == 0)
         {
-            uint32 head = r_u32(0x8008989cu);
-            w_u32(0x8008989cu, node);
-            w_u32(node + 20u, head);
+            uint32 head = r_u32(0x8008989C);
+            w_u32(0x8008989C, cell);
+            w_u32(cell + 20, head);
         }
-        if (r_u32(a1 + 44u) != 0u)
+        if (r_u32(object + 44) != 0)
         {
-            w_u32(a1 + 12u, r_u32(node + 12u));
-            w_u32(node + 12u, a1);
+            uint32 head = r_u32(cell + 12);
+            w_u32(object + 12, head);
+            w_u32(cell + 12, object);
         }
-        result = r_u32(a1 + 36u);
-        if (result != 0u)
+        result = r_u32(object + 36);
+        if (result != 0)
         {
-            result = r_u32(node + 16u);
-            w_u32(a1 + 16u, result);
-            w_u32(node + 16u, a1);
+            result = r_u32(cell + 16);
+            w_u32(object + 16, result);
+            w_u32(cell + 16, object);
         }
     }
     return result;
 }
 
-uint32 sub_8004AF28(uint32 a1, uint32 a2)
+uint32 sub_8004AF28(uint32 vehicle, uint32 projectile)
 {
-    FUNCTION_MARKER(0x8004AF28u, "SCUS_942.49");
-    if (r_u16(a2 + 106u) == 0u)
-        return sub_8004AAD4(a1, a2);
-    uint32 vector = a1 + 1556u;
-    if (r_u32(a2 + 160u) != a1 || r_u32(a2 + 148u) >= 16u)
+    FUNCTION_MARKER(0x8004AF28, "SCUS_942.49");
+    if (r_u16(projectile + 106) == 0)
+        return sub_8004AAD4(vehicle, projectile);
+    if (r_u32(projectile + 160) != vehicle || r_u32(projectile + 148) >= 16)
     {
-        w_u32(a2 + 88u, a1);
-        uint32 x = r_u32(vector), y = r_u32(vector + 4u), z = r_u32(vector + 8u);
-        w_u32(a2 + 92u, x);
-        w_u32(a2 + 96u, y);
-        w_u32(a2 + 100u, z);
+        w_u32(projectile + 88, vehicle);
+        uint32 x = r_u32(vehicle + 1556);
+        uint32 y = r_u32(vehicle + 1560);
+        uint32 z = r_u32(vehicle + 1564);
+        w_u32(projectile + 92, x);
+        w_u32(projectile + 96, y);
+        w_u32(projectile + 100, z);
     }
-    return 1u;
+    return 1;
 }
 
-uint32 sub_800205A4(uint32 a1, uint32 a2, uint32 a3)
+uint32 sub_800205A4(sint32 left, uint32 offset, sint32 factor)
 {
-    FUNCTION_MARKER(0x800205A4u, "SCUS_942.49");
-    sint32 value = (sint32)sub_80015684(a1, a3, 18u);
-    if (value == 0)
-        return (a2 != 0u) << 18;
-    sint32 scaled = (sint32)sub_80015684(0u - a2, (uint32)(0x40000000 / value), 12u);
-    return scaled >= 0 ? (uint32)scaled : 0x40000u;
+    FUNCTION_MARKER(0x800205A4, "SCUS_942.49");
+    sint32 value = sub_80015684(left, factor, 18);
+    if (!value)
+        return (offset != 0) << 18;
+    sint32 negated_offset = 0 - offset;
+    sint32 reciprocal = 0x40000000 / value;
+    sint32 scaled = sub_80015684(negated_offset, reciprocal, 12);
+    return scaled >= 0 ? scaled : 0x40000;
 }
 
-uint32 sub_80015684(uint32 a1, uint32 a2, uint32 a3)
+/* Original SCUS_942.49 0x80015684, complete MIPS and pseudocode reviewed */
+uint32 sub_80015684(sint32 left, sint32 right, uint32 shift)
 {
-    FUNCTION_MARKER(0x80015684u, "SCUS_942.49");
-    sint64 product = (sint64)(sint32)a1 * (sint32)a2;
-    uint32 low = (uint32)product, high = (uint32)((uint64)product >> 32);
-    uint32 shifted_low = low >> ((a3 - 1u) & 31u);
-    return ((shifted_low >> 1u) | (high << ((32u - a3) & 31u))) + (shifted_low & 1u);
+    FUNCTION_MARKER(0x80015684, "SCUS_942.49");
+    uint64 product = (sint64)left * right;
+    uint32 low = (uint32)product >> ((shift - 1) & 31);
+    uint32 high = (uint32)(product >> 32) << ((32 - shift) & 31);
+    return ((low >> 1) | high) + (low & 1);
 }
 
 uint32 sub_80015764(uint32 a1, uint32 a2, uint32 a3)
@@ -376,326 +417,334 @@ uint32 sub_80015764(uint32 a1, uint32 a2, uint32 a3)
         y = z;
         z = t;
     }
-    /* TODO Preserve original abs and signed-add overflow behavior during integration */
+    /* Keep INT_MIN signed during sorting and wrap the final additions */
     return (uint32)z + (uint32)(y / 2) + (uint32)(x / 4);
 }
 
-uint32 sub_80013A90(uint32 a1, uint32 a2)
+/* Original SCUS_942.49 0x80013A90, complete MIPS and pseudocode reviewed */
+uint32 sub_80013A90(const uint32 *vector, const uint16 *normal)
 {
-    FUNCTION_MARKER(0x80013A90u, "SCUS_942.49");
-    sint64 product = (sint64)(sint32)TM3_DRAFT_U32(a1) * (sint16)TM3_DRAFT_U16(a2) + (sint64)(sint32)TM3_DRAFT_U32(a1 + 4u) * (sint16)TM3_DRAFT_U16(a2 + 2u) + (sint64)(sint32)TM3_DRAFT_U32(a1 + 8u) * (sint16)TM3_DRAFT_U16(a2 + 4u);
-    return (uint32)(product >> 12) + (((uint32)product >> 11) & 1u);
+    FUNCTION_MARKER(0x80013A90, "SCUS_942.49");
+    sint32 x = (sint32)vector[0];
+    sint32 nx = (sint16)normal[0];
+    sint32 y = (sint32)vector[1];
+    sint32 ny = (sint16)normal[1];
+    sint32 z = (sint32)vector[2];
+    sint32 nz = (sint16)normal[2];
+    sint64 dot = (sint64)x * nx + (sint64)y * ny + (sint64)z * nz;
+    uint32 result = dot >> 12;
+    uint32 rounding = ((uint32)dot >> 11) & 1;
+    if (result == 0x7FFFFFFF && rounding)
+        xport_mips_overflow_exception(0x80013B14);
+    return result + rounding;
 }
 
 uint32 sub_80040028(void)
 {
-    FUNCTION_MARKER(0x80040028u, "SCUS_942.49");
+    FUNCTION_MARKER(0x80040028, "SCUS_942.49");
+    uint32 frame;
     sub_8005D214();
-    for (uint32 i = 0u; i < 4u; ++i)
-        sub_8005FA24(0u);
-    sub_8005D468(0u, 0u);
-    for (uint32 i = 0u; i < 4u; ++i)
-        sub_8005FA24(0u);
-    return 0u;
+    for (frame = 0; frame < 4; ++frame)
+        VSync(0);
+    sub_8005D468(0, 0);
+    for (frame = 0; frame < 4; ++frame)
+        VSync(0);
+    return 0;
 }
 
-uint32 sub_8003177C(uint32 a1, uint32 a2)
+/* Original SCUS_942.49 0x8003177C, complete MIPS and pseudocode reviewed */
+uint32 sub_8003177C(uint32 vehicle, uint32 mode)
 {
-    FUNCTION_MARKER(0x8003177Cu, "SCUS_942.49");
-    uint32 object = r_u32(a1 + 4256u);
-    if (object != 0u)
+    FUNCTION_MARKER(0x8003177C, "SCUS_942.49");
+    uint32 object = r_u32(vehicle + 4256);
+    if (object)
     {
         sub_8002DEA4(object);
-        w_u32(a1 + 4256u, 0u);
+        w_u32(vehicle + 4256, 0);
     }
     else
-        w_u32(a1 + 4256u, sub_80033754(a1, r_u32(a1 + 3968u), a2));
-    return r_u32(a1 + 4256u);
+    {
+        uint32 weapon = r_u32(vehicle + 3968);
+        uint32 created = sub_80033754(vehicle, weapon, mode);
+        w_u32(vehicle + 4256, created);
+    }
+    return r_u32(vehicle + 4256);
 }
 
 uint32 sub_8003E7D4(void)
 {
-    FUNCTION_MARKER(0x8003E7D4u, "SCUS_942.49");
-    for (uint32 i = 0u, record = 0x800d1c20u; i < 8u; ++i, record += 28u)
+    FUNCTION_MARKER(0x8003E7D4, "SCUS_942.49");
+    uint32 i;
+    for (i = 0; i < 8; ++i)
     {
-        w_u8(record, 0u);
-        w_u8(record + 1u, 0u);
-        w_u8(record + 2u, 0u);
-        w_u32(record + 4u, 0xffffffffu);
-        w_u32(record + 8u, 0xffffffffu);
-        w_u32(record + 12u, 0xffffffffu);
-        w_u32(record + 16u, 0xffffffffu);
-        w_u16(record + 24u, 0u);
-        w_u32(record + 20u, 0u);
-        w_u16(record + 26u, 255u);
+        uint32 record = 0x800D1C20 + i * 28;
+        w_u8(record, 0);
+        w_u8(record + 1, 0);
+        w_u8(record + 2, 0);
+        w_u32(record + 4, 0xFFFFFFFF);
+        w_u32(record + 8, 0xFFFFFFFF);
+        w_u32(record + 12, 0xFFFFFFFF);
+        w_u32(record + 16, 0xFFFFFFFF);
+        w_u16(record + 24, 0);
+        w_u32(record + 20, 0);
+        w_u16(record + 26, 255);
     }
-    return 0u;
+    return 0;
 }
 
-uint32 sub_8004A1EC(uint32 a1, uint32 a2)
+uint32 sub_8004A1EC(uint32 node, uint32 list)
 {
-    FUNCTION_MARKER(0x8004A1ECu, "SCUS_942.49");
-    uint32 previous = r_u32(a1 + 4u);
-    if (previous != 0u)
-        w_u32(previous + 8u, r_u32(a1 + 8u));
-    uint32 next = r_u32(a1 + 8u);
-    if (next != 0u)
-        w_u32(next + 4u, r_u32(a1 + 4u));
-    uint32 result = r_u32(a2);
-    if (r_u32(a2) == a1)
+    FUNCTION_MARKER(0x8004A1EC, "SCUS_942.49");
+    uint32 previous = r_u32(node + 4);
+    uint32 next, value, head;
+    if (previous != 0)
     {
-        result = r_u32(a1 + 8u);
-        w_u32(a2, result);
+        next = r_u32(node + 8);
+        w_u32(previous + 8, next);
     }
-    return result;
+    next = r_u32(node + 8);
+    if (next != 0)
+    {
+        value = r_u32(node + 4);
+        w_u32(next + 4, value);
+    }
+    head = r_u32(list);
+    if (head == node)
+    {
+        head = r_u32(node + 8);
+        w_u32(list, head);
+    }
+    return head;
 }
 
-uint32 sub_80061764(uint32 a1, uint32 a2)
+/* reviewed SDK boundary: SpuWrite */
+uint32 sub_80061764(uint32 source, uint32 bytes)
 {
-    FUNCTION_MARKER(0x80061764u, "SCUS_942.49");
-    uint32 count = a2 > 0x7eff0u ? 520176u : a2;
-    sub_80061188(a1, count);
-    if (r_u32(0x80087c80u) == 0u)
-        w_u32(0x80087c7cu, 0u);
-    return count;
+    FUNCTION_MARKER(0x80061764, "SCUS_942.49");
+    uint32 count = bytes > 0x7EFF0 ? 0x7EFF0 : bytes;
+    return SpuWrite(psx_addr(source, count), count);
 }
 
-uint32 sub_80028A3C(uint32 a1)
+/* Original SCUS_942.49 0x80028A3C, complete MIPS and pseudocode reviewed */
+uint32 sub_80028A3C(uint32 links)
 {
-    FUNCTION_MARKER(0x80028A3Cu, "SCUS_942.49");
-    sub_80028B0C(a1);
-    for (uint32 i = 0u; i < 4u; ++i)
-        sub_8004A570(r_u32(a1 + (i + 1u) * 4u));
-    return 0u;
+    FUNCTION_MARKER(0x80028A3C, "SCUS_942.49");
+    sub_80028B0C(links);
+    for (uint32 index = 0; index < 4; ++index)
+        sub_8004A570(r_u32(links + 4 + (index << 2)));
+    return 0;
 }
 
 uint32 sub_800452C4(void)
 {
-    FUNCTION_MARKER(0x800452C4u, "SCUS_942.49");
-    if (r_u32(0x800d2f2cu) == 0u)
+    FUNCTION_MARKER(0x800452C4, "SCUS_942.49");
+    uint32 selection = r_u32(0x800D2F2C);
+    if (!selection)
         return sub_800451B0();
-    if (r_u32(0x800d2f2cu) == 1u)
+    if (selection == 1)
         return sub_8004524C();
-    return 1u;
+    return 1;
 }
 
-uint32 sub_80033CB4(uint32 a1)
+uint32 sub_80033CB4(uint32 vehicle)
 {
-    FUNCTION_MARKER(0x80033CB4u, "SCUS_942.49");
-    uint32 kind = r_u32(a1 + 3968u);
-    return kind == 5u || kind == 8u || kind == 11u || (kind == 15u && r_u32(a1 + 4372u) == 0x800321f4u);
+    FUNCTION_MARKER(0x80033CB4, "SCUS_942.49");
+    uint32 weapon = r_u32(vehicle + 3968);
+    return weapon == 5 || weapon == 8 || weapon == 11 || (weapon == 15 && r_u32(vehicle + 4372) == 0x800321F4);
 }
 
-uint32 sub_800565A4(uint32 a1, uint32 a2, uint32 a3)
+/* reviewed SDK comparison boundary for positive-sized settings blocks */
+uint32 sub_800565A4(uint32 first, uint32 second, uint32 bytes)
 {
-    FUNCTION_MARKER(0x800565A4u, "SCUS_942.49");
-    for (;;)
+    FUNCTION_MARKER(0x800565A4, "SCUS_942.49");
+    return memcmp(psx_addr(first, bytes), psx_addr(second, bytes), bytes);
+}
+
+uint32 sub_800347F8(uint32 object)
+{
+    FUNCTION_MARKER(0x800347F8, "SCUS_942.49");
+    uint32 vacant = 0xFFFFFFFF;
+    for (uint32 index = 0; index < 16; ++index)
     {
-        uint32 value = r_u8(a1++);
-        if (value != r_u8(a2))
-            break;
-        --a3;
-        ++a2;
-        if ((sint32)a3 <= 0)
-            return 0u;
-    }
-    return r_u8(a1 - 1u) - r_u8(a2);
-}
-
-uint32 sub_800347F8(uint32 a1)
-{
-    FUNCTION_MARKER(0x800347F8u, "SCUS_942.49");
-    uint32 result = 0xffffffffu;
-    for (uint32 i = 0u; i < 16u; ++i, a1 += 4u)
-    {
-        uint32 object = r_u32(a1 + 40u);
-        if (object != 0u)
+        uint32 child = r_u32(object + 40 + (index << 2));
+        if (child)
         {
-            if (r_u32(object + 68u) == 0u)
-                return i;
+            if (!r_u32(child + 68))
+                return index;
         }
         else
-            result = i;
+            vacant = index;
     }
-    return result;
+    return vacant;
 }
 
-uint32 sub_800470DC(uint32 a1)
+uint32 sub_800470DC(uint32 vehicle)
 {
-    FUNCTION_MARKER(0x800470DCu, "SCUS_942.49");
-    if ((sint32)r_u32(0x800d340cu) <= 0)
-        return 0u;
-    uint32 pointer = 0x800d2e88u;
-    for (uint32 i = 1u;; ++i, pointer += 4u)
+    FUNCTION_MARKER(0x800470DC, "SCUS_942.49");
+    sint32 count = r_s32(0x800D340C);
+    for (uint32 index = 0; (sint32)index < count; ++index)
     {
-        if (r_u32(pointer + 1424u) == a1)
-            return 1u;
-        if ((sint32)i >= (sint32)r_u32(0x800d340cu))
-            return 0u;
+        if (r_u32(0x800D3418 + index * 4) == vehicle)
+            return 1;
     }
+    return 0;
 }
 
-uint32 sub_8002F774(uint32 a1)
+/* Original SCUS_942.49 0x8002F774, complete MIPS and pseudocode reviewed */
+uint32 sub_8002F774(uint32 object)
 {
-    FUNCTION_MARKER(0x8002F774u, "SCUS_942.49");
-    uint32 result = sub_800470DC(r_u32(a1 + 36u));
-    return result == 0u ? sub_8004A570(a1) : result;
+    FUNCTION_MARKER(0x8002F774, "SCUS_942.49");
+    uint32 result = sub_800470DC(r_u32(object + 36));
+    return result ? result : sub_8004A570(object);
 }
 
-uint32 sub_8001AE3C(uint32 a1)
+/* Original SCUS_942.49 0x8001AE3C, complete MIPS and pseudocode reviewed */
+uint32 sub_8001AE3C(uint32 vehicle)
 {
-    FUNCTION_MARKER(0x8001AE3Cu, "SCUS_942.49");
-    if ((sint16)r_u16(a1 + 3386u) >= 0)
-        return 0u;
-    if (r_u32(a1 + 3324u) == 0u)
-        w_u32(a1 + 3324u, r_u32(a1 + 3320u));
-    return 0x8001d390u;
-}
-
-uint32 sub_8004A0BC(uint32 a1, uint32 a2)
-{
-    FUNCTION_MARKER(0x8004A0BCu, "SCUS_942.49");
-    uint32 count = r_u32(a1 + 4u);
-    uint32 result = a1 + count * 8u;
-    if (result == a2)
+    FUNCTION_MARKER(0x8001AE3C, "SCUS_942.49");
+    if (r_s16(vehicle + 3386) >= 0)
+        return 0;
+    if (!r_u32(vehicle + 3324))
     {
-        w_u32(a1 + 4u, count + r_u32(a2 + 4u));
-        result = r_u32(a2);
-        w_u32(a1, r_u32(a2));
+        uint32 callback = r_u32(vehicle + 3320);
+        w_u32(vehicle + 3324, callback);
+    }
+    return 0x8001D390;
+}
+
+uint32 sub_8004A0BC(uint32 block, uint32 next)
+{
+    FUNCTION_MARKER(0x8004A0BC, "SCUS_942.49");
+    uint32 units = r_u32(block + 4);
+    uint32 result = block + (units << 3);
+    if (result == next)
+    {
+        uint32 next_units = r_u32(next + 4);
+        w_u32(block + 4, units + next_units);
+        result = r_u32(next);
+        w_u32(block, result);
     }
     else
-        w_u32(a1, a2);
+        w_u32(block, next);
     return result;
 }
 
 uint32 sub_80053E14(void)
 {
-    FUNCTION_MARKER(0x80053E14u, "SCUS_942.49");
-    uint32 result;
-    if (r_u32(0x800d295cu) != 0u || (result = r_u32(0x800d296cu)) == 0u)
+    FUNCTION_MARKER(0x80053E14, "SCUS_942.49");
+    uint32 controller;
+    uint32 value;
+
+    if (r_u32(0x800D295C) == 0)
     {
-        uint32 index = r_u32(0x80089becu);
-        uint32 slot = index * 4u + 0x800d28b8u + 24u;
-        uint32 value = sub_8004EB10(r_u32(slot), 0u, 15u, 1u);
-        uint32 first = r_u32(0x80089becu), second = r_u32(0x80089becu);
-        w_u32(r_u32(0x80089becu) * 4u + 0x800d28b8u + 24u, value);
-        return sub_80053A3C(first, second);
+        uint32 linked = r_u32(0x800D296C);
+        if (linked)
+            return linked;
     }
-    return result;
+    controller = r_u32(0x80089BEC);
+    value = sub_8004EB10(r_u32(0x800D28D0 + 4 * controller), 0, 15, 1);
+    controller = r_u32(0x80089BEC);
+    w_u32(0x800D28D0 + 4 * controller, value);
+    return sub_80053A3C(controller, controller);
 }
 
-uint32 sub_80065CEC(uint32 a1)
+uint32 sub_8002647C(uint32 object, uint32 unused, uint32 descriptor)
 {
-    FUNCTION_MARKER(0x80065CECu, "SCUS_942.49");
-    /* TODO Resolve the original allocator function pointer during integration */
-    uint32 result = tm3_draft_indirect(r_u32(0x80087dc4u), 1u, a1);
-    uint32 buffer = r_u32(a1 + 60u);
-    w_u32(0x80087e2cu, result);
-    w_u8(buffer, 0u);
-    return sub_80064BA0(a1, 0xfffffffeu);
+    FUNCTION_MARKER(0x8002647C, "SCUS_942.49");
+    sint32 x = r_s16(descriptor + 16);
+    sint32 y = r_s16(descriptor + 18);
+    sint32 z = r_s16(descriptor + 20);
+    w_u32(0x1F8000B4, x);
+    w_u32(0x1F8000B8, y);
+    w_u32(0x1F8000BC, z);
+    sub_800143B0(r_u32(object + 4384), 0x1F8000A0);
+    sub_8005B614(0x1F800080, 0x1F8000A0, 0x1F8000A0);
+    return 0x1F8000A0;
 }
 
-uint32 sub_80065E0C(uint32 a1)
+uint32 sub_80026554(uint32 object, uint32 unused, uint32 descriptor)
 {
-    FUNCTION_MARKER(0x80065E0Cu, "SCUS_942.49");
-    if (r_u32(0x80087e2cu) != 0u)
-    {
-        /* TODO Resolve the original allocator function pointer */
-        tm3_draft_indirect(r_u32(0x80087dc4u), 1u, r_u32(a1 + 12u) + 480u);
-        tm3_draft_indirect(r_u32(0x80087dc4u), 1u, r_u32(a1 + 12u) + 720u);
-    }
-    uint32 mode = r_u8(a1 + 55u) == 0u ? r_u32(0x80087df8u) & 255u : 0u;
-    sint32 result = (sint32)sub_80064DB0(a1, mode);
-    if (result >= 0)
-    {
-        uint32 count = 2u * ((uint32)result & 15u);
-        w_u32(0x80087e24u, count);
-        result = 0;
-        if (r_u32(0x80087e24u) == 0u)
-            w_u32(0x80087e24u, 32u);
-    }
-    return (uint32)result;
+    FUNCTION_MARKER(0x80026554, "SCUS_942.49");
+    sint32 x = r_s16(descriptor + 16);
+    sint32 y = r_s16(descriptor + 18);
+    sint32 z = r_s16(descriptor + 20);
+    w_u32(0x1F8000B4, x);
+    w_u32(0x1F8000B8, y);
+    w_u32(0x1F8000BC, z);
+    sub_8001434C(r_u32(object + 4384), (MATRIX *)psx_addr(0x1F8000A0, 32));
+    sub_8005B614(0x1F800080, 0x1F8000A0, 0x1F8000A0);
+    return 0x1F8000A0;
 }
 
-uint32 sub_8002647C(uint32 a1, uint32 a2, uint32 a3)
+uint32 sub_8002662C(uint32 object, uint32 kind, uint32 position)
 {
-    FUNCTION_MARKER(0x8002647Cu, "SCUS_942.49");
-    w_u32(0x1f8000b4u, (uint32)(sint32)(sint16)r_u16(a3 + 16u));
-    w_u32(0x1f8000b8u, (uint32)(sint32)(sint16)r_u16(a3 + 18u));
-    w_u32(0x1f8000bcu, (uint32)(sint32)(sint16)r_u16(a3 + 20u));
-    sub_800143B0(r_u32(a1 + 4384u), 0x1f8000a0u);
-    /* TODO Native GTE SDK argument bridge */
-    sub_8005B614(0x1f800080u, 0x1f8000a0u, 0x1f8000a0u);
-    return 0x1f8000a0u;
-}
-
-uint32 sub_80026554(uint32 a1, uint32 a2, uint32 a3)
-{
-    FUNCTION_MARKER(0x80026554u, "SCUS_942.49");
-    w_u32(0x1f8000b4u, (uint32)(sint32)(sint16)r_u16(a3 + 16u));
-    w_u32(0x1f8000b8u, (uint32)(sint32)(sint16)r_u16(a3 + 18u));
-    w_u32(0x1f8000bcu, (uint32)(sint32)(sint16)r_u16(a3 + 20u));
-    sub_8001434C(r_u32(a1 + 4384u), 0x1f8000a0u);
-    /* TODO Native GTE SDK argument bridge */
-    sub_8005B614(0x1f800080u, 0x1f8000a0u, 0x1f8000a0u);
-    return 0x1f8000a0u;
-}
-
-uint32 sub_8002662C(uint32 a1, uint32 a2, uint32 a3)
-{
-    FUNCTION_MARKER(0x8002662Cu, "SCUS_942.49");
-    uint32 source = a1 + (a2 == 4u ? 308u : 228u);
-    uint32 destination = a2 == 4u ? 0x1f8000a0u : 0x1f8000c0u;
-    sint32 x = (sint16)r_u16(a3 + 16u), y = (sint16)r_u16(a3 + 18u), z = (sint16)r_u16(a3 + 20u);
-    sint32 offset = (sint8)r_u8(source + 19u);
-    w_u32(destination + 20u, (uint32)x);
-    w_u32(destination + 24u, (uint32)(y + offset));
-    w_u32(destination + 28u, (uint32)z);
-    sub_800142E4((uint32)(sint32)(sint16)r_u16(source + 44u), destination);
-    /* TODO Native GTE SDK argument bridge */
-    sub_8005B614(0x1f800080u, destination, destination);
+    FUNCTION_MARKER(0x8002662C, "SCUS_942.49");
+    uint32 source = object + (kind == 4 ? 308 : 228);
+    uint32 destination = kind == 4 ? 0x1F8000A0 : 0x1F8000C0;
+    sint32 x = r_s16(position + 16);
+    sint32 y = r_s16(position + 18);
+    sint32 offset = r_s8(source + 19);
+    sint32 z = r_s16(position + 20);
+    w_u32(destination + 20, x);
+    w_u32(destination + 24, y + offset);
+    w_u32(destination + 28, z);
+    sub_800142E4(r_s16(source + 44), destination);
+    sub_8005B614(0x1F800080, destination, destination);
     return destination;
 }
 
-uint32 sub_80043858(uint32 a1)
+uint32 sub_80043858(uint32 command)
 {
-    FUNCTION_MARKER(0x80043858u, "SCUS_942.49");
-    uint32 parameter = a1;
-    uint8 saved = (uint8)a1;
+    FUNCTION_MARKER(0x80043858, "SCUS_942.49");
+    uint8 code = command;
     for (;;)
     {
-        uint32 result = sub_8005D4D0(parameter, 0u, 0u);
-        if (result != 0u)
+        uint32 result = sub_8005D4D0(code, 0, 0);
+        if (result)
             return result;
         sub_8005D214();
-        sub_8005D468(0u, 0u);
-        sub_8005FA24(30u);
-        parameter = (parameter & 0xffffff00u) | saved;
+        sub_8005D468(0, 0);
+        sub_8005FA24(30);
     }
 }
 
 uint32 sub_8003FEFC(uint32 output, uint32 target)
 {
+    FUNCTION_MARKER(0x8003FEFC, "SCUS_942.49");
     sint32 closest = 0x7FFFFFFF;
-    FUNCTION_MARKER(0x8003FEFCu, "SCUS_942.49");
-    w_u32(output, (uint32)(sint16)r_u16(0x8008981Cu));
-    w_u32(output + 4u, (uint32)(sint16)r_u16(0x8008981Eu));
-    w_u32(output + 8u, (uint32)(sint16)r_u16(0x80089820u));
-    for (uint32 i = 0u; i < 128u; ++i)
+    sint32 initial_x = r_s16(0x8008981C);
+    sint32 initial_y = r_s16(0x8008981E);
+    sint32 initial_z = r_s16(0x80089820);
+    uint32 index;
+
+    w_u32(output, initial_x);
+    w_u32(output + 4, initial_y);
+    w_u32(output + 8, initial_z);
+    for (index = 0; index < 128; ++index)
     {
-        uint32 table = r_u32(0x80089C98u), point = table + 0x2400u + 8u * i;
-        if (r_u8(point + 6u) == 1u)
+        uint32 table = r_u32(0x80089C98);
+        uint32 point = table + 0x2400 + index * 8;
+        if (r_u8(point + 6) == 1)
         {
-            sint32 distance = (sint32)sub_80015764(r_u32(target) - (uint32)(sint16)r_u16(point), r_u32(target + 4u) - (uint32)(sint16)r_u16(point + 2u), r_u32(target + 8u) - (uint32)(sint16)r_u16(point + 4u));
+            uint32 target_x = r_u32(target);
+            uint32 target_y = r_u32(target + 4);
+            sint32 point_x = r_s16(point);
+            uint32 target_z = r_u32(target + 8);
+            sint32 point_y = r_s16(point + 2);
+            sint32 point_z = r_s16(point + 4);
+            sint32 distance = sub_80015764(target_x - point_x, target_y - point_y, target_z - point_z);
             if (distance < closest)
             {
-                point = r_u32(0x80089C98u) + 0x2400u + 8u * i;
+                point = r_u32(0x80089C98) + 0x2400 + index * 8;
+                point_x = r_s16(point);
+                point_y = r_s16(point + 2);
+                point_z = r_s16(point + 4);
                 closest = distance;
-                w_u32(output, (uint32)(sint16)r_u16(point));
-                w_u32(output + 4u, (uint32)(sint16)r_u16(point + 2u));
-                w_u32(output + 8u, (uint32)(sint16)r_u16(point + 4u));
+                w_u32(output, point_x);
+                w_u32(output + 4, point_y);
+                w_u32(output + 8, point_z);
             }
         }
     }
-    return 0u;
+    return 0;
 }

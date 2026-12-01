@@ -1,702 +1,702 @@
 #include "game_draft_support.h"
 #include "game_draft_signatures.h"
 
-/* Unverified draft; TODO items require later review */
+/* Original SCUS_942.49 0x8002C334, complete MIPS and pseudocode reviewed */
 uint32 sub_8002C334(void)
 {
-    FUNCTION_MARKER(0x8002C334u, "SCUS_942.49");
-    if (TM3_DRAFT_U32(0x800896F0u))
+    FUNCTION_MARKER(0x8002C334, "SCUS_942.49");
+    if (r_u32(0x800896F0))
     {
-        TM3_DRAFT_U16(0x8008A980u) = 300;
-        TM3_DRAFT_U16(0x8008A990u) = 500;
-        TM3_DRAFT_U16(0x8008A99Cu) = 130;
-        TM3_DRAFT_U16(0x8008A982u) = 400;
-        TM3_DRAFT_U16(0x8008A98Au) = 400;
-        TM3_DRAFT_U16(0x8008A99Eu) = 400;
-        TM3_DRAFT_U16(0x8008A9A2u) = 700;
-        TM3_DRAFT_U16(0x8008A984u) = 800;
-        TM3_DRAFT_U16(0x8008A986u) = 200;
-        TM3_DRAFT_U16(0x8008A988u) = 600;
-        TM3_DRAFT_U16(0x8008A98Cu) = 80;
-        TM3_DRAFT_U16(0x8008A98Eu) = 200;
-        TM3_DRAFT_U16(0x8008A992u) = 0;
-        TM3_DRAFT_U16(0x8008A994u) = 0;
-        TM3_DRAFT_U16(0x8008A996u) = 0;
-        TM3_DRAFT_U16(0x8008A998u) = 0;
-        TM3_DRAFT_U16(0x8008A99Au) = 0;
-        TM3_DRAFT_U16(0x8008A9A0u) = 200;
-        TM3_DRAFT_U16(0x8008A9A4u) = 1000;
-        TM3_DRAFT_U16(0x8008A9A6u) = 600;
-        TM3_DRAFT_U16(0x8008A9A8u) = 300;
-        TM3_DRAFT_U16(0x8008A9AAu) = 340;
-        TM3_DRAFT_U16(0x8008A9ACu) = 600;
-        TM3_DRAFT_U16(0x8008A9AEu) = 340;
-        TM3_DRAFT_U16(0x8008A9B0u) = 800;
-        TM3_DRAFT_U16(0x8008A9B6u) = 1000;
-        TM3_DRAFT_U16(0x8008A9BCu) = 140;
-        TM3_DRAFT_U32(0x800896F0u) = 0;
-        TM3_DRAFT_U16(0x8008A9B2u) = 2000;
-        TM3_DRAFT_U16(0x8008A9B4u) = 0;
-        TM3_DRAFT_U16(0x8008A9B8u) = 100;
-        TM3_DRAFT_U16(0x8008A9BAu) = 0;
-        TM3_DRAFT_U16(0x8008A9BEu) = 0;
-        TM3_DRAFT_U16(0x8008A9C0u) = 800;
-        TM3_DRAFT_U16(0x8008A9CCu) = 1600;
-        TM3_DRAFT_U16(0x8008A9CEu) = 2400;
-        TM3_DRAFT_U16(0x8008A9C2u) = 0;
-        TM3_DRAFT_U16(0x8008A9C4u) = 0;
-        TM3_DRAFT_U16(0x8008A9C6u) = 0;
-        TM3_DRAFT_U16(0x8008A9C8u) = 0;
-        TM3_DRAFT_U16(0x8008A9CAu) = 0;
-        TM3_DRAFT_U16(0x8008A9D0u) = 800;
-        TM3_DRAFT_U16(0x8008A9D2u) = 100;
-        TM3_DRAFT_U16(0x8008A9D4u) = 0;
-        TM3_DRAFT_U16(0x8008A9D6u) = 1024;
-        TM3_DRAFT_U16(0x8008A9D8u) = 2000;
-        TM3_DRAFT_U16(0x8008A9DAu) = 2000;
-        TM3_DRAFT_U16(0x8008A9DCu) = 2000;
-        TM3_DRAFT_U16(0x8008A9DEu) = 2000;
-        TM3_DRAFT_U16(0x8008AA68u) = 0;
-        TM3_DRAFT_U16(0x8008AA6Au) = 0;
-        TM3_DRAFT_U16(0x8008AA6Cu) = 0;
-        TM3_DRAFT_U16(0x8008AA6Eu) = 0;
-        TM3_DRAFT_U16(0x8008AA70u) = 0;
-        TM3_DRAFT_U16(0x8008AA72u) = 0;
-        TM3_DRAFT_U16(0x8008AA74u) = 0;
-        TM3_DRAFT_U16(0x8008AA76u) = 0;
-        TM3_DRAFT_U16(0x8008AA78u) = 0;
-        TM3_DRAFT_U16(0x8008AA7Au) = 0;
-        TM3_DRAFT_U16(0x8008AA7Cu) = 0;
-        TM3_DRAFT_U16(0x8008AA7Eu) = 0;
-        TM3_DRAFT_U16(0x8008AA80u) = 0;
-        TM3_DRAFT_U16(0x8008AA82u) = 0;
-        TM3_DRAFT_U16(0x8008AA84u) = 0;
-        TM3_DRAFT_U16(0x8008AA86u) = 1;
-        TM3_DRAFT_U16(0x8008AA88u) = 0;
-        TM3_DRAFT_U16(0x8008AA8Au) = 0;
-        TM3_DRAFT_U16(0x8008AA8Cu) = 0;
-        TM3_DRAFT_U16(0x8008AA8Eu) = 0;
-        TM3_DRAFT_U16(0x8008AA90u) = 1;
-        TM3_DRAFT_U16(0x8008AA92u) = 1;
-        TM3_DRAFT_U16(0x8008AA94u) = 0;
-        TM3_DRAFT_U16(0x8008AA96u) = 1;
-        TM3_DRAFT_U16(0x8008AB80u) = 0;
-        TM3_DRAFT_U16(0x8008AB9Cu) = 90;
-        TM3_DRAFT_U16(0x8008AB82u) = 0;
-        TM3_DRAFT_U16(0x8008AB84u) = 0;
-        TM3_DRAFT_U16(0x8008AB86u) = 0;
-        TM3_DRAFT_U16(0x8008AB88u) = 0;
-        TM3_DRAFT_U16(0x8008AB8Au) = 0;
-        TM3_DRAFT_U16(0x8008AB8Cu) = 0;
-        TM3_DRAFT_U16(0x8008AB8Eu) = 0;
-        TM3_DRAFT_U16(0x8008AB90u) = 0;
-        TM3_DRAFT_U16(0x8008AB92u) = 0;
-        TM3_DRAFT_U16(0x8008AB94u) = 0;
-        TM3_DRAFT_U16(0x8008AB96u) = 0;
-        TM3_DRAFT_U16(0x8008AB98u) = 0;
-        TM3_DRAFT_U16(0x8008AB9Au) = 0;
-        TM3_DRAFT_U16(0x8008AB9Eu) = 180;
-        TM3_DRAFT_U16(0x8008ABA0u) = 0;
-        TM3_DRAFT_U16(0x8008ABA2u) = 0;
-        TM3_DRAFT_U16(0x8008ABA4u) = 0;
-        TM3_DRAFT_U16(0x8008ABA6u) = 120;
-        TM3_DRAFT_U16(0x8008ABA8u) = 160;
-        TM3_DRAFT_U16(0x8008ABAAu) = 160;
-        TM3_DRAFT_U16(0x8008ABACu) = 160;
-        TM3_DRAFT_U16(0x8008ABAEu) = 180;
-        TM3_DRAFT_U32(0x8008AC50u) = 6000;
-        TM3_DRAFT_U32(0x8008AC5Cu) = 4600;
-        TM3_DRAFT_U32(0x8008AC54u) = 6000;
-        TM3_DRAFT_U32(0x8008AC58u) = 6000;
-        TM3_DRAFT_U32(0x8008AC60u) = 5466;
-        TM3_DRAFT_U32(0x8008AC70u) = 4363;
-        TM3_DRAFT_U32(0x8008AC78u) = 7000;
-        TM3_DRAFT_U32(0x8008AC9Cu) = 4096;
-        TM3_DRAFT_U32(0x8008AC64u) = 5000;
-        TM3_DRAFT_U32(0x8008AC68u) = 10000;
-        TM3_DRAFT_U32(0x8008AC6Cu) = 6000;
-        TM3_DRAFT_U32(0x8008AC74u) = 5000;
-        TM3_DRAFT_U32(0x8008AC7Cu) = 5000;
-        TM3_DRAFT_U32(0x8008AC80u) = 5000;
-        TM3_DRAFT_U32(0x8008AC84u) = 5000;
-        TM3_DRAFT_U32(0x8008AC88u) = 5000;
-        TM3_DRAFT_U32(0x8008AC8Cu) = 5000;
-        TM3_DRAFT_U32(0x8008AC90u) = 5000;
-        TM3_DRAFT_U32(0x8008AC94u) = 5000;
-        TM3_DRAFT_U32(0x8008AC98u) = 5000;
-        TM3_DRAFT_U32(0x8008ACA0u) = 5000;
-        TM3_DRAFT_U32(0x8008ACA4u) = 4000;
-        TM3_DRAFT_U32(0x8008ACA8u) = 5000;
-        TM3_DRAFT_U32(0x8008ACACu) = 6000;
-        TM3_DRAFT_U32(0x8008ABF0u) = 0x2000;
-        TM3_DRAFT_U32(0x8008ABF4u) = 0x2000;
-        TM3_DRAFT_U32(0x8008ABF8u) = 0x2000;
-        TM3_DRAFT_U32(0x8008ABFCu) = 0x2000;
-        TM3_DRAFT_U32(0x8008AC00u) = 0x4000;
-        TM3_DRAFT_U32(0x8008AC04u) = 0;
-        TM3_DRAFT_U32(0x8008AC08u) = 0x2000;
-        TM3_DRAFT_U32(0x8008AC0Cu) = 0x2000;
-        TM3_DRAFT_U32(0x8008AC10u) = 0x2000;
-        TM3_DRAFT_U32(0x8008AC14u) = 0x2000;
-        TM3_DRAFT_U32(0x8008AC18u) = 0x2000;
-        TM3_DRAFT_U32(0x8008AC1Cu) = 0x2000;
-        TM3_DRAFT_U32(0x8008AC20u) = 0x2000;
-        TM3_DRAFT_U32(0x8008AC24u) = 0x2000;
-        TM3_DRAFT_U32(0x8008AC28u) = 0x2000;
-        TM3_DRAFT_U32(0x8008AC2Cu) = 0x2000;
-        TM3_DRAFT_U32(0x8008AC30u) = 0x2000;
-        TM3_DRAFT_U32(0x8008AC34u) = 0x2000;
-        TM3_DRAFT_U32(0x8008AC38u) = 0x2000;
-        TM3_DRAFT_U32(0x8008AC3Cu) = 0x2000;
-        TM3_DRAFT_U32(0x8008AC40u) = 10000;
-        TM3_DRAFT_U32(0x8008AC44u) = 0x2000;
-        TM3_DRAFT_U32(0x8008AC48u) = 0x2000;
-        TM3_DRAFT_U32(0x8008AC4Cu) = 0x2000;
-        TM3_DRAFT_U16(0x8008A760u) = 0;
-        TM3_DRAFT_U16(0x8008A762u) = 0;
-        TM3_DRAFT_U16(0x8008A764u) = 0;
-        TM3_DRAFT_U16(0x8008A766u) = 0;
-        TM3_DRAFT_U16(0x8008A768u) = 0;
-        TM3_DRAFT_U16(0x8008A76Au) = 80;
-        TM3_DRAFT_U16(0x8008A76Cu) = 0;
-        TM3_DRAFT_U16(0x8008A76Eu) = 0;
-        TM3_DRAFT_U16(0x8008A770u) = 0;
-        TM3_DRAFT_U16(0x8008A772u) = 0;
-        TM3_DRAFT_U16(0x8008A774u) = 0;
-        TM3_DRAFT_U16(0x8008A776u) = 0;
-        TM3_DRAFT_U16(0x8008A778u) = 0;
-        TM3_DRAFT_U16(0x8008A77Au) = 0;
-        TM3_DRAFT_U16(0x8008A77Cu) = 0;
-        TM3_DRAFT_U16(0x8008A77Eu) = 0;
-        TM3_DRAFT_U16(0x8008A780u) = 0;
-        TM3_DRAFT_U16(0x8008A782u) = 0;
-        TM3_DRAFT_U16(0x8008A784u) = 0;
-        TM3_DRAFT_U16(0x8008A786u) = 0;
-        TM3_DRAFT_U16(0x8008A788u) = 0;
-        TM3_DRAFT_U16(0x8008A78Au) = 0;
-        TM3_DRAFT_U16(0x8008A78Cu) = 0;
-        TM3_DRAFT_U16(0x8008A78Eu) = 0;
-        TM3_DRAFT_U16(0x8008AAD8u) = 0;
-        TM3_DRAFT_U16(0x8008AADAu) = 0;
-        TM3_DRAFT_U16(0x8008AADCu) = 0;
-        TM3_DRAFT_U16(0x8008AADEu) = 0;
-        TM3_DRAFT_U16(0x8008AAE0u) = 0;
-        TM3_DRAFT_U16(0x8008AAE2u) = 0;
-        TM3_DRAFT_U16(0x8008AAE4u) = 0;
-        TM3_DRAFT_U16(0x8008AAE6u) = 0;
-        TM3_DRAFT_U16(0x8008AAE8u) = 0;
-        TM3_DRAFT_U16(0x8008AAEAu) = 0;
-        TM3_DRAFT_U16(0x8008AAECu) = 0;
-        TM3_DRAFT_U16(0x8008AAEEu) = 0;
-        TM3_DRAFT_U16(0x8008AAF0u) = 0;
-        TM3_DRAFT_U16(0x8008AAF2u) = 0;
-        TM3_DRAFT_U16(0x8008AAF4u) = 0;
-        TM3_DRAFT_U16(0x8008AAF6u) = 0;
-        TM3_DRAFT_U16(0x8008AAF8u) = 0;
-        TM3_DRAFT_U16(0x8008AAFAu) = 0;
-        TM3_DRAFT_U16(0x8008AAFCu) = 0;
-        TM3_DRAFT_U16(0x8008AAFEu) = 0;
-        TM3_DRAFT_U16(0x8008AB00u) = 0;
-        TM3_DRAFT_U16(0x8008AB02u) = 0;
-        TM3_DRAFT_U16(0x8008AB04u) = 0;
-        TM3_DRAFT_U16(0x8008AB06u) = 0;
-        TM3_DRAFT_U16(0x8008AB08u) = 0;
-        TM3_DRAFT_U16(0x8008AB10u) = -2048;
-        TM3_DRAFT_U16(0x8008AB16u) = -1600;
-        TM3_DRAFT_U16(0x8008AB18u) = -3320;
-        TM3_DRAFT_U16(0x8008AB0Au) = 0;
-        TM3_DRAFT_U16(0x8008AB0Cu) = 0;
-        TM3_DRAFT_U16(0x8008AB0Eu) = 0;
-        TM3_DRAFT_U16(0x8008AB12u) = 0;
-        TM3_DRAFT_U16(0x8008AB14u) = 0;
-        TM3_DRAFT_U16(0x8008AB1Au) = 0;
-        TM3_DRAFT_U16(0x8008AB1Cu) = 0;
-        TM3_DRAFT_U16(0x8008AB2Au) = -1760;
-        TM3_DRAFT_U16(0x8008AB1Eu) = 0;
-        TM3_DRAFT_U16(0x8008AB20u) = 0;
-        TM3_DRAFT_U16(0x8008AB22u) = 0;
-        TM3_DRAFT_U16(0x8008AB24u) = 0;
-        TM3_DRAFT_U16(0x8008AB26u) = 0;
-        TM3_DRAFT_U16(0x8008AB28u) = 0;
-        TM3_DRAFT_U16(0x8008AB2Cu) = 0;
-        TM3_DRAFT_U16(0x8008AB2Eu) = 0;
-        TM3_DRAFT_U16(0x8008AB30u) = 0;
-        TM3_DRAFT_U16(0x8008AB32u) = -512;
-        TM3_DRAFT_U16(0x8008AB34u) = 0;
-        TM3_DRAFT_U16(0x8008AB36u) = -512;
-        TM3_DRAFT_U16(0x8008AB38u) = 0;
-        TM3_DRAFT_U16(0x8008AB3Au) = 0;
-        TM3_DRAFT_U16(0x8008AB3Cu) = 0;
-        TM3_DRAFT_U16(0x8008AB3Eu) = 0;
-        TM3_DRAFT_U16(0x8008AB40u) = 0;
-        TM3_DRAFT_U16(0x8008AB42u) = 0;
-        TM3_DRAFT_U16(0x8008AB44u) = 0;
-        TM3_DRAFT_U16(0x8008AB46u) = 0;
-        TM3_DRAFT_U16(0x8008AB48u) = 0;
-        TM3_DRAFT_U16(0x8008AB4Au) = 0;
-        TM3_DRAFT_U16(0x8008AB4Cu) = 0;
-        TM3_DRAFT_U16(0x8008AB4Eu) = 0;
-        TM3_DRAFT_U16(0x8008AB50u) = 0;
-        TM3_DRAFT_U16(0x8008AB52u) = 0;
-        TM3_DRAFT_U16(0x8008AB54u) = 0;
-        TM3_DRAFT_U16(0x8008AB56u) = 0;
-        TM3_DRAFT_U16(0x8008AB58u) = 0;
-        TM3_DRAFT_U16(0x8008AB5Au) = 0;
-        TM3_DRAFT_U16(0x8008AB5Cu) = 0;
-        TM3_DRAFT_U16(0x8008AB5Eu) = 0;
-        TM3_DRAFT_U16(0x8008AB60u) = 0;
-        TM3_DRAFT_U16(0x8008AB62u) = 0;
-        TM3_DRAFT_U16(0x8008AB64u) = 0;
-        TM3_DRAFT_U16(0x8008AB66u) = 0;
-        TM3_DRAFT_U32(0x8008A6A8u) = 1200;
-        TM3_DRAFT_U32(0x8008A6ACu) = 1090;
-        TM3_DRAFT_U32(0x8008A6B0u) = 1780;
-        TM3_DRAFT_U32(0x8008A6B8u) = 512;
-        TM3_DRAFT_U32(0x8008A6C8u) = 1240;
-        TM3_DRAFT_U32(0x8008A6CCu) = 3000;
-        TM3_DRAFT_U32(0x8008A6D0u) = 3000;
-        TM3_DRAFT_U32(0x8008A6D4u) = 3000;
-        TM3_DRAFT_U32(0x8008A6D8u) = 3000;
-        TM3_DRAFT_U32(0x8008A6DCu) = 3000;
-        TM3_DRAFT_U32(0x8008A6E0u) = 1300;
-        TM3_DRAFT_U32(0x8008A6F0u) = 3700;
-        TM3_DRAFT_U32(0x8008A6B4u) = 400;
-        TM3_DRAFT_U32(0x8008A6BCu) = 0;
-        TM3_DRAFT_U32(0x8008A6C0u) = 400;
-        TM3_DRAFT_U32(0x8008A6C4u) = 1024;
-        TM3_DRAFT_U32(0x8008A6E4u) = 1000;
-        TM3_DRAFT_U32(0x8008A6E8u) = 3222;
-        TM3_DRAFT_U32(0x8008A6ECu) = 2048;
-        TM3_DRAFT_U32(0x8008A6F4u) = 1400;
-        TM3_DRAFT_U32(0x8008A6F8u) = 1200;
-        TM3_DRAFT_U32(0x8008A6FCu) = 2048;
-        TM3_DRAFT_U32(0x8008A700u) = 1024;
-        TM3_DRAFT_U32(0x8008A704u) = 3222;
-        TM3_DRAFT_U32(0x8008A920u) = 400;
-        TM3_DRAFT_U32(0x8008A928u) = 600;
-        TM3_DRAFT_U32(0x8008A930u) = 300;
-        TM3_DRAFT_U32(0x8008A934u) = 500;
-        TM3_DRAFT_U32(0x8008A924u) = 200;
-        TM3_DRAFT_U32(0x8008A92Cu) = 200;
-        TM3_DRAFT_U32(0x8008A938u) = 164;
-        TM3_DRAFT_U32(0x8008A940u) = 639;
-        TM3_DRAFT_U32(0x8008A93Cu) = 200;
-        TM3_DRAFT_U32(0x8008A944u) = 0;
-        TM3_DRAFT_U32(0x8008A948u) = 0;
-        TM3_DRAFT_U32(0x8008A94Cu) = 0;
-        TM3_DRAFT_U32(0x8008A950u) = 0;
-        TM3_DRAFT_U32(0x8008A954u) = 0;
-        TM3_DRAFT_U32(0x8008A958u) = 100;
-        TM3_DRAFT_U32(0x8008A95Cu) = 100;
-        TM3_DRAFT_U32(0x8008A960u) = 200;
-        TM3_DRAFT_U32(0x8008A964u) = 1000;
-        TM3_DRAFT_U32(0x8008A968u) = 200;
-        TM3_DRAFT_U32(0x8008A96Cu) = 196;
-        TM3_DRAFT_U32(0x8008A970u) = 100;
-        TM3_DRAFT_U32(0x8008A974u) = 100;
-        TM3_DRAFT_U32(0x8008A978u) = 100;
-        TM3_DRAFT_U32(0x8008A97Cu) = 100;
-        TM3_DRAFT_U32(0x8008A850u) = 0;
-        TM3_DRAFT_U32(0x8008A854u) = 0;
-        TM3_DRAFT_U32(0x8008A858u) = 0;
-        TM3_DRAFT_U32(0x8008A85Cu) = 0;
-        TM3_DRAFT_U32(0x8008A860u) = 0;
-        TM3_DRAFT_U32(0x8008A864u) = 1800;
-        TM3_DRAFT_U32(0x8008A868u) = 0;
-        TM3_DRAFT_U32(0x8008A86Cu) = 0;
-        TM3_DRAFT_U32(0x8008A870u) = 0;
-        TM3_DRAFT_U32(0x8008A874u) = 0;
-        TM3_DRAFT_U32(0x8008A878u) = 0;
-        TM3_DRAFT_U32(0x8008A87Cu) = 0;
-        TM3_DRAFT_U32(0x8008A880u) = 0;
-        TM3_DRAFT_U32(0x8008A884u) = 0;
-        TM3_DRAFT_U32(0x8008A888u) = 0;
-        TM3_DRAFT_U32(0x8008A88Cu) = 0;
-        TM3_DRAFT_U32(0x8008A890u) = 0;
-        TM3_DRAFT_U32(0x8008A894u) = 0;
-        TM3_DRAFT_U32(0x8008A898u) = 0;
-        TM3_DRAFT_U32(0x8008A89Cu) = 0;
-        TM3_DRAFT_U32(0x8008A8A0u) = 100;
-        TM3_DRAFT_U32(0x8008A8A4u) = 100;
-        TM3_DRAFT_U32(0x8008A8A8u) = 100;
-        TM3_DRAFT_U32(0x8008A8ACu) = 100;
-        TM3_DRAFT_U8(0x8008A748u) = 1;
-        TM3_DRAFT_U8(0x8008A749u) = 1;
-        TM3_DRAFT_U8(0x8008A74Au) = 1;
-        TM3_DRAFT_U8(0x8008A74Bu) = 1;
-        TM3_DRAFT_U8(0x8008A74Cu) = 1;
-        TM3_DRAFT_U8(0x8008A74Du) = 0;
-        TM3_DRAFT_U8(0x8008A74Eu) = 1;
-        TM3_DRAFT_U8(0x8008A74Fu) = 2;
-        TM3_DRAFT_U8(0x8008A750u) = 1;
-        TM3_DRAFT_U8(0x8008A751u) = 1;
-        TM3_DRAFT_U8(0x8008A752u) = 1;
-        TM3_DRAFT_U8(0x8008A753u) = 1;
-        TM3_DRAFT_U8(0x8008A754u) = 1;
-        TM3_DRAFT_U8(0x8008A755u) = 1;
-        TM3_DRAFT_U8(0x8008A756u) = 1;
-        TM3_DRAFT_U8(0x8008A757u) = 1;
-        TM3_DRAFT_U8(0x8008A758u) = 3;
-        TM3_DRAFT_U8(0x8008A759u) = 1;
-        TM3_DRAFT_U8(0x8008A75Au) = 0;
-        TM3_DRAFT_U8(0x8008A75Bu) = 1;
-        TM3_DRAFT_U8(0x8008A75Cu) = 1;
-        TM3_DRAFT_U8(0x8008A75Du) = 0;
-        TM3_DRAFT_U8(0x8008A75Eu) = 1;
-        TM3_DRAFT_U8(0x8008A75Fu) = 2;
-        TM3_DRAFT_U16(0x8008A8F0u) = 8;
-        TM3_DRAFT_U16(0x8008A8F2u) = 8;
-        TM3_DRAFT_U16(0x8008A8F4u) = 8;
-        TM3_DRAFT_U16(0x8008A8F6u) = 8;
-        TM3_DRAFT_U16(0x8008A8F8u) = 8;
-        TM3_DRAFT_U16(0x8008A8FAu) = 0;
-        TM3_DRAFT_U16(0x8008A8FCu) = 4;
-        TM3_DRAFT_U16(0x8008A8FEu) = 8;
-        TM3_DRAFT_U16(0x8008A900u) = 8;
-        TM3_DRAFT_U16(0x8008A902u) = 8;
-        TM3_DRAFT_U16(0x8008A904u) = 8;
-        TM3_DRAFT_U16(0x8008A906u) = 8;
-        TM3_DRAFT_U16(0x8008A908u) = 8;
-        TM3_DRAFT_U16(0x8008A90Au) = 8;
-        TM3_DRAFT_U16(0x8008A90Cu) = 8;
-        TM3_DRAFT_U16(0x8008A90Eu) = 8;
-        TM3_DRAFT_U16(0x8008A910u) = 0;
-        TM3_DRAFT_U16(0x8008A912u) = 8;
-        TM3_DRAFT_U16(0x8008A914u) = 0;
-        TM3_DRAFT_U16(0x8008A916u) = 8;
-        TM3_DRAFT_U16(0x8008A918u) = 8;
-        TM3_DRAFT_U16(0x8008A91Au) = 0;
-        TM3_DRAFT_U16(0x8008A91Cu) = 8;
-        TM3_DRAFT_U16(0x8008A91Eu) = 8;
-        TM3_DRAFT_U16(0x8008A790u) = 2;
-        TM3_DRAFT_U16(0x8008A792u) = 2;
-        TM3_DRAFT_U16(0x8008A794u) = 2;
-        TM3_DRAFT_U16(0x8008A796u) = 2;
-        TM3_DRAFT_U16(0x8008A798u) = 2;
-        TM3_DRAFT_U16(0x8008A79Au) = 0;
-        TM3_DRAFT_U16(0x8008A79Cu) = 2;
-        TM3_DRAFT_U16(0x8008A79Eu) = 2;
-        TM3_DRAFT_U16(0x8008A7A0u) = 2;
-        TM3_DRAFT_U16(0x8008A7A2u) = 2;
-        TM3_DRAFT_U16(0x8008A7A4u) = 2;
-        TM3_DRAFT_U16(0x8008A7A6u) = 2;
-        TM3_DRAFT_U16(0x8008A7A8u) = 2;
-        TM3_DRAFT_U16(0x8008A7AAu) = 2;
-        TM3_DRAFT_U16(0x8008A7ACu) = 2;
-        TM3_DRAFT_U16(0x8008A7AEu) = 2;
-        TM3_DRAFT_U16(0x8008A7B0u) = 0;
-        TM3_DRAFT_U16(0x8008A7B2u) = 2;
-        TM3_DRAFT_U16(0x8008A7B4u) = 0;
-        TM3_DRAFT_U16(0x8008A7B6u) = 2;
-        TM3_DRAFT_U16(0x8008A7B8u) = 2;
-        TM3_DRAFT_U16(0x8008A7BAu) = 0;
-        TM3_DRAFT_U16(0x8008A7BCu) = 2;
-        TM3_DRAFT_U16(0x8008A7BEu) = 2;
-        TM3_DRAFT_U16(0x8008A820u) = 10;
-        TM3_DRAFT_U16(0x8008A82Cu) = 8;
-        TM3_DRAFT_U16(0x8008A822u) = 10;
-        TM3_DRAFT_U16(0x8008A824u) = 10;
-        TM3_DRAFT_U16(0x8008A826u) = 10;
-        TM3_DRAFT_U16(0x8008A828u) = 10;
-        TM3_DRAFT_U16(0x8008A832u) = 10;
-        TM3_DRAFT_U16(0x8008A834u) = 10;
-        TM3_DRAFT_U16(0x8008A836u) = 10;
-        TM3_DRAFT_U16(0x8008A838u) = 10;
-        TM3_DRAFT_U16(0x8008A83Au) = 10;
-        TM3_DRAFT_U16(0x8008A83Cu) = 10;
-        TM3_DRAFT_U16(0x8008A83Eu) = 10;
-        TM3_DRAFT_U16(0x8008A842u) = 10;
-        TM3_DRAFT_U16(0x8008A846u) = 10;
-        TM3_DRAFT_U16(0x8008A848u) = 10;
-        TM3_DRAFT_U16(0x8008A82Au) = 0;
-        TM3_DRAFT_U16(0x8008A82Eu) = 128;
-        TM3_DRAFT_U16(0x8008A830u) = 18;
-        TM3_DRAFT_U16(0x8008A840u) = 128;
-        TM3_DRAFT_U16(0x8008A844u) = 0;
-        TM3_DRAFT_U16(0x8008A84Au) = 0;
-        TM3_DRAFT_U16(0x8008A84Cu) = 12;
-        TM3_DRAFT_U16(0x8008A84Eu) = 128;
-        TM3_DRAFT_U8(0x8008AB68u) = -1;
-        TM3_DRAFT_U8(0x8008AB69u) = -64;
-        TM3_DRAFT_U8(0x8008AB6Au) = 0;
-        TM3_DRAFT_U8(0x8008AB6Bu) = 0;
-        TM3_DRAFT_U8(0x8008AB6Cu) = -1;
-        TM3_DRAFT_U8(0x8008AB6Du) = 0;
-        TM3_DRAFT_U8(0x8008AB6Eu) = 80;
-        TM3_DRAFT_U8(0x8008AB6Fu) = 0;
-        TM3_DRAFT_U8(0x8008AB70u) = 64;
-        TM3_DRAFT_U8(0x8008AB71u) = 0;
-        TM3_DRAFT_U8(0x8008AB72u) = 0;
-        TM3_DRAFT_U8(0x8008AB73u) = 0;
-        TM3_DRAFT_U8(0x8008AB74u) = 0;
-        TM3_DRAFT_U8(0x8008AB75u) = 0;
-        TM3_DRAFT_U8(0x8008AB76u) = 0;
-        TM3_DRAFT_U8(0x8008AB77u) = 0;
-        TM3_DRAFT_U8(0x8008AB78u) = 0;
-        TM3_DRAFT_U8(0x8008AB79u) = 0;
-        TM3_DRAFT_U8(0x8008AB7Au) = 0;
-        TM3_DRAFT_U8(0x8008AB7Bu) = 120;
-        TM3_DRAFT_U8(0x8008AB7Cu) = 0;
-        TM3_DRAFT_U8(0x8008AB7Du) = 0;
-        TM3_DRAFT_U8(0x8008AB7Eu) = 120;
-        TM3_DRAFT_U8(0x8008AB7Fu) = 0;
-        TM3_DRAFT_U8(0x8008A7C0u) = -1;
-        TM3_DRAFT_U8(0x8008A7C1u) = 0;
-        TM3_DRAFT_U8(0x8008A7C2u) = 0;
-        TM3_DRAFT_U8(0x8008A7C3u) = 0;
-        TM3_DRAFT_U8(0x8008A7C4u) = 0x80;
-        TM3_DRAFT_U8(0x8008A7C5u) = 0;
-        TM3_DRAFT_U8(0x8008A7C6u) = 0;
-        TM3_DRAFT_U8(0x8008A7C7u) = 120;
-        TM3_DRAFT_U8(0x8008A7C8u) = 64;
-        TM3_DRAFT_U8(0x8008A7C9u) = 120;
-        TM3_DRAFT_U8(0x8008A7CAu) = 120;
-        TM3_DRAFT_U8(0x8008A7CBu) = 120;
-        TM3_DRAFT_U8(0x8008A7CCu) = 120;
-        TM3_DRAFT_U8(0x8008A7CDu) = 120;
-        TM3_DRAFT_U8(0x8008A7CEu) = 120;
-        TM3_DRAFT_U8(0x8008A7CFu) = 120;
-        TM3_DRAFT_U8(0x8008A7D0u) = 0;
-        TM3_DRAFT_U8(0x8008A7D1u) = 120;
-        TM3_DRAFT_U8(0x8008A7D2u) = 0;
-        TM3_DRAFT_U8(0x8008A7D3u) = 0;
-        TM3_DRAFT_U8(0x8008A7D4u) = 0;
-        TM3_DRAFT_U8(0x8008A7D5u) = 0;
-        TM3_DRAFT_U8(0x8008A7D6u) = 0;
-        TM3_DRAFT_U8(0x8008A7D7u) = 0;
-        TM3_DRAFT_U8(0x8008ACB0u) = 32;
-        TM3_DRAFT_U8(0x8008ACB1u) = -64;
-        TM3_DRAFT_U8(0x8008ACB2u) = -16;
-        TM3_DRAFT_U8(0x8008ACB3u) = -48;
-        TM3_DRAFT_U8(0x8008ACB4u) = 32;
-        TM3_DRAFT_U8(0x8008ACB5u) = 0;
-        TM3_DRAFT_U8(0x8008ACB6u) = 0;
-        TM3_DRAFT_U8(0x8008ACB7u) = 0;
-        TM3_DRAFT_U8(0x8008ACB8u) = 64;
-        TM3_DRAFT_U8(0x8008ACB9u) = 0;
-        TM3_DRAFT_U8(0x8008ACBAu) = 0;
-        TM3_DRAFT_U8(0x8008ACBBu) = 0;
-        TM3_DRAFT_U8(0x8008ACBCu) = 0;
-        TM3_DRAFT_U8(0x8008ACBDu) = 0;
-        TM3_DRAFT_U8(0x8008ACBEu) = 0;
-        TM3_DRAFT_U8(0x8008ACBFu) = 0;
-        TM3_DRAFT_U8(0x8008ACC0u) = 0;
-        TM3_DRAFT_U8(0x8008ACC1u) = 0;
-        TM3_DRAFT_U8(0x8008ACC2u) = 0;
-        TM3_DRAFT_U8(0x8008ACC3u) = 0;
-        TM3_DRAFT_U8(0x8008ACC4u) = -56;
-        TM3_DRAFT_U8(0x8008ACC5u) = 0;
-        TM3_DRAFT_U8(0x8008ACC6u) = 0;
-        TM3_DRAFT_U8(0x8008ACC7u) = 0;
-        TM3_DRAFT_U16(0x8008A7D8u) = 256;
-        TM3_DRAFT_U16(0x8008A7DCu) = 384;
-        TM3_DRAFT_U16(0x8008A7DAu) = 256;
-        TM3_DRAFT_U16(0x8008A7DEu) = 256;
-        TM3_DRAFT_U16(0x8008A7E0u) = 256;
-        TM3_DRAFT_U16(0x8008A7E2u) = 256;
-        TM3_DRAFT_U16(0x8008A7E4u) = 256;
-        TM3_DRAFT_U16(0x8008A7E6u) = 512;
-        TM3_DRAFT_U16(0x8008A7E8u) = 256;
-        TM3_DRAFT_U16(0x8008A7EAu) = 256;
-        TM3_DRAFT_U16(0x8008A7ECu) = 256;
-        TM3_DRAFT_U16(0x8008A7EEu) = 256;
-        TM3_DRAFT_U16(0x8008A7F0u) = 256;
-        TM3_DRAFT_U16(0x8008A7F2u) = 256;
-        TM3_DRAFT_U16(0x8008A7F4u) = 256;
-        TM3_DRAFT_U16(0x8008A7F6u) = 256;
-        TM3_DRAFT_U16(0x8008A7F8u) = 256;
-        TM3_DRAFT_U16(0x8008A7FAu) = 256;
-        TM3_DRAFT_U16(0x8008A7FCu) = 256;
-        TM3_DRAFT_U16(0x8008A7FEu) = 256;
-        TM3_DRAFT_U16(0x8008A800u) = 512;
-        TM3_DRAFT_U16(0x8008A802u) = 512;
-        TM3_DRAFT_U16(0x8008A804u) = 512;
-        TM3_DRAFT_U16(0x8008A806u) = 512;
-        TM3_DRAFT_U16(0x8008A9F8u) = 0;
-        TM3_DRAFT_U16(0x8008A9FAu) = 0;
-        TM3_DRAFT_U16(0x8008A9FCu) = 0;
-        TM3_DRAFT_U16(0x8008A9FEu) = 0;
-        TM3_DRAFT_U16(0x8008AA00u) = 0;
-        TM3_DRAFT_U16(0x8008AA02u) = 0;
-        TM3_DRAFT_U16(0x8008AA04u) = 0;
-        TM3_DRAFT_U16(0x8008AA06u) = 180;
-        TM3_DRAFT_U16(0x8008AA08u) = 0;
-        TM3_DRAFT_U16(0x8008AA0Au) = 0;
-        TM3_DRAFT_U16(0x8008AA0Cu) = 0;
-        TM3_DRAFT_U16(0x8008AA0Eu) = 0;
-        TM3_DRAFT_U16(0x8008AA10u) = 0;
-        TM3_DRAFT_U16(0x8008AA12u) = 0;
-        TM3_DRAFT_U16(0x8008AA14u) = 0;
-        TM3_DRAFT_U16(0x8008AA16u) = 0;
-        TM3_DRAFT_U16(0x8008AA18u) = 128;
-        TM3_DRAFT_U16(0x8008AA1Au) = 0;
-        TM3_DRAFT_U16(0x8008AA1Cu) = 0;
-        TM3_DRAFT_U16(0x8008AA1Eu) = 0;
-        TM3_DRAFT_U16(0x8008AA20u) = 0;
-        TM3_DRAFT_U16(0x8008AA22u) = 0;
-        TM3_DRAFT_U16(0x8008AA24u) = 0;
-        TM3_DRAFT_U16(0x8008AA26u) = 0;
-        TM3_DRAFT_U8(0x8008A808u) = 0;
-        TM3_DRAFT_U8(0x8008A809u) = 0;
-        TM3_DRAFT_U8(0x8008A80Au) = 0;
-        TM3_DRAFT_U8(0x8008A80Bu) = 0;
-        TM3_DRAFT_U8(0x8008A80Cu) = 0;
-        TM3_DRAFT_U8(0x8008A80Du) = 0;
-        TM3_DRAFT_U8(0x8008A80Eu) = 0;
-        TM3_DRAFT_U8(0x8008A80Fu) = 8;
-        TM3_DRAFT_U8(0x8008A810u) = 0;
-        TM3_DRAFT_U8(0x8008A811u) = 0;
-        TM3_DRAFT_U8(0x8008A812u) = 0;
-        TM3_DRAFT_U8(0x8008A813u) = 0;
-        TM3_DRAFT_U8(0x8008A814u) = 0;
-        TM3_DRAFT_U8(0x8008A815u) = 0;
-        TM3_DRAFT_U8(0x8008A816u) = 0;
-        TM3_DRAFT_U8(0x8008A817u) = 0;
-        TM3_DRAFT_U8(0x8008A818u) = 0x80;
-        TM3_DRAFT_U8(0x8008A819u) = 0;
-        TM3_DRAFT_U8(0x8008A81Au) = 0;
-        TM3_DRAFT_U8(0x8008A81Bu) = 0;
-        TM3_DRAFT_U8(0x8008A81Cu) = 0;
-        TM3_DRAFT_U8(0x8008A81Du) = 0;
-        TM3_DRAFT_U8(0x8008A81Eu) = 0;
-        TM3_DRAFT_U8(0x8008A81Fu) = 0;
-        TM3_DRAFT_U8(0x8008A9E0u) = 0;
-        TM3_DRAFT_U8(0x8008A9E1u) = 0;
-        TM3_DRAFT_U8(0x8008A9E2u) = 0;
-        TM3_DRAFT_U8(0x8008A9E3u) = 0;
-        TM3_DRAFT_U8(0x8008A9E4u) = 0;
-        TM3_DRAFT_U8(0x8008A9E5u) = 0;
-        TM3_DRAFT_U8(0x8008A9E6u) = 0;
-        TM3_DRAFT_U8(0x8008A9E7u) = 100;
-        TM3_DRAFT_U8(0x8008A9E8u) = 0;
-        TM3_DRAFT_U8(0x8008A9E9u) = 0;
-        TM3_DRAFT_U8(0x8008A9EAu) = 0;
-        TM3_DRAFT_U8(0x8008A9EBu) = 0;
-        TM3_DRAFT_U8(0x8008A9ECu) = 0;
-        TM3_DRAFT_U8(0x8008A9EDu) = 0;
-        TM3_DRAFT_U8(0x8008A9EEu) = 0;
-        TM3_DRAFT_U8(0x8008A9EFu) = 0;
-        TM3_DRAFT_U8(0x8008A9F0u) = 0x80;
-        TM3_DRAFT_U8(0x8008A9F1u) = 0;
-        TM3_DRAFT_U8(0x8008A9F2u) = 0;
-        TM3_DRAFT_U8(0x8008A9F3u) = 0;
-        TM3_DRAFT_U8(0x8008A9F4u) = 0;
-        TM3_DRAFT_U8(0x8008A9F5u) = 0;
-        TM3_DRAFT_U8(0x8008A9F6u) = 0;
-        TM3_DRAFT_U8(0x8008A9F7u) = 0;
-        TM3_DRAFT_U32(0x8008ABB0u) = 4096;
-        TM3_DRAFT_U32(0x8008ABB4u) = 4096;
-        TM3_DRAFT_U32(0x8008ABB8u) = 4096;
-        TM3_DRAFT_U32(0x8008ABBCu) = 4096;
-        TM3_DRAFT_U32(0x8008ABC0u) = 4096;
-        TM3_DRAFT_U32(0x8008ABC4u) = 4096;
-        TM3_DRAFT_U32(0x8008ABC8u) = 4096;
-        TM3_DRAFT_U32(0x8008ABCCu) = 820;
-        TM3_DRAFT_U32(0x8008ABD0u) = 4096;
-        TM3_DRAFT_U32(0x8008ABD4u) = 4096;
-        TM3_DRAFT_U32(0x8008ABD8u) = 4096;
-        TM3_DRAFT_U32(0x8008ABDCu) = 4096;
-        TM3_DRAFT_U32(0x8008ABE0u) = 4096;
-        TM3_DRAFT_U32(0x8008ABE4u) = 4096;
-        TM3_DRAFT_U32(0x8008ABE8u) = 4096;
-        TM3_DRAFT_U32(0x8008AA98u) = 184320;
-        TM3_DRAFT_U32(0x8008AA9Cu) = 245760;
-        TM3_DRAFT_U32(0x8008AAA0u) = 204800;
-        TM3_DRAFT_U32(0x8008AAA4u) = 184320;
-        TM3_DRAFT_U32(0x8008AAA8u) = 122880;
-        TM3_DRAFT_U32(0x8008AAACu) = 245760;
-        TM3_DRAFT_U32(0x8008AAB0u) = 143360;
-        TM3_DRAFT_U32(0x8008AAB4u) = 122880;
-        TM3_DRAFT_U32(0x8008AAB8u) = 184320;
-        TM3_DRAFT_U32(0x8008AABCu) = 184320;
-        TM3_DRAFT_U32(0x8008AAC0u) = 184320;
-        TM3_DRAFT_U32(0x8008AAC4u) = 245760;
-        TM3_DRAFT_U32(0x8008AAC8u) = 245760;
-        TM3_DRAFT_U32(0x8008AACCu) = 245760;
-        TM3_DRAFT_U32(0x8008AAD0u) = 245760;
-        TM3_DRAFT_U32(0x8008AAD4u) = 245760;
-        TM3_DRAFT_U32(0x8008A708u) = 4096;
-        TM3_DRAFT_U32(0x8008A70Cu) = 4096;
-        TM3_DRAFT_U32(0x8008A710u) = 4096;
-        TM3_DRAFT_U32(0x8008A714u) = 4096;
-        TM3_DRAFT_U32(0x8008A718u) = 4096;
-        TM3_DRAFT_U32(0x8008A71Cu) = 4096;
-        TM3_DRAFT_U32(0x8008A720u) = 4096;
-        TM3_DRAFT_U32(0x8008A724u) = 4096;
-        TM3_DRAFT_U32(0x8008A728u) = 0x4000;
-        TM3_DRAFT_U32(0x8008A72Cu) = 4096;
-        TM3_DRAFT_U32(0x8008A730u) = 4096;
-        TM3_DRAFT_U32(0x8008A734u) = 4096;
-        TM3_DRAFT_U32(0x8008A738u) = 4096;
-        TM3_DRAFT_U32(0x8008A73Cu) = 4096;
-        TM3_DRAFT_U32(0x8008A740u) = 4096;
-        TM3_DRAFT_U32(0x8008A744u) = 4096;
-        TM3_DRAFT_U32(0x8008A8B0u) = 2;
-        TM3_DRAFT_U32(0x8008A8B4u) = 2;
-        TM3_DRAFT_U32(0x8008A8B8u) = 2;
-        TM3_DRAFT_U32(0x8008A8BCu) = 2;
-        TM3_DRAFT_U32(0x8008A8C0u) = 2;
-        TM3_DRAFT_U32(0x8008A8C4u) = 2;
-        TM3_DRAFT_U32(0x8008A8C8u) = 2;
-        TM3_DRAFT_U32(0x8008A8CCu) = 2;
-        TM3_DRAFT_U32(0x8008A8D0u) = 2;
-        TM3_DRAFT_U32(0x8008A8D4u) = 2;
-        TM3_DRAFT_U32(0x8008A8D8u) = 2;
-        TM3_DRAFT_U32(0x8008A8DCu) = 2;
-        TM3_DRAFT_U32(0x8008A8E0u) = 2;
-        TM3_DRAFT_U32(0x8008A8E4u) = 2;
-        TM3_DRAFT_U32(0x8008A8E8u) = 2;
-        TM3_DRAFT_U32(0x8008A8ECu) = 2;
-        TM3_DRAFT_U32(0x8008AA28u) = 3;
-        TM3_DRAFT_U32(0x8008AA2Cu) = 5;
-        TM3_DRAFT_U32(0x8008AA30u) = 5;
-        TM3_DRAFT_U32(0x8008AA34u) = 4;
-        TM3_DRAFT_U32(0x8008AA38u) = 5;
-        TM3_DRAFT_U32(0x8008AA3Cu) = 3;
-        TM3_DRAFT_U32(0x8008AA40u) = 4;
-        TM3_DRAFT_U32(0x8008AA44u) = 5;
-        TM3_DRAFT_U32(0x8008AA48u) = 5;
-        TM3_DRAFT_U32(0x8008AA4Cu) = 5;
-        TM3_DRAFT_U32(0x8008AA50u) = 5;
-        TM3_DRAFT_U32(0x8008AA54u) = 5;
-        TM3_DRAFT_U32(0x8008AA58u) = 4;
-        TM3_DRAFT_U32(0x8008AA5Cu) = 5;
-        TM3_DRAFT_U32(0x8008AA60u) = 5;
-        TM3_DRAFT_U32(0x8008AA64u) = 5;
-        LOWORD(TM3_DRAFT_U32(0x80089D24u + 4u * (20))) = 500;
-        TM3_DRAFT_U16(0x80089D1Cu) = 2048;
-        TM3_DRAFT_U32(0x80089D24u + 4u * (9)) = 1024;
-        TM3_DRAFT_U32(0x80089D24u + 4u * (13)) = 764;
-        TM3_DRAFT_U32(0x80089D24u + 4u * (14)) = 640;
-        TM3_DRAFT_U32(0x80089D24u + 4u * (1)) = 760;
-        TM3_DRAFT_U32(0x80089D24u + 4u * (4)) = 2000;
-        TM3_DRAFT_U32(0x80089CFCu + 4u * (2)) = 3072;
-        TM3_DRAFT_U32(0x80089D24u + 4u * (18)) = 800;
-        TM3_DRAFT_U32(0x80089CFCu + 4u * (4)) = 800;
-        TM3_DRAFT_U32(0x80089D24u + 4u * (12)) = 1940;
-        TM3_DRAFT_U32(0x80089D24u + 4u * (6)) = 1940;
-        TM3_DRAFT_U32(0x80089D24u + 4u * (19)) = 30000;
-        TM3_DRAFT_U32(0x80089D24u + 4u * (10)) = 700;
-        TM3_DRAFT_U32(0x80089D24u + 4u * (2)) = 700;
-        TM3_DRAFT_U32(0x80089D24u + 4u * (11)) = 2048;
-        TM3_DRAFT_U32(0x80089D24u + 4u * (17)) = 2048;
-        TM3_DRAFT_U32(0x80089D24u + 4u * (5)) = 2048;
-        TM3_DRAFT_U32(0x80089D24u + 4u * (3)) = 2048;
-        TM3_DRAFT_U32(0x80089D24u + 4u * (16)) = 6144;
-        TM3_DRAFT_U32(0x80089D24u + 4u * (15)) = 10;
-        TM3_DRAFT_U32(0x80089D24u + 4u * (7)) = -6291456;
-        TM3_DRAFT_U32(0x80089D24u + 4u * (26)) = 2048;
-        TM3_DRAFT_U32(0x80089D24u + 4u * (8)) = 12288;
-        TM3_DRAFT_U32(0x80089D24u + 4u * (21)) = -6291456;
-        TM3_DRAFT_U32(0x80089CFCu + 4u * (5)) = 0x2000;
-        TM3_DRAFT_U32(0x80089CFCu + 4u * (1)) = 20;
-        TM3_DRAFT_U32(0x80089D24u + 4u * (23)) = -2097152;
-        TM3_DRAFT_U32(0x80089D24u + 4u * (25)) = 10;
-        TM3_DRAFT_U32(0x80089D24u + 4u * (22)) = 12288;
-        TM3_DRAFT_U32(0x80089D24u + 4u * (0)) = 6144;
-        TM3_DRAFT_U32(0x80089D24u + 4u * (24)) = 12288;
-        TM3_DRAFT_U32(0x80089D18u) = 12288;
-        TM3_DRAFT_U32(0x80089CFCu + 4u * (3)) = 222;
+        w_u16(0x8008A980, 300);
+        w_u16(0x8008A990, 500);
+        w_u16(0x8008A99C, 130);
+        w_u16(0x8008A982, 400);
+        w_u16(0x8008A98A, 400);
+        w_u16(0x8008A99E, 400);
+        w_u16(0x8008A9A2, 700);
+        w_u16(0x8008A984, 800);
+        w_u16(0x8008A986, 200);
+        w_u16(0x8008A988, 600);
+        w_u16(0x8008A98C, 80);
+        w_u16(0x8008A98E, 200);
+        w_u16(0x8008A992, 0);
+        w_u16(0x8008A994, 0);
+        w_u16(0x8008A996, 0);
+        w_u16(0x8008A998, 0);
+        w_u16(0x8008A99A, 0);
+        w_u16(0x8008A9A0, 200);
+        w_u16(0x8008A9A4, 1000);
+        w_u16(0x8008A9A6, 600);
+        w_u16(0x8008A9A8, 300);
+        w_u16(0x8008A9AA, 340);
+        w_u16(0x8008A9AC, 600);
+        w_u16(0x8008A9AE, 340);
+        w_u16(0x8008A9B0, 800);
+        w_u16(0x8008A9B6, 1000);
+        w_u16(0x8008A9BC, 140);
+        w_u32(0x800896F0, 0);
+        w_u16(0x8008A9B2, 2000);
+        w_u16(0x8008A9B4, 0);
+        w_u16(0x8008A9B8, 100);
+        w_u16(0x8008A9BA, 0);
+        w_u16(0x8008A9BE, 0);
+        w_u16(0x8008A9C0, 800);
+        w_u16(0x8008A9CC, 1600);
+        w_u16(0x8008A9CE, 2400);
+        w_u16(0x8008A9C2, 0);
+        w_u16(0x8008A9C4, 0);
+        w_u16(0x8008A9C6, 0);
+        w_u16(0x8008A9C8, 0);
+        w_u16(0x8008A9CA, 0);
+        w_u16(0x8008A9D0, 800);
+        w_u16(0x8008A9D2, 100);
+        w_u16(0x8008A9D4, 0);
+        w_u16(0x8008A9D6, 1024);
+        w_u16(0x8008A9D8, 2000);
+        w_u16(0x8008A9DA, 2000);
+        w_u16(0x8008A9DC, 2000);
+        w_u16(0x8008A9DE, 2000);
+        w_u16(0x8008AA68, 0);
+        w_u16(0x8008AA6A, 0);
+        w_u16(0x8008AA6C, 0);
+        w_u16(0x8008AA6E, 0);
+        w_u16(0x8008AA70, 0);
+        w_u16(0x8008AA72, 0);
+        w_u16(0x8008AA74, 0);
+        w_u16(0x8008AA76, 0);
+        w_u16(0x8008AA78, 0);
+        w_u16(0x8008AA7A, 0);
+        w_u16(0x8008AA7C, 0);
+        w_u16(0x8008AA7E, 0);
+        w_u16(0x8008AA80, 0);
+        w_u16(0x8008AA82, 0);
+        w_u16(0x8008AA84, 0);
+        w_u16(0x8008AA86, 1);
+        w_u16(0x8008AA88, 0);
+        w_u16(0x8008AA8A, 0);
+        w_u16(0x8008AA8C, 0);
+        w_u16(0x8008AA8E, 0);
+        w_u16(0x8008AA90, 1);
+        w_u16(0x8008AA92, 1);
+        w_u16(0x8008AA94, 0);
+        w_u16(0x8008AA96, 1);
+        w_u16(0x8008AB80, 0);
+        w_u16(0x8008AB9C, 90);
+        w_u16(0x8008AB82, 0);
+        w_u16(0x8008AB84, 0);
+        w_u16(0x8008AB86, 0);
+        w_u16(0x8008AB88, 0);
+        w_u16(0x8008AB8A, 0);
+        w_u16(0x8008AB8C, 0);
+        w_u16(0x8008AB8E, 0);
+        w_u16(0x8008AB90, 0);
+        w_u16(0x8008AB92, 0);
+        w_u16(0x8008AB94, 0);
+        w_u16(0x8008AB96, 0);
+        w_u16(0x8008AB98, 0);
+        w_u16(0x8008AB9A, 0);
+        w_u16(0x8008AB9E, 180);
+        w_u16(0x8008ABA0, 0);
+        w_u16(0x8008ABA2, 0);
+        w_u16(0x8008ABA4, 0);
+        w_u16(0x8008ABA6, 120);
+        w_u16(0x8008ABA8, 160);
+        w_u16(0x8008ABAA, 160);
+        w_u16(0x8008ABAC, 160);
+        w_u16(0x8008ABAE, 180);
+        w_u32(0x8008AC50, 6000);
+        w_u32(0x8008AC5C, 4600);
+        w_u32(0x8008AC54, 6000);
+        w_u32(0x8008AC58, 6000);
+        w_u32(0x8008AC60, 5466);
+        w_u32(0x8008AC70, 4363);
+        w_u32(0x8008AC78, 7000);
+        w_u32(0x8008AC9C, 4096);
+        w_u32(0x8008AC64, 5000);
+        w_u32(0x8008AC68, 10000);
+        w_u32(0x8008AC6C, 6000);
+        w_u32(0x8008AC74, 5000);
+        w_u32(0x8008AC7C, 5000);
+        w_u32(0x8008AC80, 5000);
+        w_u32(0x8008AC84, 5000);
+        w_u32(0x8008AC88, 5000);
+        w_u32(0x8008AC8C, 5000);
+        w_u32(0x8008AC90, 5000);
+        w_u32(0x8008AC94, 5000);
+        w_u32(0x8008AC98, 5000);
+        w_u32(0x8008ACA0, 5000);
+        w_u32(0x8008ACA4, 4000);
+        w_u32(0x8008ACA8, 5000);
+        w_u32(0x8008ACAC, 6000);
+        w_u32(0x8008ABF0, 0x2000);
+        w_u32(0x8008ABF4, 0x2000);
+        w_u32(0x8008ABF8, 0x2000);
+        w_u32(0x8008ABFC, 0x2000);
+        w_u32(0x8008AC00, 0x4000);
+        w_u32(0x8008AC04, 0);
+        w_u32(0x8008AC08, 0x2000);
+        w_u32(0x8008AC0C, 0x2000);
+        w_u32(0x8008AC10, 0x2000);
+        w_u32(0x8008AC14, 0x2000);
+        w_u32(0x8008AC18, 0x2000);
+        w_u32(0x8008AC1C, 0x2000);
+        w_u32(0x8008AC20, 0x2000);
+        w_u32(0x8008AC24, 0x2000);
+        w_u32(0x8008AC28, 0x2000);
+        w_u32(0x8008AC2C, 0x2000);
+        w_u32(0x8008AC30, 0x2000);
+        w_u32(0x8008AC34, 0x2000);
+        w_u32(0x8008AC38, 0x2000);
+        w_u32(0x8008AC3C, 0x2000);
+        w_u32(0x8008AC40, 10000);
+        w_u32(0x8008AC44, 0x2000);
+        w_u32(0x8008AC48, 0x2000);
+        w_u32(0x8008AC4C, 0x2000);
+        w_u16(0x8008A760, 0);
+        w_u16(0x8008A762, 0);
+        w_u16(0x8008A764, 0);
+        w_u16(0x8008A766, 0);
+        w_u16(0x8008A768, 0);
+        w_u16(0x8008A76A, 80);
+        w_u16(0x8008A76C, 0);
+        w_u16(0x8008A76E, 0);
+        w_u16(0x8008A770, 0);
+        w_u16(0x8008A772, 0);
+        w_u16(0x8008A774, 0);
+        w_u16(0x8008A776, 0);
+        w_u16(0x8008A778, 0);
+        w_u16(0x8008A77A, 0);
+        w_u16(0x8008A77C, 0);
+        w_u16(0x8008A77E, 0);
+        w_u16(0x8008A780, 0);
+        w_u16(0x8008A782, 0);
+        w_u16(0x8008A784, 0);
+        w_u16(0x8008A786, 0);
+        w_u16(0x8008A788, 0);
+        w_u16(0x8008A78A, 0);
+        w_u16(0x8008A78C, 0);
+        w_u16(0x8008A78E, 0);
+        w_u16(0x8008AAD8, 0);
+        w_u16(0x8008AADA, 0);
+        w_u16(0x8008AADC, 0);
+        w_u16(0x8008AADE, 0);
+        w_u16(0x8008AAE0, 0);
+        w_u16(0x8008AAE2, 0);
+        w_u16(0x8008AAE4, 0);
+        w_u16(0x8008AAE6, 0);
+        w_u16(0x8008AAE8, 0);
+        w_u16(0x8008AAEA, 0);
+        w_u16(0x8008AAEC, 0);
+        w_u16(0x8008AAEE, 0);
+        w_u16(0x8008AAF0, 0);
+        w_u16(0x8008AAF2, 0);
+        w_u16(0x8008AAF4, 0);
+        w_u16(0x8008AAF6, 0);
+        w_u16(0x8008AAF8, 0);
+        w_u16(0x8008AAFA, 0);
+        w_u16(0x8008AAFC, 0);
+        w_u16(0x8008AAFE, 0);
+        w_u16(0x8008AB00, 0);
+        w_u16(0x8008AB02, 0);
+        w_u16(0x8008AB04, 0);
+        w_u16(0x8008AB06, 0);
+        w_u16(0x8008AB08, 0);
+        w_u16(0x8008AB10, -2048);
+        w_u16(0x8008AB16, -1600);
+        w_u16(0x8008AB18, -3320);
+        w_u16(0x8008AB0A, 0);
+        w_u16(0x8008AB0C, 0);
+        w_u16(0x8008AB0E, 0);
+        w_u16(0x8008AB12, 0);
+        w_u16(0x8008AB14, 0);
+        w_u16(0x8008AB1A, 0);
+        w_u16(0x8008AB1C, 0);
+        w_u16(0x8008AB2A, -1760);
+        w_u16(0x8008AB1E, 0);
+        w_u16(0x8008AB20, 0);
+        w_u16(0x8008AB22, 0);
+        w_u16(0x8008AB24, 0);
+        w_u16(0x8008AB26, 0);
+        w_u16(0x8008AB28, 0);
+        w_u16(0x8008AB2C, 0);
+        w_u16(0x8008AB2E, 0);
+        w_u16(0x8008AB30, 0);
+        w_u16(0x8008AB32, -512);
+        w_u16(0x8008AB34, 0);
+        w_u16(0x8008AB36, -512);
+        w_u16(0x8008AB38, 0);
+        w_u16(0x8008AB3A, 0);
+        w_u16(0x8008AB3C, 0);
+        w_u16(0x8008AB3E, 0);
+        w_u16(0x8008AB40, 0);
+        w_u16(0x8008AB42, 0);
+        w_u16(0x8008AB44, 0);
+        w_u16(0x8008AB46, 0);
+        w_u16(0x8008AB48, 0);
+        w_u16(0x8008AB4A, 0);
+        w_u16(0x8008AB4C, 0);
+        w_u16(0x8008AB4E, 0);
+        w_u16(0x8008AB50, 0);
+        w_u16(0x8008AB52, 0);
+        w_u16(0x8008AB54, 0);
+        w_u16(0x8008AB56, 0);
+        w_u16(0x8008AB58, 0);
+        w_u16(0x8008AB5A, 0);
+        w_u16(0x8008AB5C, 0);
+        w_u16(0x8008AB5E, 0);
+        w_u16(0x8008AB60, 0);
+        w_u16(0x8008AB62, 0);
+        w_u16(0x8008AB64, 0);
+        w_u16(0x8008AB66, 0);
+        w_u32(0x8008A6A8, 1200);
+        w_u32(0x8008A6AC, 1090);
+        w_u32(0x8008A6B0, 1780);
+        w_u32(0x8008A6B8, 512);
+        w_u32(0x8008A6C8, 1240);
+        w_u32(0x8008A6CC, 3000);
+        w_u32(0x8008A6D0, 3000);
+        w_u32(0x8008A6D4, 3000);
+        w_u32(0x8008A6D8, 3000);
+        w_u32(0x8008A6DC, 3000);
+        w_u32(0x8008A6E0, 1300);
+        w_u32(0x8008A6F0, 3700);
+        w_u32(0x8008A6B4, 400);
+        w_u32(0x8008A6BC, 0);
+        w_u32(0x8008A6C0, 400);
+        w_u32(0x8008A6C4, 1024);
+        w_u32(0x8008A6E4, 1000);
+        w_u32(0x8008A6E8, 3222);
+        w_u32(0x8008A6EC, 2048);
+        w_u32(0x8008A6F4, 1400);
+        w_u32(0x8008A6F8, 1200);
+        w_u32(0x8008A6FC, 2048);
+        w_u32(0x8008A700, 1024);
+        w_u32(0x8008A704, 3222);
+        w_u32(0x8008A920, 400);
+        w_u32(0x8008A928, 600);
+        w_u32(0x8008A930, 300);
+        w_u32(0x8008A934, 500);
+        w_u32(0x8008A924, 200);
+        w_u32(0x8008A92C, 200);
+        w_u32(0x8008A938, 164);
+        w_u32(0x8008A940, 639);
+        w_u32(0x8008A93C, 200);
+        w_u32(0x8008A944, 0);
+        w_u32(0x8008A948, 0);
+        w_u32(0x8008A94C, 0);
+        w_u32(0x8008A950, 0);
+        w_u32(0x8008A954, 0);
+        w_u32(0x8008A958, 100);
+        w_u32(0x8008A95C, 100);
+        w_u32(0x8008A960, 200);
+        w_u32(0x8008A964, 1000);
+        w_u32(0x8008A968, 200);
+        w_u32(0x8008A96C, 196);
+        w_u32(0x8008A970, 100);
+        w_u32(0x8008A974, 100);
+        w_u32(0x8008A978, 100);
+        w_u32(0x8008A97C, 100);
+        w_u32(0x8008A850, 0);
+        w_u32(0x8008A854, 0);
+        w_u32(0x8008A858, 0);
+        w_u32(0x8008A85C, 0);
+        w_u32(0x8008A860, 0);
+        w_u32(0x8008A864, 1800);
+        w_u32(0x8008A868, 0);
+        w_u32(0x8008A86C, 0);
+        w_u32(0x8008A870, 0);
+        w_u32(0x8008A874, 0);
+        w_u32(0x8008A878, 0);
+        w_u32(0x8008A87C, 0);
+        w_u32(0x8008A880, 0);
+        w_u32(0x8008A884, 0);
+        w_u32(0x8008A888, 0);
+        w_u32(0x8008A88C, 0);
+        w_u32(0x8008A890, 0);
+        w_u32(0x8008A894, 0);
+        w_u32(0x8008A898, 0);
+        w_u32(0x8008A89C, 0);
+        w_u32(0x8008A8A0, 100);
+        w_u32(0x8008A8A4, 100);
+        w_u32(0x8008A8A8, 100);
+        w_u32(0x8008A8AC, 100);
+        w_u8(0x8008A748, 1);
+        w_u8(0x8008A749, 1);
+        w_u8(0x8008A74A, 1);
+        w_u8(0x8008A74B, 1);
+        w_u8(0x8008A74C, 1);
+        w_u8(0x8008A74D, 0);
+        w_u8(0x8008A74E, 1);
+        w_u8(0x8008A74F, 2);
+        w_u8(0x8008A750, 1);
+        w_u8(0x8008A751, 1);
+        w_u8(0x8008A752, 1);
+        w_u8(0x8008A753, 1);
+        w_u8(0x8008A754, 1);
+        w_u8(0x8008A755, 1);
+        w_u8(0x8008A756, 1);
+        w_u8(0x8008A757, 1);
+        w_u8(0x8008A758, 3);
+        w_u8(0x8008A759, 1);
+        w_u8(0x8008A75A, 0);
+        w_u8(0x8008A75B, 1);
+        w_u8(0x8008A75C, 1);
+        w_u8(0x8008A75D, 0);
+        w_u8(0x8008A75E, 1);
+        w_u8(0x8008A75F, 2);
+        w_u16(0x8008A8F0, 8);
+        w_u16(0x8008A8F2, 8);
+        w_u16(0x8008A8F4, 8);
+        w_u16(0x8008A8F6, 8);
+        w_u16(0x8008A8F8, 8);
+        w_u16(0x8008A8FA, 0);
+        w_u16(0x8008A8FC, 4);
+        w_u16(0x8008A8FE, 8);
+        w_u16(0x8008A900, 8);
+        w_u16(0x8008A902, 8);
+        w_u16(0x8008A904, 8);
+        w_u16(0x8008A906, 8);
+        w_u16(0x8008A908, 8);
+        w_u16(0x8008A90A, 8);
+        w_u16(0x8008A90C, 8);
+        w_u16(0x8008A90E, 8);
+        w_u16(0x8008A910, 0);
+        w_u16(0x8008A912, 8);
+        w_u16(0x8008A914, 0);
+        w_u16(0x8008A916, 8);
+        w_u16(0x8008A918, 8);
+        w_u16(0x8008A91A, 0);
+        w_u16(0x8008A91C, 8);
+        w_u16(0x8008A91E, 8);
+        w_u16(0x8008A790, 2);
+        w_u16(0x8008A792, 2);
+        w_u16(0x8008A794, 2);
+        w_u16(0x8008A796, 2);
+        w_u16(0x8008A798, 2);
+        w_u16(0x8008A79A, 0);
+        w_u16(0x8008A79C, 2);
+        w_u16(0x8008A79E, 2);
+        w_u16(0x8008A7A0, 2);
+        w_u16(0x8008A7A2, 2);
+        w_u16(0x8008A7A4, 2);
+        w_u16(0x8008A7A6, 2);
+        w_u16(0x8008A7A8, 2);
+        w_u16(0x8008A7AA, 2);
+        w_u16(0x8008A7AC, 2);
+        w_u16(0x8008A7AE, 2);
+        w_u16(0x8008A7B0, 0);
+        w_u16(0x8008A7B2, 2);
+        w_u16(0x8008A7B4, 0);
+        w_u16(0x8008A7B6, 2);
+        w_u16(0x8008A7B8, 2);
+        w_u16(0x8008A7BA, 0);
+        w_u16(0x8008A7BC, 2);
+        w_u16(0x8008A7BE, 2);
+        w_u16(0x8008A820, 10);
+        w_u16(0x8008A82C, 8);
+        w_u16(0x8008A822, 10);
+        w_u16(0x8008A824, 10);
+        w_u16(0x8008A826, 10);
+        w_u16(0x8008A828, 10);
+        w_u16(0x8008A832, 10);
+        w_u16(0x8008A834, 10);
+        w_u16(0x8008A836, 10);
+        w_u16(0x8008A838, 10);
+        w_u16(0x8008A83A, 10);
+        w_u16(0x8008A83C, 10);
+        w_u16(0x8008A83E, 10);
+        w_u16(0x8008A842, 10);
+        w_u16(0x8008A846, 10);
+        w_u16(0x8008A848, 10);
+        w_u16(0x8008A82A, 0);
+        w_u16(0x8008A82E, 128);
+        w_u16(0x8008A830, 18);
+        w_u16(0x8008A840, 128);
+        w_u16(0x8008A844, 0);
+        w_u16(0x8008A84A, 0);
+        w_u16(0x8008A84C, 12);
+        w_u16(0x8008A84E, 128);
+        w_u8(0x8008AB68, -1);
+        w_u8(0x8008AB69, -64);
+        w_u8(0x8008AB6A, 0);
+        w_u8(0x8008AB6B, 0);
+        w_u8(0x8008AB6C, -1);
+        w_u8(0x8008AB6D, 0);
+        w_u8(0x8008AB6E, 80);
+        w_u8(0x8008AB6F, 0);
+        w_u8(0x8008AB70, 64);
+        w_u8(0x8008AB71, 0);
+        w_u8(0x8008AB72, 0);
+        w_u8(0x8008AB73, 0);
+        w_u8(0x8008AB74, 0);
+        w_u8(0x8008AB75, 0);
+        w_u8(0x8008AB76, 0);
+        w_u8(0x8008AB77, 0);
+        w_u8(0x8008AB78, 0);
+        w_u8(0x8008AB79, 0);
+        w_u8(0x8008AB7A, 0);
+        w_u8(0x8008AB7B, 120);
+        w_u8(0x8008AB7C, 0);
+        w_u8(0x8008AB7D, 0);
+        w_u8(0x8008AB7E, 120);
+        w_u8(0x8008AB7F, 0);
+        w_u8(0x8008A7C0, -1);
+        w_u8(0x8008A7C1, 0);
+        w_u8(0x8008A7C2, 0);
+        w_u8(0x8008A7C3, 0);
+        w_u8(0x8008A7C4, 0x80);
+        w_u8(0x8008A7C5, 0);
+        w_u8(0x8008A7C6, 0);
+        w_u8(0x8008A7C7, 120);
+        w_u8(0x8008A7C8, 64);
+        w_u8(0x8008A7C9, 120);
+        w_u8(0x8008A7CA, 120);
+        w_u8(0x8008A7CB, 120);
+        w_u8(0x8008A7CC, 120);
+        w_u8(0x8008A7CD, 120);
+        w_u8(0x8008A7CE, 120);
+        w_u8(0x8008A7CF, 120);
+        w_u8(0x8008A7D0, 0);
+        w_u8(0x8008A7D1, 120);
+        w_u8(0x8008A7D2, 0);
+        w_u8(0x8008A7D3, 0);
+        w_u8(0x8008A7D4, 0);
+        w_u8(0x8008A7D5, 0);
+        w_u8(0x8008A7D6, 0);
+        w_u8(0x8008A7D7, 0);
+        w_u8(0x8008ACB0, 32);
+        w_u8(0x8008ACB1, -64);
+        w_u8(0x8008ACB2, -16);
+        w_u8(0x8008ACB3, -48);
+        w_u8(0x8008ACB4, 32);
+        w_u8(0x8008ACB5, 0);
+        w_u8(0x8008ACB6, 0);
+        w_u8(0x8008ACB7, 0);
+        w_u8(0x8008ACB8, 64);
+        w_u8(0x8008ACB9, 0);
+        w_u8(0x8008ACBA, 0);
+        w_u8(0x8008ACBB, 0);
+        w_u8(0x8008ACBC, 0);
+        w_u8(0x8008ACBD, 0);
+        w_u8(0x8008ACBE, 0);
+        w_u8(0x8008ACBF, 0);
+        w_u8(0x8008ACC0, 0);
+        w_u8(0x8008ACC1, 0);
+        w_u8(0x8008ACC2, 0);
+        w_u8(0x8008ACC3, 0);
+        w_u8(0x8008ACC4, -56);
+        w_u8(0x8008ACC5, 0);
+        w_u8(0x8008ACC6, 0);
+        w_u8(0x8008ACC7, 0);
+        w_u16(0x8008A7D8, 256);
+        w_u16(0x8008A7DC, 384);
+        w_u16(0x8008A7DA, 256);
+        w_u16(0x8008A7DE, 256);
+        w_u16(0x8008A7E0, 256);
+        w_u16(0x8008A7E2, 256);
+        w_u16(0x8008A7E4, 256);
+        w_u16(0x8008A7E6, 512);
+        w_u16(0x8008A7E8, 256);
+        w_u16(0x8008A7EA, 256);
+        w_u16(0x8008A7EC, 256);
+        w_u16(0x8008A7EE, 256);
+        w_u16(0x8008A7F0, 256);
+        w_u16(0x8008A7F2, 256);
+        w_u16(0x8008A7F4, 256);
+        w_u16(0x8008A7F6, 256);
+        w_u16(0x8008A7F8, 256);
+        w_u16(0x8008A7FA, 256);
+        w_u16(0x8008A7FC, 256);
+        w_u16(0x8008A7FE, 256);
+        w_u16(0x8008A800, 512);
+        w_u16(0x8008A802, 512);
+        w_u16(0x8008A804, 512);
+        w_u16(0x8008A806, 512);
+        w_u16(0x8008A9F8, 0);
+        w_u16(0x8008A9FA, 0);
+        w_u16(0x8008A9FC, 0);
+        w_u16(0x8008A9FE, 0);
+        w_u16(0x8008AA00, 0);
+        w_u16(0x8008AA02, 0);
+        w_u16(0x8008AA04, 0);
+        w_u16(0x8008AA06, 180);
+        w_u16(0x8008AA08, 0);
+        w_u16(0x8008AA0A, 0);
+        w_u16(0x8008AA0C, 0);
+        w_u16(0x8008AA0E, 0);
+        w_u16(0x8008AA10, 0);
+        w_u16(0x8008AA12, 0);
+        w_u16(0x8008AA14, 0);
+        w_u16(0x8008AA16, 0);
+        w_u16(0x8008AA18, 128);
+        w_u16(0x8008AA1A, 0);
+        w_u16(0x8008AA1C, 0);
+        w_u16(0x8008AA1E, 0);
+        w_u16(0x8008AA20, 0);
+        w_u16(0x8008AA22, 0);
+        w_u16(0x8008AA24, 0);
+        w_u16(0x8008AA26, 0);
+        w_u8(0x8008A808, 0);
+        w_u8(0x8008A809, 0);
+        w_u8(0x8008A80A, 0);
+        w_u8(0x8008A80B, 0);
+        w_u8(0x8008A80C, 0);
+        w_u8(0x8008A80D, 0);
+        w_u8(0x8008A80E, 0);
+        w_u8(0x8008A80F, 8);
+        w_u8(0x8008A810, 0);
+        w_u8(0x8008A811, 0);
+        w_u8(0x8008A812, 0);
+        w_u8(0x8008A813, 0);
+        w_u8(0x8008A814, 0);
+        w_u8(0x8008A815, 0);
+        w_u8(0x8008A816, 0);
+        w_u8(0x8008A817, 0);
+        w_u8(0x8008A818, 0x80);
+        w_u8(0x8008A819, 0);
+        w_u8(0x8008A81A, 0);
+        w_u8(0x8008A81B, 0);
+        w_u8(0x8008A81C, 0);
+        w_u8(0x8008A81D, 0);
+        w_u8(0x8008A81E, 0);
+        w_u8(0x8008A81F, 0);
+        w_u8(0x8008A9E0, 0);
+        w_u8(0x8008A9E1, 0);
+        w_u8(0x8008A9E2, 0);
+        w_u8(0x8008A9E3, 0);
+        w_u8(0x8008A9E4, 0);
+        w_u8(0x8008A9E5, 0);
+        w_u8(0x8008A9E6, 0);
+        w_u8(0x8008A9E7, 100);
+        w_u8(0x8008A9E8, 0);
+        w_u8(0x8008A9E9, 0);
+        w_u8(0x8008A9EA, 0);
+        w_u8(0x8008A9EB, 0);
+        w_u8(0x8008A9EC, 0);
+        w_u8(0x8008A9ED, 0);
+        w_u8(0x8008A9EE, 0);
+        w_u8(0x8008A9EF, 0);
+        w_u8(0x8008A9F0, 0x80);
+        w_u8(0x8008A9F1, 0);
+        w_u8(0x8008A9F2, 0);
+        w_u8(0x8008A9F3, 0);
+        w_u8(0x8008A9F4, 0);
+        w_u8(0x8008A9F5, 0);
+        w_u8(0x8008A9F6, 0);
+        w_u8(0x8008A9F7, 0);
+        w_u32(0x8008ABB0, 4096);
+        w_u32(0x8008ABB4, 4096);
+        w_u32(0x8008ABB8, 4096);
+        w_u32(0x8008ABBC, 4096);
+        w_u32(0x8008ABC0, 4096);
+        w_u32(0x8008ABC4, 4096);
+        w_u32(0x8008ABC8, 4096);
+        w_u32(0x8008ABCC, 820);
+        w_u32(0x8008ABD0, 4096);
+        w_u32(0x8008ABD4, 4096);
+        w_u32(0x8008ABD8, 4096);
+        w_u32(0x8008ABDC, 4096);
+        w_u32(0x8008ABE0, 4096);
+        w_u32(0x8008ABE4, 4096);
+        w_u32(0x8008ABE8, 4096);
+        w_u32(0x8008AA98, 184320);
+        w_u32(0x8008AA9C, 245760);
+        w_u32(0x8008AAA0, 204800);
+        w_u32(0x8008AAA4, 184320);
+        w_u32(0x8008AAA8, 122880);
+        w_u32(0x8008AAAC, 245760);
+        w_u32(0x8008AAB0, 143360);
+        w_u32(0x8008AAB4, 122880);
+        w_u32(0x8008AAB8, 184320);
+        w_u32(0x8008AABC, 184320);
+        w_u32(0x8008AAC0, 184320);
+        w_u32(0x8008AAC4, 245760);
+        w_u32(0x8008AAC8, 245760);
+        w_u32(0x8008AACC, 245760);
+        w_u32(0x8008AAD0, 245760);
+        w_u32(0x8008AAD4, 245760);
+        w_u32(0x8008A708, 4096);
+        w_u32(0x8008A70C, 4096);
+        w_u32(0x8008A710, 4096);
+        w_u32(0x8008A714, 4096);
+        w_u32(0x8008A718, 4096);
+        w_u32(0x8008A71C, 4096);
+        w_u32(0x8008A720, 4096);
+        w_u32(0x8008A724, 4096);
+        w_u32(0x8008A728, 0x4000);
+        w_u32(0x8008A72C, 4096);
+        w_u32(0x8008A730, 4096);
+        w_u32(0x8008A734, 4096);
+        w_u32(0x8008A738, 4096);
+        w_u32(0x8008A73C, 4096);
+        w_u32(0x8008A740, 4096);
+        w_u32(0x8008A744, 4096);
+        w_u32(0x8008A8B0, 2);
+        w_u32(0x8008A8B4, 2);
+        w_u32(0x8008A8B8, 2);
+        w_u32(0x8008A8BC, 2);
+        w_u32(0x8008A8C0, 2);
+        w_u32(0x8008A8C4, 2);
+        w_u32(0x8008A8C8, 2);
+        w_u32(0x8008A8CC, 2);
+        w_u32(0x8008A8D0, 2);
+        w_u32(0x8008A8D4, 2);
+        w_u32(0x8008A8D8, 2);
+        w_u32(0x8008A8DC, 2);
+        w_u32(0x8008A8E0, 2);
+        w_u32(0x8008A8E4, 2);
+        w_u32(0x8008A8E8, 2);
+        w_u32(0x8008A8EC, 2);
+        w_u32(0x8008AA28, 3);
+        w_u32(0x8008AA2C, 5);
+        w_u32(0x8008AA30, 5);
+        w_u32(0x8008AA34, 4);
+        w_u32(0x8008AA38, 5);
+        w_u32(0x8008AA3C, 3);
+        w_u32(0x8008AA40, 4);
+        w_u32(0x8008AA44, 5);
+        w_u32(0x8008AA48, 5);
+        w_u32(0x8008AA4C, 5);
+        w_u32(0x8008AA50, 5);
+        w_u32(0x8008AA54, 5);
+        w_u32(0x8008AA58, 4);
+        w_u32(0x8008AA5C, 5);
+        w_u32(0x8008AA60, 5);
+        w_u32(0x8008AA64, 5);
+        w_u16(0x80089D74, 500);
+        w_u16(0x80089D1C, 2048);
+        w_u32(0x80089D48, 1024);
+        w_u32(0x80089D58, 764);
+        w_u32(0x80089D5C, 640);
+        w_u32(0x80089D28, 760);
+        w_u32(0x80089D34, 2000);
+        w_u32(0x80089D04, 3072);
+        w_u32(0x80089D6C, 800);
+        w_u32(0x80089D0C, 800);
+        w_u32(0x80089D54, 1940);
+        w_u32(0x80089D3C, 1940);
+        w_u32(0x80089D70, 30000);
+        w_u32(0x80089D4C, 700);
+        w_u32(0x80089D2C, 700);
+        w_u32(0x80089D50, 2048);
+        w_u32(0x80089D68, 2048);
+        w_u32(0x80089D38, 2048);
+        w_u32(0x80089D30, 2048);
+        w_u32(0x80089D64, 6144);
+        w_u32(0x80089D60, 10);
+        w_u32(0x80089D40, -6291456);
+        w_u32(0x80089D8C, 2048);
+        w_u32(0x80089D44, 12288);
+        w_u32(0x80089D78, -6291456);
+        w_u32(0x80089D10, 0x2000);
+        w_u32(0x80089D00, 20);
+        w_u32(0x80089D80, -2097152);
+        w_u32(0x80089D88, 10);
+        w_u32(0x80089D7C, 12288);
+        w_u32(0x80089D24, 6144);
+        w_u32(0x80089D84, 12288);
+        w_u32(0x80089D18, 12288);
+        w_u32(0x80089D08, 222);
     }
     return sub_8002D110();
 }
@@ -704,58 +704,61 @@ uint32 sub_8002C334(void)
 /* Unverified draft; TODO items require later review */
 void sub_8003A070(void)
 {
-    FUNCTION_MARKER(0x8003A070u, "SCUS_942.49");
-    uint32 carry0, carry1, carry2, carry3, carry4, carry5, carry6, carry7;
-    uint8 local_bytes[240];
-    uint32 listing_local_address = TM3_DRAFT_LOCAL_ADDRESS(local_bytes, sizeof(local_bytes));
-    uint32 local_storage = TM3_DRAFT_LOCAL_ADDRESS(local_bytes, sizeof(local_bytes));
+    FUNCTION_MARKER(0x8003A070, "SCUS_942.49");
+    uint32 loading_environment;
+    uint32 peer_pause;
+    uint32 local_clock, peer_clock;
+    uint32 local_checksum, peer_checksum;
+    uint32 pause_renderer;
+    uint32 peer_pause_address = DRAFT_LOCAL_ADDRESS(&peer_pause, sizeof(peer_pause));
+    uint32 local_clock_address = DRAFT_LOCAL_ADDRESS(&local_clock, sizeof(local_clock));
+    uint32 peer_clock_address = DRAFT_LOCAL_ADDRESS(&peer_clock, sizeof(peer_clock));
+    uint32 local_checksum_address = DRAFT_LOCAL_ADDRESS(&local_checksum, sizeof(local_checksum));
+    uint32 peer_checksum_address = DRAFT_LOCAL_ADDRESS(&peer_checksum, sizeof(peer_checksum));
+    uint32 pause_renderer_address = DRAFT_LOCAL_ADDRESS(&pause_renderer, sizeof(pause_renderer));
 
-    uint32 crt_guard = TM3_DRAFT_U32(0x80087ce8u);
-    if (crt_guard == 0u)
+    uint32 crt_guard = r_u32(0x80087ce8);
+    if (crt_guard == 0)
     {
-        w_u32(0x80087ce8u, 1u);
-        carry0 = 0x80089698u;
-        carry1 = 0u;
-        /* Original constructor count is zero */
+        w_u32(0x80087ce8, 1);
+        /* original constructor count is zero */
     }
-    carry0 = 0x800d0000u;
     ResetCallback();
-    carry0 = 0x800d2e88u;
     InitGeom();
-    uint32 geom_word0 = TM3_DRAFT_U32(0x80014500u);
-    uint32 geom_word1 = TM3_DRAFT_U32(0x80014504u);
-    w_u32(0x8005b2d4u, geom_word0);
-    w_u32(0x8005b2d8u, geom_word1);
+    xport_gte_bind_normalization_profile((const sint16 *)psx_addr(0x8008171C, 1024), -320, 512, 1);
     FlushCache();
     ResetGraph(0);
     SetGraphDebug(0);
     SetDispMask(1);
-    sub_80060794(0u);
-    sub_80039F84(0u, 0u, 1024u, 512u, 0u, 0u, 0u);
-    sub_80056944(0u);
-    carry2 = 0u;
-    sub_800569B0();
+    sub_80060794(0);
+    sub_80039F84(0, 0, 1024, 512, 0, 0, 0);
+    uint32 startup_index = 0;
     sub_8003E660();
     sub_80044018();
     sub_80040028();
-    sub_800408A4(16u);
-    sub_800562C0(0u, 0u);
-    sub_800562C0(1u, 1u);
-    uint32 audio_mode = TM3_DRAFT_U32(0x800d2eecu);
-    TM3_DRAFT_U32(local_storage + 0xc0u) = (2u);
+    sub_800408A4(16);
+#if defined(AP_WEB)
+#if 0
+    sub_800562C0(0, 0);
+#endif
+#else
+    sub_800562C0(0, 0);
+#endif
+    sub_800562C0(1, 1);
+    uint32 audio_mode = r_u32(0x800d2eec);
+    loading_environment = 2;
     sub_800408A4(audio_mode);
     sub_80043584();
-    sub_80039F84(0u, 0u, 1024u, 512u, 0u, 0u, 0u);
-    sub_80040898(TM3_DRAFT_U32(0x800d2ee8u));
-    uint32 startup_record = 0x800d1dc0u;
+    sub_80039F84(0, 0, 1024, 512, 0, 0, 0);
+    sub_80040898(r_u32(0x800d2ee8));
+    uint32 startup_record = 0x800d1dc0;
     do
     {
-        w_u32(startup_record + 96u, 0u);
-        w_u32(startup_record + 100u, 3u);
-        carry2 += 1u;
-        startup_record += 108u;
-    } while ((sint32)carry2 < 5);
-    carry4 = 0x800d2e88u;
+        w_u32(startup_record + 96, 0);
+        w_u32(startup_record + 100, 3);
+        startup_index += 1;
+        startup_record += 108;
+    } while ((sint32)startup_index < 5);
 
     for (;;)
     {
@@ -763,339 +766,333 @@ void sub_8003A070(void)
         sub_8003E7D4();
         DrawSync(0);
         sub_8004A66C();
-        if (TM3_DRAFT_U32(0x800d2f5cu) != 0xffffffffu)
+        if (r_u32(0x800d2f5c) != 0xffffffff)
         {
-            sub_80039F84(0u, 0u, 1024u, 512u, 0u, 0u, 0u);
-            sub_800408A4(16u);
-            sub_800562C0(TM3_DRAFT_U32(0x800d2f5cu), 0u);
-            sub_800408A4(TM3_DRAFT_U32(0x800d2eecu));
-            sub_80039F84(0u, 0u, 1024u, 512u, 0u, 0u, 0u);
-            w_u32(0x800d2f5cu, 0xffffffffu);
-            w_u32(0x800d2f18u, 0u);
+            sub_80039F84(0, 0, 1024, 512, 0, 0, 0);
+            sub_800408A4(16);
+            sub_800562C0(r_u32(0x800d2f5c), 0);
+            sub_800408A4(r_u32(0x800d2eec));
+            sub_80039F84(0, 0, 1024, 512, 0, 0, 0);
+            w_u32(0x800d2f5c, 0xffffffff);
+            w_u32(0x800d2f18, 0);
             uint32 saved_state = sub_80049EE8();
-            sub_80040238(0x8007ed3cu, saved_state, 0u);
+            sub_80040238(0x8007ed3c, saved_state, 0);
             DISPENV display_environment;
-            SetDefDispEnv(&display_environment, 0u, 0u, 320u, 240u);
-            uint32 screen_x = r_u16(0x800d2ee0u);
-            uint32 screen_y = r_u16(0x800d2ee4u);
-            display_environment.screen.w = (sint16)(256u);
-            display_environment.screen.h = (sint16)(256u);
-            display_environment.screen.x = (sint16)(screen_x);
-            display_environment.screen.y = (sint16)(screen_y);
+            SetDefDispEnv(&display_environment, 0, 0, 320, 240);
+            uint32 screen_x = r_u16(0x800d2ee0);
+            uint32 screen_y = r_u16(0x800d2ee4);
+            display_environment.screen.w = 256;
+            display_environment.screen.h = 256;
+            display_environment.screen.x = screen_x;
+            display_environment.screen.y = screen_y;
             PutDispEnv(&display_environment);
             DrawSync(0);
             saved_state = sub_80049EE8();
             sub_80048448(saved_state);
         }
         sub_80044D64();
-        if (TM3_DRAFT_U32(0x800d2f24u) != 0u)
+        if (r_u32(0x800d2f24) != 0)
         {
-            sub_80039F84(0u, 240u, 1024u, 272u, 0u, 0u, 0u);
-            sub_80039F84(640u, 0u, 384u, 512u, 0u, 0u, 0u);
+            sub_80039F84(0, 240, 1024, 272, 0, 0, 0);
+            sub_80039F84(640, 0, 384, 512, 0, 0, 0);
             uint32 saved_state = sub_80049EE8();
-            uint32 environment_index = TM3_DRAFT_U32(local_storage + 0xc0u);
-            sub_80040238(0x8007ed34u + (environment_index << 3), saved_state, 0u);
-            sub_80039F84(0u, 0u, 1024u, 512u, 0u, 0u, 0u);
+            uint32 environment_index = loading_environment;
+            sub_80040238(0x8007ed34 + (environment_index << 3), saved_state, 0);
+            sub_80039F84(0, 0, 1024, 512, 0, 0, 0);
             saved_state = sub_80049EE8();
             sub_80048448(saved_state);
-            TM3_DRAFT_U32(local_storage + 0xc0u) = (1u);
+            loading_environment = 1;
             sub_80048BAC();
         }
         sub_80049FC4();
-        sub_800408A4(TM3_DRAFT_U32(0x800d2eecu));
-        if (TM3_DRAFT_U32(0x800d2f2cu) == 0u)
+        sub_800408A4(r_u32(0x800d2eec));
+        if (r_u32(0x800d2f2c) == 0)
         {
             uint32 previous = sub_800435F0();
-            uint32 parameter = TM3_DRAFT_U32(0x800d2e9cu);
-            sub_800435FC(2u, 0x8003a014u, previous + parameter - 8u, parameter);
+            uint32 parameter = r_u32(0x800d2e9c);
+            sub_800435FC(2, 0x8003a014, previous + parameter - 8, parameter);
         }
         else
         {
             uint32 parameter;
-            if (TM3_DRAFT_U32(0x800d2f20u) == 2u)
-                parameter = 8u;
+            if (r_u32(0x800d2f20) == 2)
+                parameter = 8;
             else
-                parameter = TM3_DRAFT_U32(0x800d2e9cu);
-            sub_800435FC(1u, 0x8003a048u, parameter);
+                parameter = r_u32(0x800d2e9c);
+            sub_800435FC(1, 0x8003a048, parameter);
         }
         sub_800407B0();
-        uint32 state_player = 0u;
-        if ((sint32)TM3_DRAFT_U32(0x800d2e88u) > 0)
+        uint32 state_player = 0;
+        if ((sint32)r_u32(0x800d2e88) > 0)
         {
-            uint32 source = 0x800d2e88u;
-            uint32 destination = 0x800d1dc0u;
+            uint32 source = 0x800d2e88;
+            uint32 destination = 0x800d1dc0;
             do
             {
-                w_u32(destination + 92u, 0u);
-                uint32 value = TM3_DRAFT_U32(source + 384u);
-                source += 144u;
+                w_u32(destination + 92, 0);
+                uint32 value = r_u32(source + 384);
+                source += 144;
                 ++state_player;
-                w_u32(destination + 100u, value);
-                uint32 count = TM3_DRAFT_U32(0x800d2e88u);
-                destination += 108u;
+                w_u32(destination + 100, value);
+                uint32 count = r_u32(0x800d2e88);
+                destination += 108;
                 if ((sint32)state_player >= (sint32)count)
                     break;
             } while (1);
         }
-        sub_8003DA08(0x8008acc8u);
+        sub_8003DA08(0x8008acc8);
         sub_80041B8C();
         sub_8002C334();
         sub_800157E8();
         sub_80012E48();
         sub_800452C4();
-        if (TM3_DRAFT_U32(0x800d2e8cu) != 0u)
+        if (r_u32(0x800d2e8c) != 0)
         {
-            sub_800473BC(0u, 5u);
-            if (sub_80047C44(TM3_DRAFT_U32(0x800d2e90u), 0u) == 0u)
+            sub_800473BC(0, 5);
+            if (sub_80047C44(r_u32(0x800d2e90), 0) == 0)
             {
-                for (uint32 screen = 0u; screen < 2u; ++screen)
+                for (uint32 screen = 0; screen < 2; ++screen)
                 {
                     DRAWENV draw_environment;
-                    SetDefDrawEnv(&draw_environment, screen * 320u, 0u, 320u, 240u);
+                    SetDefDrawEnv(&draw_environment, screen * 320, 0, 320, 240);
                     PutDrawEnv(&draw_environment);
-                    uint32 renderer = sub_8003DB80(0x8008acc8u);
-                    for (uint32 index = 0u; index < 3u; ++index)
+                    uint32 renderer = sub_8003DB80(0x8008acc8);
+                    for (uint32 index = 0; index < 3; ++index)
                     {
-                        uint32 packet = renderer + 0x20bc4u + index * 4u;
-                        uint32 packet_tag = TM3_DRAFT_U32(packet);
-                        uint32 head_tag = TM3_DRAFT_U32(renderer + 88u);
-                        w_u32(packet, (packet_tag & 0xff000000u) | (head_tag & 0x00ffffffu));
-                        head_tag = TM3_DRAFT_U32(renderer + 88u);
-                        w_u32(renderer + 88u, (head_tag & 0xff000000u) | (packet & 0x00ffffffu));
+                        uint32 packet = renderer + 0x20bc4 + index * 4;
+                        uint32 packet_tag = r_u32(packet);
+                        uint32 head_tag = r_u32(renderer + 88);
+                        w_u32(packet, (packet_tag & 0xff000000) | (head_tag & 0x00ffffff));
+                        head_tag = r_u32(renderer + 88);
+                        w_u32(renderer + 88, (head_tag & 0xff000000) | (packet & 0x00ffffff));
                     }
-                    uint32 colour_address = TM3_DRAFT_U32(0x80089cbcu);
-                    uint32 red = r_u8(colour_address + 3u);
-                    uint32 glyph_height = r_u8(0x8007f018u);
-                    uint32 green = r_u8(colour_address + 4u);
-                    uint32 y = 120u - (glyph_height >> 1) - glyph_height;
-                    uint32 blue = r_u8(colour_address + 5u);
-                    sub_80049284(0x800881c0u, 0x8007f004u, 160u, y, renderer, renderer + 88u, 22u, red, green, blue, 2u, 2u);
-                    colour_address = TM3_DRAFT_U32(0x80089cbcu);
-                    red = r_u8(colour_address + 3u);
-                    glyph_height = r_u8(0x8007f018u);
-                    green = r_u8(colour_address + 4u);
-                    y = (glyph_height >> 1) + 120u;
-                    blue = r_u8(colour_address + 5u);
-                    sub_80049284(0x800881ccu, 0x8007f004u, 160u, y, renderer, renderer + 88u, 22u, red, green, blue, 2u, 2u);
-                    sub_8004D344(renderer, 0x80089984u);
-                    DrawOTag((uint32 *)psx_addr(renderer + 0x2054u, sizeof(uint32)));
+                    uint32 colour_address = r_u32(0x80089cbc);
+                    uint32 red = r_u8(colour_address + 3);
+                    uint32 glyph_height = r_u8(0x8007f018);
+                    uint32 green = r_u8(colour_address + 4);
+                    uint32 y = 120 - (glyph_height >> 1) - glyph_height;
+                    uint32 blue = r_u8(colour_address + 5);
+                    sub_80049284(0x800881c0, 0x8007f004, 160, y, renderer, renderer + 88, 22, red, green, blue, 2u, 2u);
+                    colour_address = r_u32(0x80089cbc);
+                    red = r_u8(colour_address + 3);
+                    glyph_height = r_u8(0x8007f018);
+                    green = r_u8(colour_address + 4);
+                    y = (glyph_height >> 1) + 120;
+                    blue = r_u8(colour_address + 5);
+                    sub_80049284(0x800881cc, 0x8007f004, 160, y, renderer, renderer + 88, 22, red, green, blue, 2u, 2u);
+                    sub_8004D344(renderer, 0x80089984);
+                    DrawOTag((uint32 *)psx_addr(renderer + 0x2054, sizeof(uint32)));
                     DrawSync(0);
                 }
                 for (;;)
                 {
-                    if (sub_80047C44(TM3_DRAFT_U32(0x800d2e90u), 0u) != 0u)
+                    if (sub_80047C44(r_u32(0x800d2e90), 0) != 0)
                         break;
-                    if (TM3_DRAFT_U32(0x800d2f1cu) != 0u)
+                    if (r_u32(0x800d2f1c) != 0)
                         break;
-                    sub_8003EDC0(0x800d1d00u, 8u);
-                    if ((r_u16(0x800d1d08u) & 16u) != 0u)
+                    sub_8003EDC0(0x800d1d00, 8);
+                    if ((r_u16(0x800d1d08) & 16) != 0)
                     {
-                        uint32 cancellation = TM3_DRAFT_U32(0x800d2ef4u) != 0u ? 1u : 4u;
-                        w_u32(0x800d2f1cu, cancellation);
+                        uint32 cancellation = r_u32(0x800d2ef4) != 0 ? 1 : 4;
+                        w_u32(0x800d2f1c, cancellation);
                     }
                 }
             }
-            sub_800473BC(1u, 0x8007ea0cu, 5u);
+            sub_800473BC(1, 0x8007ea0c, 5u);
         }
-        sub_8003EDC0(0x800d1d00u, 8u);
-        sub_8003EDC0(0x800d1d00u, 8u);
-        sub_8003EDC0(0x800d1d00u, 8u);
-        uint32 player_count = TM3_DRAFT_U32(0x800d2e88u);
-        uint32 last_packet = 0x800d1d00u + (player_count - 1u) * 24u;
-        sint8 last_identifier = (sint8)r_u8(last_packet + 14u);
+        sub_8003EDC0(0x800d1d00, 8);
+        sub_8003EDC0(0x800d1d00, 8);
+        sub_8003EDC0(0x800d1d00, 8);
+        uint32 player_count = r_u32(0x800d2e88);
+        uint32 last_packet = 0x800d1d00 + (player_count - 1) * 24;
+        sint8 last_identifier = r_s8(last_packet + 14);
         if (last_identifier != -1 && (sint32)player_count > 0)
         {
-            uint32 player = 0u;
-            uint32 packet = 0x800d1d00u;
+            uint32 player = 0;
+            uint32 packet = 0x800d1d00;
             do
             {
-                uint32 identifier = r_u8(packet + 14u);
-                w_u8(0x80089788u + player, identifier);
-                uint32 count = TM3_DRAFT_U32(0x800d2e88u);
+                uint32 identifier = r_u8(packet + 14);
+                w_u8(0x80089788 + player, identifier);
+                uint32 count = r_u32(0x800d2e88);
                 ++player;
-                packet += 24u;
+                packet += 24;
                 if ((sint32)player >= (sint32)count)
                     break;
             } while (1);
         }
-        if (TM3_DRAFT_U32(0x800d2f20u) != 0u || TM3_DRAFT_U32(0x800d2e8cu) != 0u)
+        if (r_u32(0x800d2f20) != 0 || r_u32(0x800d2e8c) != 0)
         {
             sub_8003E6D8();
         }
-        if ((sint32)TM3_DRAFT_U32(0x800d2e88u) > 0)
+        if ((sint32)r_u32(0x800d2e88) > 0)
         {
-            uint32 player = 0u;
-            uint32 record = 0x800d2e88u;
+            uint32 player = 0;
+            uint32 record = 0x800d2e88;
             do
             {
-                uint32 enabled = 0u;
-                if (TM3_DRAFT_U32(0x800d2f18u) == 3u)
-                    enabled = TM3_DRAFT_U32(record + 0x178u) != 0u;
+                uint32 enabled = 0;
+                if (r_u32(0x800d2f18) == 3)
+                    enabled = r_u32(record + 0x178) != 0;
                 sub_8003E728(player, enabled);
-                uint32 count = TM3_DRAFT_U32(0x800d2e88u);
+                uint32 count = r_u32(0x800d2e88);
                 ++player;
-                record += 144u;
+                record += 144;
                 if ((sint32)player >= (sint32)count)
                     break;
             } while (1);
         }
-        TM3_DRAFT_U32(local_storage + 0xa8u) = (0u);
+        peer_pause = 0;
         sub_800434F0();
-        uint32 main_cancellation = TM3_DRAFT_U32(0x800d2f1cu);
-        w_u32(0x80089780u, 0u);
-        uint32 main_render_this_iteration = 1u;
-        if (main_cancellation == 0u)
+        uint32 main_cancellation = r_u32(0x800d2f1c);
+        w_u32(0x80089780, 0);
+        uint32 main_render_this_iteration = 1;
+        if (main_cancellation == 0)
         {
-            carry6 = 0x800d1d00u;
             for (;;)
             {
-                if (main_render_this_iteration != 0u)
+                if (main_render_this_iteration != 0)
                 {
-                    uint32 renderer = sub_8003DB80(0x8008acc8u);
-                    TM3_DRAFT_U32(local_storage + 0xbcu) = (renderer);
+                    uint32 renderer = sub_8003DB80(0x8008acc8);
+                    pause_renderer = renderer;
                 }
-                sub_8003EDC0(0x800d1d00u, 4u);
-                if (TM3_DRAFT_U32(0x800d2f20u) == 0u)
+                sub_8003EDC0(0x800d1d00, 4);
+                if (r_u32(0x800d2f20) == 0)
                 {
-                    uint32 mode = TM3_DRAFT_U32(0x800d2f18u);
-                    if (mode - 1u < 2u)
+                    uint32 mode = r_u32(0x800d2f18);
+                    if (mode - 1 < 2)
                     {
-                        uint32 pressed = r_u16(0x800d1d08u) & 0x800u;
-                        if (pressed != 0u || (mode == 1u && TM3_DRAFT_U32(0x800d1d10u) >= 1800u))
+                        uint32 pressed = r_u16(0x800d1d08) & 0x800;
+                        if (pressed != 0 || (mode == 1 && r_u32(0x800d1d10) >= 1800))
                         {
-                            if (TM3_DRAFT_U32(0x800d2ef4u) != 0u)
+                            if (r_u32(0x800d2ef4) != 0)
                             {
-                                if (pressed != 0u)
-                                    w_u32(0x800d2f20u, 1u);
+                                if (pressed != 0)
+                                    w_u32(0x800d2f20, 1);
                                 else
-                                    w_u32(0x800d2f1cu, 1u);
+                                    w_u32(0x800d2f1c, 1);
                             }
                             else
                             {
-                                w_u32(0x800d2f1cu, 4u);
+                                w_u32(0x800d2f1c, 4);
                             }
-                            uint32 buttons = r_u16(0x800d1d08u);
-                            w_u32(0x800d1d10u, 0u);
-                            w_u16(0x800d1d08u, buttons & 0xf7ffu);
+                            uint32 buttons = r_u16(0x800d1d08);
+                            w_u32(0x800d1d10, 0);
+                            w_u16(0x800d1d08, buttons & 0xf7ff);
                         }
                     }
                     else
                     {
-                        uint32 count = TM3_DRAFT_U32(0x800d2e88u);
+                        uint32 count = r_u32(0x800d2e88);
                         if ((sint32)count > 0)
                         {
-                            uint32 player = 0u;
-                            uint32 packet = 0x800d1d00u;
+                            uint32 player = 0;
+                            uint32 packet = 0x800d1d00;
                             do
                             {
-                                uint32 changed = r_u16(packet + 8u) & 0x800u;
-                                if (changed == 0u)
+                                uint32 changed = r_u16(packet + 8) & 0x800;
+                                if (changed == 0)
                                 {
-                                    sint8 saved = (sint8)r_u8(0x80089788u + player);
-                                    sint8 current = (sint8)r_u8(packet + 14u);
+                                    sint8 saved = r_s8(0x80089788 + player);
+                                    sint8 current = r_s8(packet + 14);
                                     if (saved != current)
-                                        changed = 1u;
-                                    else if (TM3_DRAFT_U32(packet + 20u) >= 10u)
-                                        changed = 1u;
+                                        changed = 1;
+                                    else if (r_u32(packet + 20) >= 10)
+                                        changed = 1;
                                 }
-                                if (changed != 0u && TM3_DRAFT_U32(0x800d2f18u) == 3u)
+                                if (changed != 0 && r_u32(0x800d2f18) == 3)
                                 {
-                                    w_u32(0x800d2f14u, player + 1u);
+                                    w_u32(0x800d2f14, player + 1);
                                     break;
                                 }
                                 ++player;
-                                packet += 24u;
+                                packet += 24;
                                 if ((sint32)player >= (sint32)count)
                                     break;
                             } while (1);
                         }
                     }
                 }
-                if (TM3_DRAFT_U32(0x800d2e8cu) != 0u && TM3_DRAFT_U32(0x800d2f18u) == 3u)
+                if (r_u32(0x800d2e8c) != 0 && r_u32(0x800d2f18) == 3)
                 {
                     uint32 first_check = sub_80039FC8();
-                    TM3_DRAFT_U32(local_storage + 0xacu) = (first_check);
+                    local_clock = first_check;
                     uint32 second_check = sub_8003A008();
-                    TM3_DRAFT_U32(local_storage + 0xb4u) = (second_check);
+                    local_checksum = second_check;
                     for (;;)
                     {
-                        uint32 success = sub_80047630(0x800d2f14u, 4u, local_storage + 0xa8u, 4u);
-                        if (success != 0u && TM3_DRAFT_U32(0x800d2f14u) == 0u && TM3_DRAFT_U32(local_storage + 0xa8u) == 0u)
+                        /* original receive-ownership repair: TM3-MAIN-SERIAL-001 */
+                        uint32 serial_role = r_u32(0x800D3470);
+                        uint32 success = sub_80047630(0x800d2f14, 4, peer_pause_address, 4);
+                        if (success != 0 && (serial_role == 1 || serial_role == 2) && r_u32(0x800d2f14) == 0 && peer_pause == 0)
                         {
-                            uint32 local_count = TM3_DRAFT_U32(0x800d2e88u);
-                            uint32 other_count = TM3_DRAFT_U32(0x800d2e8cu);
-                            success = sub_80047630(0x800d1d00u, local_count * 24u, 0x800d1d00u + local_count * 24u, other_count * 24u);
-                            if (success != 0u)
+                            uint32 local_count = r_u32(0x800d2e88);
+                            uint32 other_count = r_u32(0x800d2e8c);
+                            success = sub_80047630(0x800d1d00, local_count * 24, 0x800d1d00 + local_count * 24, other_count * 24);
+                            if (success != 0)
                             {
-                                success = sub_80047630(local_storage + 0xacu, 4u, local_storage + 0xb0u, 4u);
-                                if (success != 0u)
-                                    success = sub_80047630(local_storage + 0xb4u, 4u, local_storage + 0xb8u, 4u);
+                                success = sub_80047630(local_clock_address, 4, peer_clock_address, 4);
+                                if (success != 0)
+                                    success = sub_80047630(local_checksum_address, 4, peer_checksum_address, 4);
                             }
                         }
                         else
                         {
-                            success = 0u;
+                            success = 0;
                         }
-                        if (success == 0u)
+                        if (success == 0)
                         {
-                            if (TM3_DRAFT_U32(0x800d2f1cu) != 0u)
+                            if (r_u32(0x800d2f1c) != 0)
                                 break;
-                            uint32 other_changed = TM3_DRAFT_U32(local_storage + 0xa8u);
-                            uint32 result = sub_80039EC0(local_storage + 0xbcu, other_changed);
-                            if (result == 5u)
+                            uint32 other_changed = peer_pause;
+                            uint32 result = sub_80039EC0(pause_renderer_address, other_changed);
+                            if (result == 5)
                             {
-                                uint32 cancellation = TM3_DRAFT_U32(0x800d2ef4u) != 0u ? 1u : 4u;
-                                w_u32(0x800d2f1cu, cancellation);
+                                uint32 cancellation = r_u32(0x800d2ef4) != 0 ? 1 : 4;
+                                w_u32(0x800d2f1c, cancellation);
                             }
                             continue;
                         }
-                        if (TM3_DRAFT_U32(0x800d2f1cu) != 0u)
+                        if (r_u32(0x800d2f1c) != 0)
                             break;
-                        uint32 received = TM3_DRAFT_U32(local_storage + 0xb0u);
-                        uint32 sent = TM3_DRAFT_U32(local_storage + 0xacu);
+                        uint32 received = peer_clock;
+                        uint32 sent = local_clock;
                         if (received != sent)
                         {
-                            sub_8004664C(1u);
+                            sub_8004664C(1);
                         }
                         else
                         {
-                            received = TM3_DRAFT_U32(local_storage + 0xb8u);
-                            sent = TM3_DRAFT_U32(local_storage + 0xb4u);
+                            received = peer_checksum;
+                            sent = local_checksum;
                             if (received != sent)
-                                sub_8004664C(2u);
+                                sub_8004664C(2);
                         }
                         break;
                     }
                 }
-                else if (TM3_DRAFT_U32(0x800d2f14u) != 0u)
+                else if (r_u32(0x800d2f14) != 0)
                 {
-                    uint32 result = sub_80039EC0(local_storage + 0xbcu, 0u);
-                    if (result == 5u)
+                    uint32 result = sub_80039EC0(pause_renderer_address, 0);
+                    if (result == 5)
                     {
-                        uint32 cancellation = TM3_DRAFT_U32(0x800d2ef4u) != 0u ? 1u : 4u;
-                        w_u32(0x800d2f1cu, cancellation);
+                        uint32 cancellation = r_u32(0x800d2ef4) != 0 ? 1 : 4;
+                        w_u32(0x800d2f1c, cancellation);
                     }
                 }
-                carry2 = 0u;
                 sub_8004AA74();
-                if ((sint32)TM3_DRAFT_U32(0x800d2e88u) > 0)
+                if ((sint32)r_u32(0x800d2e88) > 0)
                 {
-                    uint32 player = 0u;
-                    uint32 packet = carry6;
-                    uint32 record = 0x800d1dc0u;
+                    uint32 player = 0;
+                    uint32 packet = 0x800d1d00;
+                    uint32 record = 0x800d1dc0;
                     do
                     {
-                        carry0 = record;
-                        carry1 = packet;
-                        carry2 = player;
                         sub_8003F24C(record, packet);
-                        packet += 24u;
-                        carry1 = packet;
-                        uint32 count = TM3_DRAFT_U32(0x800d2e88u);
+                        packet += 24;
+                        uint32 count = r_u32(0x800d2e88);
                         ++player;
-                        carry2 = player;
-                        record += 108u;
-                        carry0 = record;
+                        record += 108;
                         if ((sint32)player >= (sint32)count)
                             break;
                     } while (1);
@@ -1103,7 +1100,7 @@ void sub_8003A070(void)
                 sub_80040F1C();
                 sub_8003AEBC();
                 sub_80041BE0();
-                if (main_render_this_iteration == 0u)
+                if (main_render_this_iteration == 0)
                 {
                     VSync(0);
                 }
@@ -1112,138 +1109,138 @@ void sub_8003A070(void)
                     sub_8003DCCC();
                     sub_8003DF8C();
                 }
-                uint32 main_special_mode = TM3_DRAFT_U32(0x800d2f20u);
-                if (main_special_mode != 0u)
+                uint32 main_special_mode = r_u32(0x800d2f20);
+                if (main_special_mode != 0)
                 {
                     sub_8004C73C();
                 }
-                else if ((sint32)TM3_DRAFT_U32(0x800d2e88u) > 0)
+                else if ((sint32)r_u32(0x800d2e88) > 0)
                 {
-                    uint32 player = 0u;
-                    uint32 packet = 0x800d1d00u;
-                    uint32 record = 0x800d1dc0u;
-                    uint32 game_record = 0x800d2e88u;
+                    uint32 player = 0;
+                    uint32 packet = 0x800d1d00;
+                    uint32 record = 0x800d1dc0;
+                    uint32 game_record = 0x800d2e88;
                     do
                     {
-                        if ((r_u16(packet + 8u) & 0x100u) != 0u)
+                        if ((r_u16(packet + 8) & 0x100) != 0)
                         {
-                            uint32 selection = TM3_DRAFT_U32(record + 100u) + 1u;
-                            w_u32(record + 100u, selection);
-                            if (selection >= 4u)
-                                w_u32(record + 100u, 0u);
-                            w_u32(record + 96u, 1u);
+                            uint32 selection = r_u32(record + 100) + 1;
+                            w_u32(record + 100, selection);
+                            if (selection >= 4)
+                                w_u32(record + 100, 0);
+                            w_u32(record + 96, 1);
                         }
                         else
                         {
-                            w_u32(record + 96u, 0u);
+                            w_u32(record + 96, 0);
                         }
-                        uint32 selection = TM3_DRAFT_U32(record + 100u);
-                        record += 108u;
-                        packet += 24u;
+                        uint32 selection = r_u32(record + 100);
+                        record += 108;
+                        packet += 24;
                         ++player;
-                        w_u32(game_record + 384u, selection);
-                        uint32 count = TM3_DRAFT_U32(0x800d2e88u);
-                        game_record += 144u;
+                        w_u32(game_record + 384, selection);
+                        uint32 count = r_u32(0x800d2e88);
+                        game_record += 144;
                         if ((sint32)player >= (sint32)count)
                             break;
                     } while (1);
                 }
-                if (main_special_mode == 0u && TM3_DRAFT_U32(0x800d2f18u) - 1u < 2u)
+                if (main_special_mode == 0 && r_u32(0x800d2f18) - 1 < 2)
                 {
-                    uint32 toggle_render = 0u;
-                    uint32 player = 0u;
-                    if ((sint32)TM3_DRAFT_U32(0x800d2e88u) > 0)
+                    uint32 toggle_render = 0;
+                    uint32 player = 0;
+                    if ((sint32)r_u32(0x800d2e88) > 0)
                     {
-                        uint32 packet = 0x800d1d00u;
-                        uint32 record = 0x800d1dc0u;
+                        uint32 packet = 0x800d1d00;
+                        uint32 record = 0x800d1dc0;
                         do
                         {
-                            uint32 selected = TM3_DRAFT_U32(record + 104u);
-                            if (selected == 0u)
+                            uint32 selected = r_u32(record + 104);
+                            if (selected == 0)
                             {
-                                if ((r_u16(packet + 8u) & 12u) != 0u)
+                                if ((r_u16(packet + 8) & 12) != 0)
                                 {
-                                    uint32 first = TM3_DRAFT_U32(0x800d3418u);
-                                    w_u32(record + 96u, 1u);
-                                    w_u32(record + 104u, first);
+                                    uint32 first = r_u32(0x800d3418);
+                                    w_u32(record + 96, 1);
+                                    w_u32(record + 104, first);
                                 }
                             }
                             else
                             {
-                                uint32 length = TM3_DRAFT_U32(0x800d340cu);
-                                uint32 index = 0u;
+                                uint32 length = r_u32(0x800d340c);
+                                uint32 index = 0;
                                 if ((sint32)length > 0)
                                 {
                                     do
                                     {
-                                        if (selected == TM3_DRAFT_U32(0x800d3418u + index * 4u))
+                                        if (selected == r_u32(0x800d3418 + index * 4))
                                             break;
                                         ++index;
                                     } while ((sint32)index < (sint32)length);
                                 }
-                                if ((r_u16(packet + 8u) & 4u) != 0u)
+                                if ((r_u16(packet + 8) & 4) != 0)
                                 {
                                     --index;
                                     if ((sint32)index < 0)
-                                        index = TM3_DRAFT_U32(0x800d340cu) - 1u;
+                                        index = r_u32(0x800d340c) - 1;
                                 }
-                                if ((r_u16(packet + 8u) & 8u) != 0u)
+                                if ((r_u16(packet + 8) & 8) != 0)
                                 {
-                                    length = TM3_DRAFT_U32(0x800d340cu);
+                                    length = r_u32(0x800d340c);
                                     ++index;
                                     if ((sint32)index >= (sint32)length)
-                                        index = 0u;
+                                        index = 0;
                                 }
-                                uint32 previous = TM3_DRAFT_U32(record + 104u);
-                                uint32 next = TM3_DRAFT_U32(0x800d3418u + index * 4u);
+                                uint32 previous = r_u32(record + 104);
+                                uint32 next = r_u32(0x800d3418 + index * 4);
                                 if (previous != next)
                                 {
-                                    w_u32(record + 104u, next);
-                                    w_u32(record + 96u, 1u);
+                                    w_u32(record + 104, next);
+                                    w_u32(record + 96, 1);
                                 }
                             }
-                            if ((r_u16(packet) & 2u) != 0u)
-                                w_u32(record + 92u, TM3_DRAFT_U32(record + 92u) - 16u);
-                            if ((r_u16(packet) & 1u) != 0u)
-                                w_u32(record + 92u, TM3_DRAFT_U32(record + 92u) + 16u);
-                            if ((r_u16(packet) & 0x8000u) != 0u)
+                            if ((r_u16(packet) & 2) != 0)
+                                w_u32(record + 92, r_u32(record + 92) - 16);
+                            if ((r_u16(packet) & 1) != 0)
+                                w_u32(record + 92, r_u32(record + 92) + 16);
+                            if ((r_u16(packet) & 0x8000) != 0)
                             {
                                 VSync(0);
                                 VSync(0);
                                 VSync(0);
                             }
                             uint32 buttons = r_u16(packet);
-                            if ((buttons & 0x2000u) != 0u)
-                                toggle_render = 1u;
-                            if ((buttons & 0x4000u) != 0u)
+                            if ((buttons & 0x2000) != 0)
+                                toggle_render = 1;
+                            if ((buttons & 0x4000) != 0)
                             {
                                 sub_800407B0();
                                 do
                                 {
                                     VSync(0);
-                                    sub_8003EDC0(0x800d1d00u, 8u);
+                                    sub_8003EDC0(0x800d1d00, 8);
                                     VSync(0);
-                                } while ((r_u16(packet) & 0x4000u) != 0u);
+                                } while ((r_u16(packet) & 0x4000) != 0);
                             }
-                            packet += 24u;
-                            uint32 count = TM3_DRAFT_U32(0x800d2e88u);
+                            packet += 24;
+                            uint32 count = r_u32(0x800d2e88);
                             ++player;
-                            record += 108u;
+                            record += 108;
                             if ((sint32)player >= (sint32)count)
                                 break;
                         } while (1);
                     }
-                    if (toggle_render != 0u && main_render_this_iteration != 0u)
-                        main_render_this_iteration = 0u;
+                    if (toggle_render != 0 && main_render_this_iteration != 0)
+                        main_render_this_iteration = 0;
                     else
-                        main_render_this_iteration = 1u;
+                        main_render_this_iteration = 1;
                 }
                 sub_800459B8();
-                uint32 iteration = TM3_DRAFT_U32(0x80089780u);
-                uint32 cancellation = TM3_DRAFT_U32(0x800d2f1cu);
-                w_u32(0x80089780u, iteration + 1u);
-                /* Repeat inner loop only when cancellation is zero */
-                if (cancellation != 0u)
+                uint32 iteration = r_u32(0x80089780);
+                uint32 cancellation = r_u32(0x800d2f1c);
+                w_u32(0x80089780, iteration + 1);
+                /* repeat the inner loop only when cancellation is zero */
+                if (cancellation != 0)
                     break;
             }
         }
@@ -1253,741 +1250,679 @@ void sub_8003A070(void)
 }
 
 /* Unverified draft; TODO items require later review */
-uint32 sub_8004D838(uint32 a1)
+uint32 sub_8004D838(uint32 frame)
 {
-    uint32 original_local_words[14];
-    uint32 original_local_address = TM3_DRAFT_LOCAL_ADDRESS(original_local_words, sizeof(original_local_words));
-
-    FUNCTION_MARKER(0x8004D838u, "SCUS_942.49");
-    int v2;
-    int v3;
-    int v4;
-    int v5;
-    int v6;
-    int v7;
-    sint32 v8;
-    int v9;
-    uint32 v10;
-    int v11;
-    int v12;
-    int v13;
-    int v14;
-    int v15;
-    int v16;
-    int v17;
-    int v18;
-    int v19;
-    int v20;
-    int v21;
-    int v22;
-    int v23;
-    int v24;
-    uint32 v25;
-    int v26;
-    uint32 v27;
-    int v28;
-    char v29;
-    int v30;
-    int v31;
-    int v32;
-    sint16 v33;
-    int v34;
-    sint16 v35;
-    sint16 v36;
-    int v37;
-    sint16 v38;
-    sint16 v39;
-    int v40;
-    int v41;
-    sint16 v42;
-    sint16 v43;
-    int v44;
-    sint16 v45;
-    int v46;
-    int v47;
-    int v48;
-    int v49;
-    int v50;
-    sint16 v51;
-    sint16 v52;
-    sint16 v53;
-    uint32 v54;
-    uint32 v55;
-    uint32 v56;
-    int v57;
-    sint16 v58;
-    int v59;
-    uint32 v60;
-    int v61;
-    int v62;
-    int v63;
-    uint32 v64;
-    uint32 v65;
-    int v66;
-    int v67;
-    int v68;
-
-    uint32 v69; /* Guest callback address */
-    int v70;
-    uint32 v71;
-    uint32 v72;
-    int v73;
-    int v74;
-    uint32 result;
-    uint32 v76;
-    uint32 v77;
-    uint32 v78;
-    uint32 v79;
-    int vars0;
-    int vars4;
-    int vars8;
-    int varsC;
-    int vars10;
-
-    v2 = 0;
-    v3 = 134084;
-    v4 = a1;
-    do
+    FUNCTION_MARKER(0x8004D838, "SCUS_942.49");
+    uint32 text_x_storage;
+    for (uint32 packet = 0; packet != 3; ++packet)
     {
-        v5 = a1 + v3;
-        v3 += 4;
-        ++v2;
-        TM3_DRAFT_U32(v4 + 134084) = TM3_DRAFT_U32(v4 + 134084) & 0xFF000000 | TM3_DRAFT_U32(a1 + 88) & 0xFFFFFF;
-        TM3_DRAFT_U32(a1 + 88) = TM3_DRAFT_U32(a1 + 88) & 0xFF000000 | v5 & 0xFFFFFF;
-        v4 += 4;
-    } while (v2 < 3);
-    v6 = TM3_DRAFT_I16(TM3_DRAFT_U32(0x80089BE4u) + 4u);
-    if (TM3_DRAFT_U32(0x80089BE4u) == 0x8007FF14u)
-    {
-        v7 = -2146617056;
-        do
-        {
-            if (TM3_DRAFT_U8(v7) == TM3_DRAFT_U8(v7 + 3) && TM3_DRAFT_U8(v7 + 1) == TM3_DRAFT_U8(v7 + 4) && TM3_DRAFT_U8(v7 + 2) == TM3_DRAFT_U8(v7 + 5))
-            {
-                v8 = sub_80039FD4();
-                v9 = v8 >> 3;
-                if (v8 < 0)
-                    v9 = (v8 + 7) >> 3;
-                v10 = 0x80080C04u + 3 * (v8 - 8 * v9);
-                TM3_DRAFT_U8(v7 + 3) = TM3_DRAFT_U8(v10);
-                TM3_DRAFT_U8(v7 + 4) = TM3_DRAFT_U8(v10 + 1u * (1));
-                v11 = TM3_DRAFT_U8(v7 + 3);
-                TM3_DRAFT_U8(v7 + 5) = TM3_DRAFT_U8(v10 + 1u * (2));
-                v12 = v11 - TM3_DRAFT_U8(v7);
-                if (TM3_DRAFT_U32(0x800D2F20u) == 2)
-                    v13 = 204 * v12;
-                else
-                    v13 = 136 * v12;
-                TM3_DRAFT_U32(v7 + 8) = (v13 + 2048) >> 12;
-                if (!TM3_DRAFT_U32(v7 + 8))
-                    TM3_DRAFT_U32(v7 + 8) = (__PAIR64__(TM3_DRAFT_U8(v7 + 3) - TM3_DRAFT_U8(v7) > 0, TM3_DRAFT_U8(v7 + 3)) - TM3_DRAFT_U8(v7)) >> 32;
-                v14 = TM3_DRAFT_U8(v7 + 4) - TM3_DRAFT_U8(v7 + 1);
-                if (TM3_DRAFT_U32(0x800D2F20u) == 2)
-                    v15 = 204 * v14;
-                else
-                    v15 = 136 * v14;
-                TM3_DRAFT_U32(v7 + 12) = (v15 + 2048) >> 12;
-                if (!TM3_DRAFT_U32(v7 + 12))
-                    TM3_DRAFT_U32(v7 + 12) = (__PAIR64__(TM3_DRAFT_U8(v7 + 4) - TM3_DRAFT_U8(v7 + 1) > 0, TM3_DRAFT_U8(v7 + 4)) - TM3_DRAFT_U8(v7 + 1)) >> 32;
-                v16 = TM3_DRAFT_U8(v7 + 5) - TM3_DRAFT_U8(v7 + 2);
-                if (TM3_DRAFT_U32(0x800D2F20u) == 2)
-                    v17 = 204 * v16;
-                else
-                    v17 = 136 * v16;
-                TM3_DRAFT_U32(v7 + 16) = (v17 + 2048) >> 12;
-                if (!TM3_DRAFT_U32(v7 + 16))
-                    TM3_DRAFT_U32(v7 + 16) = (__PAIR64__(TM3_DRAFT_U8(v7 + 5) - TM3_DRAFT_U8(v7 + 2) > 0, TM3_DRAFT_U8(v7 + 5)) - TM3_DRAFT_U8(v7 + 2)) >> 32;
-            }
-            v18 = TM3_DRAFT_U8(v7);
-            v19 = TM3_DRAFT_U8(v7 + 3);
-            if ((int)abs32(v18 - v19) >= (int)abs32(TM3_DRAFT_U32(v7 + 8)))
-                TM3_DRAFT_U8(v7) = v18 + TM3_DRAFT_U8(v7 + 8);
-            else
-                TM3_DRAFT_U8(v7) = v19;
-            v20 = TM3_DRAFT_U8(v7 + 1);
-            v21 = TM3_DRAFT_U8(v7 + 4);
-            if ((int)abs32(v20 - v21) >= (int)abs32(TM3_DRAFT_U32(v7 + 12)))
-                TM3_DRAFT_U8(v7 + 1) = v20 + TM3_DRAFT_U8(v7 + 12);
-            else
-                TM3_DRAFT_U8(v7 + 1) = v21;
-            v22 = TM3_DRAFT_U8(v7 + 2);
-            v23 = TM3_DRAFT_U8(v7 + 5);
-            if ((int)abs32(v22 - v23) >= (int)abs32(TM3_DRAFT_U32(v7 + 16)))
-                TM3_DRAFT_U8(v7 + 2) = v22 + TM3_DRAFT_U8(v7 + 16);
-            else
-                TM3_DRAFT_U8(v7 + 2) = v23;
-            v7 += 20;
-        } while (v7 < -2146616976);
-        v24 = TM3_DRAFT_U32(a1 + 134136);
-        TM3_DRAFT_U8(a1 + 134140) = TM3_DRAFT_U8(0x800D3920u);
-        TM3_DRAFT_U8(a1 + 134141) = TM3_DRAFT_U8(0x800D3921u);
-        TM3_DRAFT_U8(a1 + 134142) = TM3_DRAFT_U8(0x800D3922u);
-        TM3_DRAFT_U8(a1 + 134152) = TM3_DRAFT_U8(0x800D3934u);
-        TM3_DRAFT_U8(a1 + 134153) = TM3_DRAFT_U8(0x800D3935u);
-        TM3_DRAFT_U8(a1 + 134154) = TM3_DRAFT_U8(0x800D3936u);
-        TM3_DRAFT_U8(a1 + 134164) = TM3_DRAFT_U8(0x800D3948u);
-        v25 = v24 & 0xFF000000 | TM3_DRAFT_U32(a1 + 134088) & 0xFFFFFF;
-        TM3_DRAFT_U8(a1 + 134165) = TM3_DRAFT_U8(0x800D3949u);
-        v26 = TM3_DRAFT_U32(a1 + 134088);
-        TM3_DRAFT_U8(a1 + 134166) = TM3_DRAFT_U8(0x800D394Au);
-        TM3_DRAFT_U8(a1 + 134176) = TM3_DRAFT_U8(0x800D395Cu);
-        v27 = v26 & 0xFF000000 | (a1 + 134136) & 0xFFFFFF;
-        TM3_DRAFT_U8(a1 + 134177) = TM3_DRAFT_U8(0x800D395Du);
-        v28 = TM3_DRAFT_U32(a1 + 134188);
-        v29 = TM3_DRAFT_U8(0x800D395Eu);
-        TM3_DRAFT_U32(a1 + 134088) = v27;
-        v30 = TM3_DRAFT_U32(a1 + 134088);
-        TM3_DRAFT_U32(a1 + 134136) = v25;
-        TM3_DRAFT_U32(a1 + 134188) = v28 & 0xFF000000 | v27 & 0xFFFFFF;
-        TM3_DRAFT_U8(a1 + 134178) = v29;
-        TM3_DRAFT_U32(a1 + 134088) = v30 & 0xFF000000 | (a1 + 134188) & 0xFFFFFF;
+        uint32 address = frame + 134084 + 4 * packet;
+        uint32 tag = r_u32(address);
+        uint32 head = r_u32(frame + 88);
+        w_u32(address, (tag & 0xFF000000) | (head & 0xFFFFFF));
+        head = r_u32(frame + 88);
+        w_u32(frame + 88, (head & 0xFF000000) | (address & 0xFFFFFF));
     }
-    else if (TM3_DRAFT_U32(TM3_DRAFT_U32(0x80089BE4u)))
+    uint32 menu = r_u32(0x80089BE4);
+    sint32 title_y = r_s16(menu + 4);
+    if (menu == 0x8007FF14)
     {
-        if (TM3_DRAFT_U32(0x800D2F20u) != 2 || (v31 = sub_8004C6C0((uint32)TM3_DRAFT_U32(0x80089BE4u)), v32 = 240, !v31))
-            v32 = 160;
-        v33 = sub_80049238(TM3_DRAFT_LOCAL_ADDRESS(&TM3_DRAFT_I32(original_local_address + 48u), sizeof(TM3_DRAFT_I32(original_local_address + 48u))) /* TODO: Local buffer adapter */, (int)0x8007F11Cu, (uint32)TM3_DRAFT_U32(TM3_DRAFT_U32(0x80089BE4u)), 2 * v32);
-        v34 = v6;
-        v35 = v6 - 1;
-        v36 = v33;
-        sub_80049284((uint32)TM3_DRAFT_U32(TM3_DRAFT_U32(0x80089BE4u)), (int)0x8007F11Cu, TM3_DRAFT_I32(original_local_address + 48u), v34, a1, a1 + 134088, 18, TM3_DRAFT_U8(TM3_DRAFT_U32(0x80089CBCu) + 6), TM3_DRAFT_U8(TM3_DRAFT_U32(0x80089CBCu) + 7), TM3_DRAFT_U8(TM3_DRAFT_U32(0x80089CBCu) + 8), 1, 1);
-        v37 = 0;
-        v38 = TM3_DRAFT_I32(original_local_address + 48u);
-        TM3_DRAFT_U16(a1 + 134238) = v35 - 2;
-        TM3_DRAFT_U16(a1 + 134246) = v35 - 2;
-        v39 = v36 + 12;
-        v40 = 134308;
-        v41 = a1;
-        v42 = v38 - 12;
-        v43 = v38 + v39;
-        TM3_DRAFT_U16(a1 + 134236) = v42;
-        TM3_DRAFT_U16(a1 + 134244) = v43;
-        TM3_DRAFT_U16(a1 + 134252) = v42;
-        v44 = (uint8)TM3_DRAFT_U8(0x8007F130u);
-        v45 = TM3_DRAFT_U16(a1 + 134236);
-        TM3_DRAFT_U16(a1 + 134260) = v43;
-        TM3_DRAFT_U16(a1 + 134254) = v35 + ((v44 + 4) >> 1) - 2;
-        v46 = (uint8)TM3_DRAFT_U8(0x8007F130u);
-        TM3_DRAFT_U16(a1 + 134272) = v42;
-        TM3_DRAFT_U16(a1 + 134262) = v35 + ((v46 + 4) >> 1) - 2;
-        v47 = (uint8)TM3_DRAFT_U8(0x8007F130u);
-        TM3_DRAFT_U16(a1 + 134280) = v43;
-        TM3_DRAFT_U16(a1 + 134274) = v35 + ((v47 + 4) >> 1) - 2;
-        v48 = (uint8)TM3_DRAFT_U8(0x8007F130u);
-        TM3_DRAFT_U16(a1 + 134288) = v42;
-        TM3_DRAFT_U16(a1 + 134282) = v35 + ((v48 + 4) >> 1) - 2;
-        v49 = (uint8)TM3_DRAFT_U8(0x8007F130u);
-        TM3_DRAFT_U16(a1 + 134296) = v43;
-        TM3_DRAFT_U16(a1 + 134290) = v35 + ((v49 + 4) >> 1) - 2 + ((v49 + 4) >> 1);
-        LOWORD(v48) = TM3_DRAFT_U16(a1 + 134236);
-        v50 = (uint8)TM3_DRAFT_U8(0x8007F130u);
-        LOWORD(v49) = TM3_DRAFT_U16(a1 + 134260);
-        TM3_DRAFT_U16(a1 + 134322) = 1;
-        TM3_DRAFT_U16(a1 + 134316) = v48 - 1;
-        LOWORD(v48) = TM3_DRAFT_U16(a1 + 134238);
-        TM3_DRAFT_U16(a1 + 134320) = v49 - v45 + 1;
-        LOWORD(v49) = TM3_DRAFT_U16(a1 + 134316);
-        v51 = TM3_DRAFT_U16(a1 + 134320);
-        TM3_DRAFT_U16(a1 + 134318) = v48 - 1;
-        TM3_DRAFT_U16(a1 + 134298) = v35 + ((v50 + 4) >> 1) - 2 + ((v50 + 4) >> 1);
-        TM3_DRAFT_U16(a1 + 134332) = v49 + v51;
-        LOWORD(v49) = TM3_DRAFT_U16(a1 + 134238);
-        v52 = TM3_DRAFT_U16(a1 + 134320);
-        v53 = TM3_DRAFT_U16(a1 + 134316);
-        v54 = TM3_DRAFT_U32(a1 + 134228) & 0xFF000000 | TM3_DRAFT_U32(a1 + 134088) & 0xFFFFFF;
-        v55 = TM3_DRAFT_U32(a1 + 134088) & 0xFF000000 | (a1 + 134228) & 0xFFFFFF;
-        v56 = TM3_DRAFT_U32(a1 + 134264) & 0xFF000000 | (a1 + 134228) & 0xFFFFFF;
-        LOWORD(v48) = TM3_DRAFT_U16(a1 + 134298);
-        v57 = TM3_DRAFT_U32(a1 + 134300);
-        TM3_DRAFT_U16(a1 + 134334) = TM3_DRAFT_U16(a1 + 134318);
-        v58 = TM3_DRAFT_U16(a1 + 134290);
-        TM3_DRAFT_U16(a1 + 134336) = 1;
-        TM3_DRAFT_U16(a1 + 134354) = 1;
-        TM3_DRAFT_U32(a1 + 134088) = v55;
-        TM3_DRAFT_U16(a1 + 134352) = v52;
-        TM3_DRAFT_U16(a1 + 134364) = v53;
-        TM3_DRAFT_U16(a1 + 134368) = 1;
-        TM3_DRAFT_U32(a1 + 134228) = v54;
-        TM3_DRAFT_U32(a1 + 134264) = v56;
-        LOWORD(v48) = v48 - v49;
-        LOWORD(v49) = TM3_DRAFT_U16(a1 + 134236);
-        TM3_DRAFT_U16(a1 + 134338) = v48 + 1;
-        LOWORD(v48) = TM3_DRAFT_U16(a1 + 134318);
-        LOWORD(v55) = TM3_DRAFT_U16(a1 + 134338);
-        TM3_DRAFT_U16(a1 + 134350) = v58;
-        TM3_DRAFT_U16(a1 + 134348) = v49;
-        v59 = TM3_DRAFT_U32(a1 + 134088);
-        TM3_DRAFT_U16(a1 + 134366) = v48 + 1;
-        TM3_DRAFT_U16(a1 + 134370) = v55;
-        v60 = v59 & 0xFF000000 | (a1 + 134264) & 0xFFFFFF;
-        TM3_DRAFT_U32(a1 + 134088) = v60;
-        v61 = TM3_DRAFT_U32(a1 + 134088);
-        TM3_DRAFT_U32(a1 + 134300) = v57 & 0xFF000000 | v60 & 0xFFFFFF;
-        TM3_DRAFT_U32(a1 + 134088) = v61 & 0xFF000000 | (a1 + 134300) & 0xFFFFFF;
+        uint32 record = 0x800D3920;
         do
         {
-            v62 = a1 + v40;
-            v40 += 16;
-            ++v37;
-            TM3_DRAFT_U32(v41 + 134308) = TM3_DRAFT_U32(v41 + 134308) & 0xFF000000 | TM3_DRAFT_U32(a1 + 134088) & 0xFFFFFF;
-            TM3_DRAFT_U32(a1 + 134088) = TM3_DRAFT_U32(a1 + 134088) & 0xFF000000 | v62 & 0xFFFFFF;
-            v41 += 16;
-        } while (v37 < 4);
-    }
-    v63 = 0;
-    if (TM3_DRAFT_I8(TM3_DRAFT_U32(0x80089BE4u) + 21u) != -1)
-        v63 = TM3_DRAFT_I8(TM3_DRAFT_U32(0x80089BE4u) + 21u);
-    v64 = (uint32)TM3_DRAFT_U32(TM3_DRAFT_U32(0x80089BE4u) + 4u * (7 * v63 + 8));
-    if (v64)
-        sub_8004D344(a1, v64);
-    v65 = TM3_DRAFT_U32(0x80089BE4u);
-    v66 = TM3_DRAFT_I16(TM3_DRAFT_U32(0x80089BE4u) + 8u);
-    v67 = 0;
-    if (TM3_DRAFT_U8(TM3_DRAFT_U32(0x80089BE4u) + 20u))
-    {
-        v68 = 0;
-        do
-        {
-            if (TM3_DRAFT_I16(v65 + 6u) == -1)
-                sub_80049238(TM3_DRAFT_LOCAL_ADDRESS(&TM3_DRAFT_I32(original_local_address + 48u), sizeof(TM3_DRAFT_I32(original_local_address + 48u))) /* TODO: Local buffer adapter */, -2146963452, (uint32)TM3_DRAFT_U32(v65 + 4u * (v68 + 6)), 320);
-            else
-                TM3_DRAFT_I32(original_local_address + 48u) = TM3_DRAFT_I16(v65 + 6u);
-            v69 = (uint32)TM3_DRAFT_U32(TM3_DRAFT_U32(0x80089BE4u) + 4u * (v68 + 12));
-            if (!v69 || tm3_draft_indirect(v69, 0u) /* TODO: Guest callback adapter */)
-                sub_8004D628((uint32)TM3_DRAFT_U32(TM3_DRAFT_U32(0x80089BE4u) + 4u * (v68 + 6)), TM3_DRAFT_I32(original_local_address + 48u), v66, v67, TM3_DRAFT_I8(TM3_DRAFT_U32(0x80089BE4u) + 21u), 64, TM3_DRAFT_U32(TM3_DRAFT_U32(0x80089BE4u) + 4u * (7 * TM3_DRAFT_I8(TM3_DRAFT_U32(0x80089BE4u) + 21u) + 7)) != 0, -2146963452, a1);
-            else
-                sub_80049284((uint32)TM3_DRAFT_U32(TM3_DRAFT_U32(0x80089BE4u) + 4u * (v68 + 6)), -2146963452, TM3_DRAFT_I32(original_local_address + 48u), v66, a1, a1 + 134088, 3, TM3_DRAFT_U8(TM3_DRAFT_U32(0x80089CBCu) + 3) >> 1, TM3_DRAFT_U8(TM3_DRAFT_U32(0x80089CBCu) + 4) >> 1, TM3_DRAFT_U8(TM3_DRAFT_U32(0x80089CBCu) + 5) >> 1);
-            if (v67 == TM3_DRAFT_I8(TM3_DRAFT_U32(0x80089BE4u) + 21u) || TM3_DRAFT_U32(TM3_DRAFT_U32(0x80089BE4u) + 4u * (v68 + 10)))
+            uint32 red = r_u8(record);
+            uint32 target_red = r_u8(record + 3);
+            if (red == target_red)
             {
-                if (TM3_DRAFT_U32(TM3_DRAFT_U32(0x80089BE4u) + 4u * (v68 + 11)))
+                uint32 green = r_u8(record + 1);
+                uint32 target_green = r_u8(record + 4);
+                if (green == target_green)
                 {
-                    v70 = sub_80049130(-2146963452, (uint32)TM3_DRAFT_U32(TM3_DRAFT_U32(0x80089BE4u) + 4u * (v68 + 6)));
-                    tm3_draft_indirect((uint32)TM3_DRAFT_U32(TM3_DRAFT_U32(0x80089BE4u) + 4u * (v68 + 11)), 3u, a1, TM3_DRAFT_I32(original_local_address + 48u) + v70, v66);
+                    uint32 blue = r_u8(record + 2);
+                    uint32 target_blue = r_u8(record + 5);
+                    if (blue == target_blue)
+                    {
+                        sint32 random = (sint32)sub_80039FD4();
+                        uint32 palette = 0x80080C04 + (uint32)(random % 8) * 3;
+                        uint32 color = r_u8(palette);
+                        w_u8(record + 3, color);
+                        color = r_u8(palette + 1);
+                        w_u8(record + 4, color);
+                        color = r_u8(palette + 2);
+                        target_red = r_u8(record + 3);
+                        w_u8(record + 5, color);
+                        red = r_u8(record);
+                        sint32 difference = (sint32)target_red - (sint32)red;
+                        for (uint32 channel = 0; channel != 3; ++channel)
+                        {
+                            if (channel != 0)
+                            {
+                                uint32 target = r_u8(record + channel + 3);
+                                uint32 current = r_u8(record + channel);
+                                difference = (sint32)target - (sint32)current;
+                            }
+                            uint32 mode = r_u32(0x800D2F20);
+                            sint32 factor = mode == 2 ? 204 : 136;
+                            sint32 velocity = (difference * factor + 2048) >> 12;
+                            uint32 velocity_address = record + 8 + 4 * channel;
+                            w_u32(velocity_address, (uint32)velocity);
+                            if (r_u32(velocity_address) == 0)
+                            {
+                                uint32 target = r_u8(record + channel + 3);
+                                uint32 current = r_u8(record + channel);
+                                difference = (sint32)target - (sint32)current;
+                                sint32 direction = (difference > 0) - (difference < 0);
+                                w_u32(velocity_address, (uint32)direction);
+                            }
+                        }
+                    }
                 }
             }
-            v68 += 7;
-            ++v67;
-            v65 = TM3_DRAFT_U32(0x80089BE4u);
-            v66 += (uint8)TM3_DRAFT_U8(0x8007F018u) + TM3_DRAFT_U8(TM3_DRAFT_U32(0x80089BE4u) + 10u);
-        } while (v67 < TM3_DRAFT_U8(TM3_DRAFT_U32(0x80089BE4u) + 20u));
+            for (uint32 channel = 0; channel != 3; ++channel)
+            {
+                uint32 current = r_u8(record + channel);
+                uint32 target = r_u8(record + channel + 3);
+                uint32 velocity_address = record + 8 + 4 * channel;
+                uint32 velocity = r_u32(velocity_address);
+                sint32 difference = (sint32)current - (sint32)target;
+                uint32 distance = difference < 0 ? (uint32)-difference : (uint32)difference;
+                uint32 sign = 0 - (velocity >> 31);
+                uint32 magnitude = (velocity ^ sign) - sign;
+                if ((sint32)distance < (sint32)magnitude)
+                    w_u8(record + channel, target);
+                else
+                {
+                    uint32 increment = r_u8(velocity_address);
+                    w_u8(record + channel, current + increment);
+                }
+            }
+            record += 20;
+        } while (record < 0x800D3970);
+        uint32 color = r_u8(0x800D3920);
+        uint32 background_tag = r_u32(frame + 134136);
+        w_u8(frame + 134140, color);
+        color = r_u8(0x800D3921);
+        w_u8(frame + 134141, color);
+        color = r_u8(0x800D3922);
+        w_u8(frame + 134142, color);
+        color = r_u8(0x800D3934);
+        w_u8(frame + 134152, color);
+        color = r_u8(0x800D3935);
+        w_u8(frame + 134153, color);
+        color = r_u8(0x800D3936);
+        w_u8(frame + 134154, color);
+        color = r_u8(0x800D3948);
+        w_u8(frame + 134164, color);
+        uint32 head = r_u32(frame + 134088);
+        color = r_u8(0x800D3949);
+        background_tag = (background_tag & 0xFF000000) | (head & 0xFFFFFF);
+        w_u8(frame + 134165, color);
+        color = r_u8(0x800D394A);
+        head = r_u32(frame + 134088);
+        w_u8(frame + 134166, color);
+        color = r_u8(0x800D395C);
+        head = (head & 0xFF000000) | ((frame + 134136) & 0xFFFFFF);
+        w_u8(frame + 134176, color);
+        color = r_u8(0x800D395D);
+        w_u8(frame + 134177, color);
+        uint32 end_tag = r_u32(frame + 134188);
+        color = r_u8(0x800D395E);
+        w_u32(frame + 134088, head);
+        uint32 end_head = r_u32(frame + 134088);
+        w_u32(frame + 134136, background_tag);
+        end_tag = (end_tag & 0xFF000000) | (head & 0xFFFFFF);
+        end_head = (end_head & 0xFF000000) | ((frame + 134188) & 0xFFFFFF);
+        w_u32(frame + 134188, end_tag);
+        w_u8(frame + 134178, color);
+        w_u32(frame + 134088, end_head);
     }
-    if (TM3_DRAFT_U32(0x800D2F20u) == 2)
+    else if (r_u32(menu))
     {
-        result = sub_8004C6C0((uint32)TM3_DRAFT_U32(0x80089BE4u));
-        if (!result)
-            return result;
-        TM3_DRAFT_U32(a1 + 134696) = TM3_DRAFT_U32(a1 + 134696) & 0xFF000000 | TM3_DRAFT_U32(a1 + 88) & 0xFFFFFF;
-        v76 = TM3_DRAFT_U32(a1 + 88) & 0xFF000000 | (a1 + 134696) & 0xFFFFFF;
-        TM3_DRAFT_U32(a1 + 88) = v76;
-        TM3_DRAFT_U32(a1 + 134732) = TM3_DRAFT_U32(a1 + 134732) & 0xFF000000 | v76 & 0xFFFFFF;
-        v77 = TM3_DRAFT_U32(a1 + 88) & 0xFF000000 | (a1 + 134732) & 0xFFFFFF;
-        TM3_DRAFT_U32(a1 + 88) = v77;
-        TM3_DRAFT_U32(a1 + 134768) = TM3_DRAFT_U32(a1 + 134768) & 0xFF000000 | v77 & 0xFFFFFF;
-        v78 = TM3_DRAFT_U32(a1 + 88) & 0xFF000000 | (a1 + 134768) & 0xFFFFFF;
-        TM3_DRAFT_U32(a1 + 88) = v78;
-        TM3_DRAFT_U32(a1 + 134668) = TM3_DRAFT_U32(a1 + 134668) & 0xFF000000 | v78 & 0xFFFFFF;
-        v79 = TM3_DRAFT_U32(a1 + 88) & 0xFF000000 | (a1 + 134668) & 0xFFFFFF;
-        TM3_DRAFT_U32(a1 + 88) = v79;
-        TM3_DRAFT_U32(a1 + 134688) = TM3_DRAFT_U32(a1 + 134688) & 0xFF000000 | v79 & 0xFFFFFF;
-        v73 = TM3_DRAFT_U32(a1 + 88);
-        v74 = (a1 + 134688) & 0xFFFFFF;
+        uint32 center = 160;
+        if (r_u32(0x800D2F20) == 2 && sub_8004C6C0(menu))
+            center = 240;
+        uint32 current_menu = r_u32(0x80089BE4);
+        uint32 title = r_u32(current_menu);
+        uint32 title_width = sub_80049238(&text_x_storage, 0x8007F11C, title, 2 * center);
+        uint32 title_x = text_x_storage;
+        uint32 world = r_u32(0x80089CBC);
+        current_menu = r_u32(0x80089BE4);
+        uint32 red = r_u8(world + 6);
+        uint32 green = r_u8(world + 7);
+        uint32 blue = r_u8(world + 8);
+        title = r_u32(current_menu);
+        uint32 edge_y = (uint32)title_y - 1;
+        sub_80049284(title, 0x8007F11C, title_x, (uint32)title_y, frame, frame + 134088, 18, red, green, blue, 1u, 1u);
+
+        title_x = (uint16)text_x_storage;
+        w_u16(frame + 134238, edge_y - 2);
+        w_u16(frame + 134246, edge_y - 2);
+        uint32 left = title_x - 12;
+        uint32 right = title_x + title_width + 12;
+        w_u16(frame + 134236, left);
+        w_u16(frame + 134244, right);
+        w_u16(frame + 134252, left);
+        uint32 height = r_u8(0x8007F130);
+        uint32 first_left = r_u16(frame + 134236);
+        w_u16(frame + 134260, right);
+        w_u16(frame + 134254, edge_y + ((height + 4) >> 1) - 2);
+        height = r_u8(0x8007F130);
+        w_u16(frame + 134272, left);
+        w_u16(frame + 134262, edge_y + ((height + 4) >> 1) - 2);
+        height = r_u8(0x8007F130);
+        w_u16(frame + 134280, right);
+        w_u16(frame + 134274, edge_y + ((height + 4) >> 1) - 2);
+        height = r_u8(0x8007F130);
+        w_u16(frame + 134288, left);
+        w_u16(frame + 134282, edge_y + ((height + 4) >> 1) - 2);
+        height = r_u8(0x8007F130);
+        w_u16(frame + 134296, right);
+        uint32 half_height = (height + 4) >> 1;
+        w_u16(frame + 134290, edge_y + half_height - 2 + half_height);
+        uint32 edge_left = r_u16(frame + 134236);
+        height = r_u8(0x8007F130);
+        uint32 edge_right = r_u16(frame + 134260);
+        w_u16(frame + 134322, 1);
+        w_u16(frame + 134316, edge_left - 1);
+        uint32 edge_top = r_u16(frame + 134238);
+        w_u16(frame + 134320, edge_right - first_left + 1);
+        edge_left = r_u16(frame + 134316);
+        uint32 edge_width = r_u16(frame + 134320);
+        w_u16(frame + 134318, edge_top - 1);
+        half_height = (height + 4) >> 1;
+        w_u16(frame + 134298, edge_y + half_height - 2 + half_height);
+        w_u16(frame + 134332, edge_left + edge_width);
+
+        uint32 background_tag = r_u32(frame + 134228);
+        uint32 head_low = r_u32(frame + 134088);
+        uint32 head_high = r_u32(frame + 134088);
+        uint32 middle_tag = r_u32(frame + 134264);
+        uint32 saved_top = r_u16(frame + 134318);
+        uint32 title_top = r_u16(frame + 134238);
+        edge_width = r_u16(frame + 134320);
+        edge_left = r_u16(frame + 134316);
+        background_tag = (background_tag & 0xFF000000) | (head_low & 0xFFFFFF);
+        uint32 background_head = (head_high & 0xFF000000) | ((frame + 134228) & 0xFFFFFF);
+        middle_tag = (middle_tag & 0xFF000000) | (background_head & 0xFFFFFF);
+        uint32 lower_bottom = r_u16(frame + 134298);
+        uint32 bottom_tag = r_u32(frame + 134300);
+        w_u16(frame + 134334, saved_top);
+        uint32 upper_bottom = r_u16(frame + 134290);
+        w_u16(frame + 134336, 1);
+        w_u16(frame + 134354, 1);
+        w_u32(frame + 134088, background_head);
+        w_u16(frame + 134352, edge_width);
+        w_u16(frame + 134364, edge_left);
+        w_u16(frame + 134368, 1);
+        w_u32(frame + 134228, background_tag);
+        w_u32(frame + 134264, middle_tag);
+        height = lower_bottom - title_top + 1;
+        uint32 first_x = r_u16(frame + 134236);
+        w_u16(frame + 134338, height);
+        edge_top = r_u16(frame + 134318);
+        height = r_u16(frame + 134338);
+        w_u16(frame + 134350, upper_bottom);
+        w_u16(frame + 134348, first_x);
+        uint32 middle_head = r_u32(frame + 134088);
+        w_u16(frame + 134366, edge_top + 1);
+        w_u16(frame + 134370, height);
+        middle_head = (middle_head & 0xFF000000) | ((frame + 134264) & 0xFFFFFF);
+        w_u32(frame + 134088, middle_head);
+        uint32 bottom_head = r_u32(frame + 134088);
+        bottom_tag = (bottom_tag & 0xFF000000) | (middle_head & 0xFFFFFF);
+        w_u32(frame + 134300, bottom_tag);
+        bottom_head = (bottom_head & 0xFF000000) | ((frame + 134300) & 0xFFFFFF);
+        w_u32(frame + 134088, bottom_head);
+        uint32 edge_packet = frame + 134308;
+        for (uint32 edge = 0; edge != 4; ++edge)
+        {
+            uint32 tag = r_u32(edge_packet);
+            uint32 head = r_u32(frame + 134088);
+            w_u32(edge_packet, (tag & 0xFF000000) | (head & 0xFFFFFF));
+            head = r_u32(frame + 134088);
+            w_u32(frame + 134088, (head & 0xFF000000) | (edge_packet & 0xFFFFFF));
+            edge_packet += 16;
+        }
+    }
+    menu = r_u32(0x80089BE4);
+    sint32 selected = r_s8(menu + 21);
+    uint32 help_index = selected == -1 ? 0 : (uint32)selected;
+    uint32 help = r_u32(menu + 28 * help_index + 32);
+    if (help)
+        sub_8004D344(frame, help);
+    menu = r_u32(0x80089BE4);
+    uint32 count = r_u8(menu + 20);
+    uint32 y = (uint32)r_s16(menu + 8);
+    if (count)
+    {
+        uint32 index = 0;
+        uint32 row_offset = 0;
+        do
+        {
+            sint32 x = r_s16(menu + 6);
+            if (x == -1)
+            {
+                uint32 title = r_u32(menu + row_offset + 24);
+                sub_80049238(&text_x_storage, 0x8007F004, title, 320);
+            }
+            else
+                text_x_storage = x;
+            uint32 current_menu = r_u32(0x80089BE4);
+            uint32 predicate = r_u32(current_menu + row_offset + 48);
+            uint32 enabled = predicate == 0 ? 1 : draft_indirect(predicate, 0u);
+            if (enabled)
+            {
+                current_menu = r_u32(0x80089BE4);
+                uint32 text_x = text_x_storage;
+                selected = r_s8(current_menu + 21);
+                sint32 link_index = r_s8(current_menu + 21);
+                uint32 link = r_u32(current_menu + 28 * (uint32)link_index + 28);
+                uint32 title = r_u32(current_menu + row_offset + 24);
+                sub_8004D628(title, text_x, y, index, (uint32)selected, 64, link != 0, 0x8007F004, frame);
+            }
+            else
+            {
+                uint32 text_x = text_x_storage;
+                uint32 world = r_u32(0x80089CBC);
+                uint32 red = r_u8(world + 3) >> 1;
+                uint32 green = r_u8(world + 4) >> 1;
+                uint32 blue = r_u8(world + 5) >> 1;
+                current_menu = r_u32(0x80089BE4);
+                uint32 title = r_u32(current_menu + row_offset + 24);
+                sub_80049284(title, 0x8007F004, text_x, y, frame, frame + 134088, 3, red, green, blue);
+            }
+            current_menu = r_u32(0x80089BE4);
+            selected = r_s8(current_menu + 21);
+            if (index == (uint32)selected || r_u32(current_menu + row_offset + 40))
+            {
+                uint32 detail = r_u32(current_menu + row_offset + 44);
+                if (detail)
+                {
+                    uint32 title = r_u32(current_menu + row_offset + 24);
+                    uint32 width = sub_80049130(0x8007F004, title);
+                    current_menu = r_u32(0x80089BE4);
+                    uint32 text_x = text_x_storage;
+                    detail = r_u32(current_menu + row_offset + 44);
+                    draft_indirect(detail, 3u, frame, text_x + width, y);
+                }
+            }
+            row_offset += 28;
+            ++index;
+            menu = r_u32(0x80089BE4);
+            uint32 font_height = r_u8(0x8007F018);
+            uint32 spacing = r_u8(menu + 10);
+            count = r_u8(menu + 20);
+            y += font_height + spacing;
+        } while (index < count);
+    }
+    uint32 mode = r_u32(0x800D2F20);
+    uint32 packet_offsets[5];
+    uint32 packet_count;
+    if (mode == 2)
+    {
+        menu = r_u32(0x80089BE4);
+        uint32 category = sub_8004C6C0(menu);
+        if (category == 0)
+            return category;
+        packet_offsets[0] = 134696;
+        packet_offsets[1] = 134732;
+        packet_offsets[2] = 134768;
+        packet_offsets[3] = 134668;
+        packet_offsets[4] = 134688;
+        packet_count = 5;
     }
     else
     {
-        TM3_DRAFT_U32(a1 + 134096) = TM3_DRAFT_U32(a1 + 134096) & 0xFF000000 | TM3_DRAFT_U32(a1 + 88) & 0xFFFFFF;
-        v71 = TM3_DRAFT_U32(a1 + 88) & 0xFF000000 | (a1 + 134096) & 0xFFFFFF;
-        TM3_DRAFT_U32(a1 + 88) = v71;
-        TM3_DRAFT_U32(a1 + 134112) = TM3_DRAFT_U32(a1 + 134112) & 0xFF000000 | v71 & 0xFFFFFF;
-        v72 = TM3_DRAFT_U32(a1 + 88) & 0xFF000000 | (a1 + 134112) & 0xFFFFFF;
-        TM3_DRAFT_U32(a1 + 88) = v72;
-        TM3_DRAFT_U32(a1 + 134128) = TM3_DRAFT_U32(a1 + 134128) & 0xFF000000 | v72 & 0xFFFFFF;
-        v73 = TM3_DRAFT_U32(a1 + 88);
-        v74 = (a1 + 134128) & 0xFFFFFF;
+        packet_offsets[0] = 134096;
+        packet_offsets[1] = 134112;
+        packet_offsets[2] = 134128;
+        packet_count = 3;
     }
-    result = v73 & 0xFF000000 | v74;
-    TM3_DRAFT_U32(a1 + 88) = result;
-    return result;
+    uint32 head = 0;
+    for (uint32 packet = 0; packet != packet_count; ++packet)
+    {
+        uint32 address = frame + packet_offsets[packet];
+        uint32 tag = r_u32(address);
+        if (packet == 0)
+            head = r_u32(frame + 88);
+        w_u32(address, (tag & 0xFF000000) | (head & 0xFFFFFF));
+        head = r_u32(frame + 88);
+        head = (head & 0xFF000000) | (address & 0xFFFFFF);
+        w_u32(frame + 88, head);
+    }
+    return head;
 }
 
 /* Unverified draft; TODO items require later review */
 uint32 sub_8004C73C(void)
 {
-    uint32 original_local_words[12];
-    uint32 original_local_address = TM3_DRAFT_LOCAL_ADDRESS(original_local_words, sizeof(original_local_words));
-
-    uint32 a2, a3, a4;
-    uint32 callback_carry_initialized = 0u;
-    FUNCTION_MARKER(0x8004C73Cu, "SCUS_942.49");
-    int v4;
-    uint32 v5;
-    uint32 v6;
-    int v7;
-    int v8;
-    int v9;
-    uint32 v10;
-    uint32 v11;
-    int v12;
-    int v13;
-    int v14;
-    int result;
-
-    uint32 v16; /* Guest callback address */
-    int v17;
-
-    uint32 v18; /* Guest callback address */
-    int v19;
-    int v20;
-    int v21;
-    sint32 v22;
-    int v23;
-    int v24;
-    int v25;
-    uint32 v26;
-    int v27;
-    uint32 v28;
-    int v29;
-    char v30;
-
-    uint32 v31; /* Guest callback address */
-    uint32 v32;
-
-    uint32 v33; /* Guest callback address */
-    int v34;
-    uint32 v35;
-    int v36;
-    int v37;
-    int v38;
-    int v39;
-    int v40;
-    int v41;
-
-    if (TM3_DRAFT_U32(0x80089C00u + 4u * (0)))
+    FUNCTION_MARKER(0x8004C73C, "SCUS_942.49");
+    if (r_u32(0x80089C00))
     {
-        v4 = 0;
-        a3 = -2146619768;
-        a2 = -2146621256;
-        a4 = -2146617568;
-        callback_carry_initialized = 1u;
-        TM3_DRAFT_U32(0x800D3700u) = TM3_DRAFT_U32(0x800D2910u);
-        TM3_DRAFT_U32(0x800D3704u) = TM3_DRAFT_U32(0x800D2914u);
-        TM3_DRAFT_U32(0x800D3708u) = TM3_DRAFT_U32(0x800D2918u);
-        TM3_DRAFT_U32(0x800D370Cu) = TM3_DRAFT_U32(0x800D291Cu);
-        TM3_DRAFT_U32(0x800D3710u) = TM3_DRAFT_U32(0x800D2920u);
-        TM3_DRAFT_U32(0x800D3714u) = TM3_DRAFT_U32(0x800D2924u);
-        TM3_DRAFT_U32(0x800D3718u) = TM3_DRAFT_U32(0x800D2928u);
-        TM3_DRAFT_U32(0x800D2910u) = TM3_DRAFT_U32(0x800D2EE0u);
-        TM3_DRAFT_U32(0x800D2914u) = TM3_DRAFT_U32(0x800D2EE4u);
-        TM3_DRAFT_U32(0x800D2918u) = TM3_DRAFT_U32(0x800D2EE8u);
-        TM3_DRAFT_U32(0x800D291Cu) = TM3_DRAFT_U32(0x800D2EECu);
-        TM3_DRAFT_U32(0x800D2920u) = TM3_DRAFT_U32(0x800D2EF0u);
-        TM3_DRAFT_U32(0x800D2924u) = TM3_DRAFT_U32(0x800D2EF4u);
-        TM3_DRAFT_U32(0x800D2928u) = TM3_DRAFT_U32(0x800D2EF8u);
-        do
+        uint32 first = r_u32(0x800D2910);
+        uint32 second = r_u32(0x800D2914);
+        uint32 third = r_u32(0x800D2918);
+        w_u32(0x800D3700, first);
+        w_u32(0x800D3704, second);
+        w_u32(0x800D3708, third);
+        first = r_u32(0x800D291C);
+        second = r_u32(0x800D2920);
+        third = r_u32(0x800D2924);
+        w_u32(0x800D370C, first);
+        w_u32(0x800D3710, second);
+        w_u32(0x800D3714, third);
+        first = r_u32(0x800D2928);
+        w_u32(0x800D3718, first);
+        first = r_u32(0x800D2EE0);
+        second = r_u32(0x800D2EE4);
+        third = r_u32(0x800D2EE8);
+        uint32 fourth = r_u32(0x800D2EEC);
+        w_u32(0x800D2910, first);
+        w_u32(0x800D2914, second);
+        w_u32(0x800D2918, third);
+        w_u32(0x800D291C, fourth);
+        first = r_u32(0x800D2EF0);
+        second = r_u32(0x800D2EF4);
+        third = r_u32(0x800D2EF8);
+        w_u32(0x800D2920, first);
+        w_u32(0x800D2924, second);
+        w_u32(0x800D2928, third);
+        for (uint32 controller = 0; controller < 4; ++controller)
         {
-            v5 = (uint32)a4;
-            v6 = (uint32)(a2 + 260);
-            do
+            uint32 source = 0x800D29BC + controller * 144;
+            uint32 destination = 0x800D3720 + controller * 128;
+            for (uint32 block = 0; block < 8; ++block)
             {
-                v7 = TM3_DRAFT_U32(v6 + 4u * (1));
-                v8 = TM3_DRAFT_U32(v6 + 4u * (2));
-                v9 = TM3_DRAFT_U32(v6 + 4u * (3));
-                TM3_DRAFT_U32(v5) = TM3_DRAFT_U32(v6);
-                TM3_DRAFT_U32(v5 + 4u * (1)) = v7;
-                TM3_DRAFT_U32(v5 + 4u * (2)) = v8;
-                TM3_DRAFT_U32(v5 + 4u * (3)) = v9;
-                v6 += 4u * (4);
-                v5 += 4u * (4);
-            } while (v6 != (uint32)(a2 + 388));
-            v10 = (uint32)(a2 + 260);
-            v11 = (uint32)(a3 + 260);
-            do
-            {
-                v12 = TM3_DRAFT_U32(v11 + 4u * (1));
-                v13 = TM3_DRAFT_U32(v11 + 4u * (2));
-                v14 = TM3_DRAFT_U32(v11 + 4u * (3));
-                TM3_DRAFT_U32(v10) = TM3_DRAFT_U32(v11);
-                TM3_DRAFT_U32(v10 + 4u * (1)) = v12;
-                TM3_DRAFT_U32(v10 + 4u * (2)) = v13;
-                TM3_DRAFT_U32(v10 + 4u * (3)) = v14;
-                v11 += 4u * (4);
-                v10 += 4u * (4);
-            } while (v11 != (uint32)(a3 + 388));
-            a3 += 144;
-            a2 += 144;
-            ++v4;
-            a4 += 128;
-        } while (v4 < 4);
-    }
-    if (!TM3_DRAFT_U32(0x80089BF4u + 4u * (1)) && sub_80048078(29))
-        sub_800551AC((uint32)(TM3_DRAFT_U32(0x80089CA0u) + 72));
-    if ((TM3_DRAFT_U16(0x800D1D08u) & 0x800) == 0)
-    {
-        if (TM3_DRAFT_U32(0x800D2F20u) == 2)
-        {
-            if (TM3_DRAFT_U32(0x800D1D10u) < 0x4B0u)
-                goto LABEL_19;
-        }
-        else if (TM3_DRAFT_U32(0x800D1D10u) < 0x708u)
-        {
-            goto LABEL_19;
-        }
-    }
-    if (TM3_DRAFT_U32(0x80089BE4u) == 0x8007FF14u)
-    {
-        a2 = -2146619768;
-        if (TM3_DRAFT_U32(0x800D2F20u) != 2)
-        {
-            TM3_DRAFT_U32(0x800D1D10u) = 0;
-            TM3_DRAFT_U32(0x800D2F20u) = 0;
-            result = sub_80054C24(0);
-            TM3_DRAFT_U32(0x80089BF4u + 4u * (2)) = 0;
-            return result;
-        }
-    }
-LABEL_19:
-    v16 = TM3_DRAFT_U32((uint32)0x8007FF24u + (uint32)TM3_DRAFT_U32(0x80089BE4u) + 2146959596);
-    if (v16)
-        tm3_draft_indirect(v16, 0u) /* TODO: Guest callback adapter */;
-    v17 = 0;
-    if (TM3_DRAFT_I8(TM3_DRAFT_U32(0x80089BE4u) + 21u) != -1)
-        v17 = TM3_DRAFT_I8(TM3_DRAFT_U32(0x80089BE4u) + 21u);
-    v18 = (uint32)TM3_DRAFT_U32(TM3_DRAFT_U32(0x80089BE4u) + 4u * (7 * v17 + 9));
-    if (v18)
-        tm3_draft_indirect(v18, 0u) /* TODO: Guest callback adapter */;
-    v19 = 24 * TM3_DRAFT_U32(0x80089BE8u + 4u * (1)) - 2146624256;
-    if ((TM3_DRAFT_U16(v19 + 10) & 0x40) == 0)
-    {
-        if ((TM3_DRAFT_U16(v19 + 8) & 0x10) != 0 && TM3_DRAFT_U32(0x80089BE8u + 4u * (0)))
-        {
-            if (!TM3_DRAFT_I32((uint32)(0x8007FF18u + 4u * (536739901)) + (uint32)TM3_DRAFT_U32(0x80089BE4u)))
-                goto LABEL_70;
-            TM3_DRAFT_U32(0x80089BE4u) = TM3_DRAFT_U32((uint32)(0x8007FF18u + 4u * (536739901)) + (uint32)TM3_DRAFT_U32(0x80089BE4u));
-            sub_8003EDC0((uint32)0x800D1D00, 8);
-            sub_8003EDC0((uint32)0x800D1D00, 8);
-            sub_8003EDC0((uint32)0x800D1D00, 8);
-            v29 = 19;
-        }
-        else
-        {
-            if (TM3_DRAFT_I8(TM3_DRAFT_U32(0x80089BE4u) + 21u) == -1)
-                goto LABEL_70;
-            if ((TM3_DRAFT_U16(24 * TM3_DRAFT_U32(0x80089BE8u + 4u * (1)) - 2146624256 + 8) & 0x1000) != 0)
-            {
-                while (1)
-                {
-                    v30 = TM3_DRAFT_U8(TM3_DRAFT_U32(0x80089BE4u) + 21u) ? TM3_DRAFT_U8(TM3_DRAFT_U32(0x80089BE4u) + 21u) - 1 : TM3_DRAFT_U8(TM3_DRAFT_U32(0x80089BE4u) + 20u) - 1;
-                    TM3_DRAFT_U8(TM3_DRAFT_U32(0x80089BE4u) + 21u) = v30;
-                    v31 = (uint32)TM3_DRAFT_U32(TM3_DRAFT_U32(0x80089BE4u) + 4u * (7 * TM3_DRAFT_I8(TM3_DRAFT_U32(0x80089BE4u) + 21u) + 12));
-                    if (!v31)
-                        break;
-
-                    if (tm3_draft_indirect(v31, 0u) /* TODO: Guest callback adapter */)
-                    {
-                        v29 = 18;
-                        goto LABEL_69;
-                    }
-                }
+                first = r_u32(source);
+                second = r_u32(source + 4);
+                third = r_u32(source + 8);
+                fourth = r_u32(source + 12);
+                w_u32(destination, first);
+                w_u32(destination + 4, second);
+                w_u32(destination + 8, third);
+                w_u32(destination + 12, fourth);
+                source += 16;
+                destination += 16;
             }
-            else
+            source = 0x800D2F8C + controller * 144;
+            destination = 0x800D29BC + controller * 144;
+            for (uint32 block = 0; block < 8; ++block)
             {
-                if ((TM3_DRAFT_U16(24 * TM3_DRAFT_U32(0x80089BE8u + 4u * (1)) - 2146624256 + 8) & 0x4000) == 0)
-                    goto LABEL_70;
-                do
-                {
-                    v32 = TM3_DRAFT_U32(0x80089BE4u);
-                    if (TM3_DRAFT_I8(TM3_DRAFT_U32(0x80089BE4u) + 21u) == TM3_DRAFT_U8(TM3_DRAFT_U32(0x80089BE4u) + 20u) - 1)
-                        TM3_DRAFT_U8(TM3_DRAFT_U32(0x80089BE4u) + 21u) = 0;
-                    else
-                        ++TM3_DRAFT_U8(TM3_DRAFT_U32(0x80089BE4u) + 21u);
-                    v33 = (uint32)TM3_DRAFT_U32(TM3_DRAFT_U32(0x80089BE4u) + 4u * (7 * TM3_DRAFT_I8(TM3_DRAFT_U32(0x80089BE4u) + 21u) + 12));
-
-                } while (v33 && !tm3_draft_indirect(v33, 0u) /* TODO: Guest callback adapter */);
-            }
-            v29 = 18;
-        }
-        goto LABEL_69;
-    }
-    v20 = 0;
-    if (TM3_DRAFT_I8(TM3_DRAFT_U32(0x80089BE4u) + 21u) != -1)
-        v20 = TM3_DRAFT_I8(TM3_DRAFT_U32(0x80089BE4u) + 21u);
-    v21 = TM3_DRAFT_U32(TM3_DRAFT_U32(0x80089BE4u) + 4u * (7 * v20 + 7));
-    if (v21)
-    {
-        v22 = 0;
-        if (v21 == -2146617632 && TM3_DRAFT_U32(0x80089BE4u) != (uint32)0x80080968u && TM3_DRAFT_U32(0x80089BE4u) != (uint32)0x80080A70u && TM3_DRAFT_U32(0x80089BE4u) != (uint32)0x8007FF9Cu)
-        {
-            v22 = sub_800565A4((uint32)0x800D2910, (uint32)0x800D3700, 28) != 0;
-            v23 = 0;
-            v24 = -2146617568;
-            v25 = -2146620996;
-            do
-            {
-                if (sub_800565A4((uint32)v25, (uint32)v24, 128))
-                    v22 = 1;
-                v24 += 128;
-                ++v23;
-                v25 += 144;
-            } while (v23 < 4);
-        }
-        if (v22)
-        {
-            if (!sub_80048078(29))
-                v22 = 0;
-            if (v22)
-            {
-                v26 = TM3_DRAFT_U32(0x80089BE4u);
-                TM3_DRAFT_U32(0x80089BE4u) = (uint32)0x80080968u;
-                TM3_DRAFT_U32(0x80080974u) = (int)v26;
-            LABEL_49:
-                sub_8003EDC0((uint32)0x800D1D00, 8);
-                sub_8003EDC0((uint32)0x800D1D00, 8);
-                sub_8003EDC0((uint32)0x800D1D00, 8);
-                v29 = 17;
-            LABEL_69:
-                sub_8004A294(22, v29, 0);
-                goto LABEL_70;
+                first = r_u32(source);
+                second = r_u32(source + 4);
+                third = r_u32(source + 8);
+                fourth = r_u32(source + 12);
+                w_u32(destination, first);
+                w_u32(destination + 4, second);
+                w_u32(destination + 8, third);
+                w_u32(destination + 12, fourth);
+                source += 16;
+                destination += 16;
             }
         }
+    }
+    uint32 leave_root = r_u16(0x800D1D08) & 0x800;
+    if (!leave_root)
+    {
+        uint32 mode = r_u32(0x800D2F20);
+        uint32 elapsed = r_u32(0x800D1D10);
+        leave_root = mode == 2 ? elapsed >= 0x4B0 : elapsed >= 0x708;
+    }
+    if (leave_root)
+    {
+        uint32 menu = r_u32(0x80089BE4);
+        if (menu == 0x8007FF14 && r_u32(0x800D2F20) != 2)
+        {
+            w_u32(0x800D1D10, 0);
+            w_u32(0x800D2F20, 0);
+            w_u32(0x80089BFC, 0);
+            return 0;
+        }
+    }
+    uint32 menu = r_u32(0x80089BE4);
+    uint32 callback = r_u32(menu + 16);
+    if (callback)
+        draft_indirect(callback, 0u);
+    menu = r_u32(0x80089BE4);
+    sint32 selected = r_s8(menu + 21);
+    uint32 selected_index = selected == -1 ? 0 : (uint32)selected;
+    callback = r_u32(menu + 28 * selected_index + 36);
+    if (callback)
+        draft_indirect(callback, 0u);
+    uint32 controller = r_u32(0x80089BEC);
+    uint32 input = 0x800D1D00 + controller * 24;
+    uint32 sound;
+    if (r_u16(input + 10) & 0x40)
+    {
+        menu = r_u32(0x80089BE4);
+        selected = r_s8(menu + 21);
+        selected_index = selected == -1 ? 0 : (uint32)selected;
+        uint32 target = r_u32(menu + 28 * selected_index + 28);
+        if (!target)
+            goto finish_navigation;
+        uint32 changed = 0;
+        if (target == 0x800D36E0 && menu != 0x8007FF9C)
+        {
+            changed = sub_800565A4(0x800D2910, 0x800D3700, 28) != 0;
+            uint32 current = 0x800D29BC;
+            uint32 backup = 0x800D3720;
+            for (uint32 index = 0; index < 4; ++index)
+            {
+                if (sub_800565A4(current, backup, 128))
+                    changed = 1;
+                backup += 128;
+                current += 144;
+            }
+        }
+        if (changed && save_settings() != 1)
+            goto finish_navigation;
         if (sub_800474AC())
         {
-            v27 = 8 * v20;
-            if (TM3_DRAFT_U32(TM3_DRAFT_U32(0x80089BE4u) + 4u * (7 * v20 + 7)) != -2146617632)
+            menu = r_u32(0x80089BE4);
+            target = r_u32(menu + 28 * selected_index + 28);
+            if (target == 0x800D36E0 && menu != 0x8007FF9C)
             {
-            LABEL_47:
-                v28 = (uint32)TM3_DRAFT_U32(TM3_DRAFT_U32(0x80089BE4u) + 4u * (v27 - v20 + 7));
-                goto LABEL_48;
-            }
-            v28 = (uint32)0x8007FF9Cu;
-            if (TM3_DRAFT_U32(0x80089BE4u) != (uint32)0x8007FF9Cu)
-            {
-                TM3_DRAFT_U32(0x8007FFA8u) = (int)TM3_DRAFT_U32(0x80089BE4u);
-            LABEL_48:
-                TM3_DRAFT_U32(0x80089BE4u) = v28;
-                goto LABEL_49;
+                w_u32(0x8007FFA8, menu);
+                target = 0x8007FF9C;
+                goto switch_menu;
             }
         }
-        v27 = 8 * v20;
-        goto LABEL_47;
+        menu = r_u32(0x80089BE4);
+        target = r_u32(menu + 28 * selected_index + 28);
+    switch_menu:
+        w_u32(0x80089BE4, target);
+        sub_8003EDC0(0x800D1D00, 8);
+        sub_8003EDC0(0x800D1D00, 8);
+        sub_8003EDC0(0x800D1D00, 8);
+        sound = 17;
+        goto play_navigation_sound;
     }
-LABEL_70:
-    if (TM3_DRAFT_U32(0x80089BE4u) == (uint32)-2146617632)
+    if ((r_u16(input + 8) & 0x10) && r_u32(0x80089BE8))
     {
-        v34 = 3;
-    LABEL_83:
-        TM3_DRAFT_U32(0x800D2F1Cu) = v34;
-        goto LABEL_84;
+        menu = r_u32(0x80089BE4);
+        uint32 parent = r_u32(menu + 12);
+        if (!parent)
+            goto finish_navigation;
+        w_u32(0x80089BE4, parent);
+        sub_8003EDC0(0x800D1D00, 8);
+        sub_8003EDC0(0x800D1D00, 8);
+        sub_8003EDC0(0x800D1D00, 8);
+        sound = 19;
+        goto play_navigation_sound;
     }
-    if (TM3_DRAFT_U32(0x800D2F20u) == 2)
-        goto LABEL_77;
-    if (TM3_DRAFT_U32(0x80089BE4u) == 0x8007FF14u && (TM3_DRAFT_U16(0x800D1D00u) & 0xF) == 15)
+    menu = r_u32(0x80089BE4);
+    if (r_s8(menu + 21) == -1)
+        goto finish_navigation;
+    controller = r_u32(0x80089BEC);
+    uint32 pressed = r_u16(0x800D1D08 + controller * 24);
+    if (pressed & 0x1000)
     {
-        TM3_DRAFT_U32(0x800D2F1Cu) = 4;
-        goto LABEL_84;
-    }
-    if (TM3_DRAFT_U32(0x800D2F20u) == 2)
-    {
-    LABEL_77:
-        if (TM3_DRAFT_U32(0x80089BE4u) == 0x8007FF14u)
+        for (;;)
         {
-            if (TM3_DRAFT_U32(0x800D2F20u) == 2)
-            {
-                if (TM3_DRAFT_U32(0x800D1D10u) < 0x4B0u)
-                    goto LABEL_84;
-            }
-            else if (TM3_DRAFT_U32(0x800D1D10u) < 0x708u)
-            {
-                goto LABEL_84;
-            }
-            v34 = 1;
-            goto LABEL_83;
+            menu = r_u32(0x80089BE4);
+            selected = r_s8(menu + 21);
+            uint32 raw_selected = r_u8(menu + 21);
+            uint32 previous = selected ? raw_selected - 1 : r_u8(menu + 20) - 1;
+            w_u8(menu + 21, previous);
+            menu = r_u32(0x80089BE4);
+            selected = r_s8(menu + 21);
+            callback = r_u32(menu + 28 * (uint32)selected + 48);
+            if (!callback || draft_indirect(callback, 0u))
+                break;
         }
     }
-LABEL_84:
-    if (TM3_DRAFT_U32(0x800D2F1Cu))
+    else
     {
-        TM3_DRAFT_U32(0x800D1D10u) = 0;
-        TM3_DRAFT_U32(0x80089BE4u) = 0x8007FF14u;
-        TM3_DRAFT_U32(0x80089BE8u + 4u * (1)) = 0;
-        TM3_DRAFT_U32(0x80089BF4u + 4u * (0)) = -1;
-        TM3_DRAFT_U32(0x800D2F20u) = 0;
-        sub_80054C24(0);
-        result = 1;
-        TM3_DRAFT_U32(0x80089BF4u + 4u * (2)) = 0;
-        TM3_DRAFT_U32(0x80089C00u + 4u * (0)) = 1;
-        return result;
-    }
-    v35 = TM3_DRAFT_U32(0x80089BE4u);
-    v36 = TM3_DRAFT_I8(TM3_DRAFT_U32(0x80089BE4u) + 21u);
-    if (v36 != -1 && TM3_DRAFT_U32(TM3_DRAFT_U32(0x80089BE4u) + 4u * (7 * v36 + 12)))
-    {
+        if (!(pressed & 0x4000))
+            goto finish_navigation;
         do
         {
-            if (tm3_draft_indirect((uint32)TM3_DRAFT_U32(v35 + 4u * (7 * TM3_DRAFT_I8(v35 + 21u) + 12)), 0u))
-                break;
-            if (TM3_DRAFT_I8(TM3_DRAFT_U32(0x80089BE4u) + 21u) == TM3_DRAFT_U8(TM3_DRAFT_U32(0x80089BE4u) + 20u) - 1)
-                TM3_DRAFT_U8(TM3_DRAFT_U32(0x80089BE4u) + 21u) = 0;
-            else
-                ++TM3_DRAFT_U8(TM3_DRAFT_U32(0x80089BE4u) + 21u);
-            v35 = TM3_DRAFT_U32(0x80089BE4u);
-        } while (TM3_DRAFT_U32(TM3_DRAFT_U32(0x80089BE4u) + 4u * (7 * TM3_DRAFT_I8(TM3_DRAFT_U32(0x80089BE4u) + 21u) + 12)));
+            menu = r_u32(0x80089BE4);
+            uint32 count = r_u8(menu + 20);
+            selected = r_s8(menu + 21);
+            uint32 raw_selected = r_u8(menu + 21);
+            w_u8(menu + 21, selected == (sint32)(count - 1) ? 0 : raw_selected + 1);
+            menu = r_u32(0x80089BE4);
+            selected = r_s8(menu + 21);
+            callback = r_u32(menu + 28 * (uint32)selected + 48);
+        } while (callback && !draft_indirect(callback, 0u));
     }
-    if (TM3_DRAFT_U32(0x800D2F20u) == 2)
+    sound = 18;
+play_navigation_sound:
+    sub_8004A294(22, sound, 0);
+finish_navigation:
+    menu = r_u32(0x80089BE4);
+    if (menu == 0x800D36E0)
+        w_u32(0x800D2F1C, 3);
+    else
     {
-        if (TM3_DRAFT_U32(0x80089C00u + 4u * (0)))
-            TM3_DRAFT_U32(0x80089C00u + 4u * (3)) = 0;
-        if (sub_8004C6C0((uint32)TM3_DRAFT_U32(0x80089BE4u)))
+        uint32 mode = r_u32(0x800D2F20);
+        if (mode == 2)
+            goto check_demo_timeout;
+        if (menu == 0x8007FF14 && (r_u16(0x800D1D00) & 0xF) == 15)
         {
-            if (!TM3_DRAFT_U32(0x80089C00u + 4u * (2)))
+            w_u32(0x800D2F1C, 4);
+            goto check_finish;
+        }
+        if (r_u32(0x800D2F20) != 2)
+            goto check_finish;
+    check_demo_timeout:
+        menu = r_u32(0x80089BE4);
+        if (menu == 0x8007FF14)
+        {
+            mode = r_u32(0x800D2F20);
+            uint32 elapsed = r_u32(0x800D1D10);
+            if (mode == 2 ? elapsed >= 0x4B0 : elapsed >= 0x708)
+                w_u32(0x800D2F1C, 1);
+        }
+    }
+check_finish:
+    if (r_u32(0x800D2F1C))
+    {
+        w_u32(0x800D1D10, 0);
+        w_u32(0x80089BE4, 0x8007FF14);
+        w_u32(0x80089BEC, 0);
+        w_u32(0x80089BF4, 0xFFFFFFFF);
+        w_u32(0x800D2F20, 0);
+        w_u32(0x80089BFC, 0);
+        w_u32(0x80089C00, 1);
+        return 1;
+    }
+    menu = r_u32(0x80089BE4);
+    selected = r_s8(menu + 21);
+    if (selected != -1 && r_u32(menu + 28 * (uint32)selected + 48))
+    {
+        for (;;)
+        {
+            selected = r_s8(menu + 21);
+            callback = r_u32(menu + 28 * (uint32)selected + 48);
+            if (draft_indirect(callback, 0u))
+                break;
+            menu = r_u32(0x80089BE4);
+            uint32 count = r_u8(menu + 20);
+            selected = r_s8(menu + 21);
+            uint32 raw_selected = r_u8(menu + 21);
+            w_u8(menu + 21, selected == (sint32)(count - 1) ? 0 : raw_selected + 1);
+            menu = r_u32(0x80089BE4);
+            selected = r_s8(menu + 21);
+            if (!r_u32(menu + 28 * (uint32)selected + 48))
+                break;
+        }
+    }
+    if (r_u32(0x800D2F20) == 2)
+    {
+        if (r_u32(0x80089C00))
+            w_u32(0x80089C0C, 0);
+        menu = r_u32(0x80089BE4);
+        if (sub_8004C6C0(menu))
+        {
+            if (!r_u32(0x80089C08))
             {
-                TM3_DRAFT_U32(0x800D2EFCu) = 1;
+                w_u32(0x800D2EFC, 1);
                 sub_80057750(0);
-                sub_8003CD8C(-2146915128);
-                sub_8003D0A8(-2146915128);
-                sub_8003D0A8(-2146769840);
-                TM3_DRAFT_U32(0x80089C00u + 4u * (2)) = 1;
+                sub_8003CD8C(0x8008ACC8);
+                sub_8003D0A8(0x8008ACC8);
+                sub_8003D0A8(0x800AE450);
+                w_u32(0x80089C08, 1);
             }
-            if (sub_8004C6C0((uint32)TM3_DRAFT_U32(0x80089BE4u)) == 1)
-                v37 = 4 * TM3_DRAFT_U32(0x80089BE8u + 4u * (1)) - 2146621256;
+            menu = r_u32(0x80089BE4);
+            uint32 player;
+            if (sub_8004C6C0(menu) == 1)
+                player = r_u32(0x80089BEC);
             else
-                v37 = 4 * (TM3_DRAFT_U32(0x800D28B8u) + TM3_DRAFT_U32(0x800D28BCu) + TM3_DRAFT_U32(0x80089BE8u + 4u * (2))) - 2146621256;
-            v38 = TM3_DRAFT_U32(v37 + 24);
-            if (TM3_DRAFT_U32(0x80089BF4u + 4u * (0)) != v38)
             {
-                sub_80048448(TM3_DRAFT_U32(4 * v38 - 2146615936));
-                TM3_DRAFT_U32(0x80089BF4u + 4u * (0)) = v38;
+                uint32 local = r_u32(0x800D28B8);
+                uint32 remote = r_u32(0x800D28BC);
+                uint32 opponent = r_u32(0x80089BF0);
+                player = local + remote + opponent;
+            }
+            uint32 vehicle = r_u32(0x800D28D0 + player * 4);
+            uint32 previous = r_u32(0x80089BF4);
+            if (previous != vehicle)
+            {
+                uint32 image = r_u32(0x800D3D80 + vehicle * 4);
+                sub_80048448(image);
+                w_u32(0x80089BF4, vehicle);
             }
         }
         else
         {
-            if (TM3_DRAFT_U32(0x80089C00u + 4u * (2)))
+            if (r_u32(0x80089C08))
             {
-                TM3_DRAFT_U32(0x800D2EFCu) = 0;
+                w_u32(0x800D2EFC, 0);
                 sub_80057750(0);
-                sub_8003CD8C(-2146915128);
-                sub_8003D0A8(-2146915128);
-                sub_8003D0A8(-2146769840);
-                TM3_DRAFT_U32(0x80089C00u + 4u * (2)) = 0;
+                sub_8003CD8C(0x8008ACC8);
+                sub_8003D0A8(0x8008ACC8);
+                sub_8003D0A8(0x800AE450);
+                w_u32(0x80089C08, 0);
             }
-            if ((uint32)TM3_DRAFT_U32(0x80089C00u + 4u * (3)) == TM3_DRAFT_U32(0x80089BE4u))
-                goto LABEL_110;
-            TM3_DRAFT_U32(0x800D1E28u) = 0;
-            v39 = (int)sub_80039FD4() % 4096;
-            v40 = (int)sub_80039FD4() % 5976 + 1024;
-            v41 = (int)sub_80039FD4() % 1024 - 2048;
-            (*(int(*)[4])psx_addr(original_local_address + 32u, sizeof(int[4])))[0] = (sint32)((uint32)v40 * sub_8005AF24(v39) + 2048u) >> 12;
-            (*(int(*)[4])psx_addr(original_local_address + 32u, sizeof(int[4])))[1] = v41;
-            (*(int(*)[4])psx_addr(original_local_address + 32u, sizeof(int[4])))[2] = (sint32)((uint32)v40 * sub_8005AFF4(v39) + 2048u) >> 12;
-            TM3_DRAFT_I32(original_local_address + 16u) = 0;
-            TM3_DRAFT_I32(original_local_address + 20u) = 0;
-            TM3_DRAFT_I32(original_local_address + 24u) = 0;
-            sub_8003EFA0(0x800D1DC0u, original_local_address + 32u, original_local_address + 16u);
+            uint32 previous_menu = r_u32(0x80089C0C);
+            menu = r_u32(0x80089BE4);
+            if (previous_menu == menu)
+                goto finish;
+            w_u32(0x800D1E28, 0);
+            sint32 angle = (sint32)sub_80039FD4() % 4096;
+            uint32 radius = (uint32)((sint32)sub_80039FD4() % 5976 + 1024);
+            sint32 height = (sint32)sub_80039FD4() % 1024 - 2048;
+            uint32 position[3];
+            uint32 sine = sub_8005AF24((uint32)angle);
+            position[0] = (uint32)((sint32)(radius * sine + 2048) >> 12);
+            uint32 cosine = sub_8005AFF4((uint32)angle);
+            position[1] = (uint32)height;
+            position[2] = (uint32)((sint32)(radius * cosine + 2048) >> 12);
+            uint32 target[3] = {0, 0, 0};
+            sub_8003EFA0(0x800D1DC0, position, target);
         }
-        if ((uint32)TM3_DRAFT_U32(0x80089C00u + 4u * (3)) != TM3_DRAFT_U32(0x80089BE4u))
-            TM3_DRAFT_U32(0x80089C00u + 4u * (3)) = (int)TM3_DRAFT_U32(0x80089BE4u);
+        uint32 previous_menu = r_u32(0x80089C0C);
+        menu = r_u32(0x80089BE4);
+        if (previous_menu != menu)
+            w_u32(0x80089C0C, menu);
     }
-LABEL_110:
-    result = TM3_DRAFT_U32(0x80089C00u + 4u * (0));
-    if (TM3_DRAFT_U32(0x80089C00u + 4u * (0)))
-        TM3_DRAFT_U32(0x80089C00u + 4u * (0)) = 0;
-    return result;
+finish:
+{
+    uint32 entered = r_u32(0x80089C00);
+    if (entered)
+        w_u32(0x80089C00, 0);
+    return entered;
+}
 }

@@ -1,1342 +1,1046 @@
 #include "game_draft_support.h"
 #include "game_draft_signatures.h"
 #include "game_movie.h"
+#include "psx_spu.h"
 
-/* Unverified draft; TODO items require later review */
-uint32 sub_8001C23C(uint32 a1)
+/* Original SCUS_942.49 0x8001C23C, complete MIPS and pseudocode reviewed */
+uint32 sub_8001C23C(uint32 vehicle)
 {
-    FUNCTION_MARKER(0x8001C23Cu, "SCUS_942.49");
-    int v1;
-    int v2;
-    int v3;
-    char v4;
-
-    v1 = a1;
-    if (TM3_DRAFT_U8(a1 + 3328) == 2 && (v2 = sub_8001A7EC(), v3 = v2, a1 = v1, v2))
+    FUNCTION_MARKER(0x8001C23C, "SCUS_942.49");
+    if (r_s8(vehicle + 3328) == 2)
     {
-        if (sub_8001BD70(v1, TM3_DRAFT_I16(v2 + 3386)))
+        uint32 target = sub_8001A7EC();
+        if (target)
         {
-            sub_8001A8C4(v1, v3, 0);
-            v4 = 3;
-        LABEL_7:
-            TM3_DRAFT_U8(v1 + 3329) = v4;
+            sint32 target_node = r_s16(target + 3386);
+            if (!sub_8001BD70(vehicle, target_node))
+                return 0;
+            sub_8001A8C4(vehicle, target, 0);
+            w_u8(vehicle + 3329, 3);
             return 1;
         }
     }
-    else if (sub_8001BF10(a1, 15))
-    {
-        sub_8001A8C4(v1, 0, 0);
-        v4 = 4;
-        goto LABEL_7;
-    }
-    return 0;
+    if (!sub_8001BF10(vehicle, 15))
+        return 0;
+    sub_8001A8C4(vehicle, 0, 0);
+    w_u8(vehicle + 3329, 4);
+    return 1;
+}
+
+/* Original SCUS_942.49 0x80014CC4, complete MIPS and pseudocode reviewed */
+uint32 sub_80014CC4(const sint16 *axis, uint32 angle, uint32 *quaternion)
+{
+    FUNCTION_MARKER(0x80014CC4, "SCUS_942.49");
+    sint32 half_angle = (sint32)(angle + (angle >> 31)) >> 1;
+    sint32 sine = sub_8005AF24(half_angle);
+    sint32 axis_x = axis[0];
+    uint32 product_x = (sint64)axis_x * sine;
+    sint32 axis_y = axis[1];
+    uint32 product_y = (sint64)axis_y * sine;
+    sint32 axis_z = axis[2];
+    uint32 product_z = (sint64)axis_z * sine;
+    quaternion[0] = (sint32)(product_x + 2048) >> 12;
+    quaternion[1] = (sint32)(product_y + 2048) >> 12;
+    quaternion[2] = (sint32)(product_z + 2048) >> 12;
+    uint32 cosine = sub_8005AFF4(half_angle);
+    quaternion[3] = cosine;
+    return cosine;
 }
 
 /* Unverified draft; TODO items require later review */
-uint32 sub_80014CC4(uint32 a1, uint32 a2, uint32 a3)
+uint32 sub_8003EF08(uint32 basis, const uint32 *position, VECTOR *direction)
 {
-    sint32 half_angle = (sint32)(a2 + (a2 >> 31u)) >> 1;
-    uint32 product[3];
-    uint32 sine;
-    uint32 result;
-    FUNCTION_MARKER(0x80014CC4u, "SCUS_942.49");
-    sine = sub_8005AF24((uint32)half_angle);
-    for (uint32 index = 0u; index < 3u; ++index)
-        product[index] = (uint32)(sint32)TM3_DRAFT_I16(a1 + 2u * index) * sine;
-    for (uint32 index = 0u; index < 3u; ++index)
-        TM3_DRAFT_U32(a3 + 4u * index) = (uint32)((sint32)(product[index] + 0x800u) >> 12);
-    result = sub_8005AFF4((uint32)half_angle);
-    TM3_DRAFT_U32(a3 + 12u) = result;
-    return result;
-}
-
-/* Unverified draft; TODO items require later review */
-uint32 sub_8003EF08(uint32 a1, uint32 a2, uint32 a3)
-{
-    FUNCTION_MARKER(0x8003EF08u, "SCUS_942.49");
-    uint32 v3;
-    int v4;
-    int v5;
-    sint16 v6;
-    sint16 v7;
-    int v8;
-    uint32 v9;
-    uint32 v10;
-    int v11;
-
-    v3 = a1;
-    v4 = TM3_DRAFT_U32(a2 + 4u * (1));
-    v5 = TM3_DRAFT_U32(a2 + 4u * (2));
-    TM3_DRAFT_U32(a1 + 48) = TM3_DRAFT_U32(a2);
-    TM3_DRAFT_U32(a1 + 52) = v4;
-    TM3_DRAFT_U32(a1 + 56) = v5;
-    sub_8005B240(a3, a1 + 16u);
-    v6 = TM3_DRAFT_U16(v3 + 2u * (10));
-    v7 = TM3_DRAFT_U16(v3 + 2u * (8));
-    TM3_DRAFT_U16(v3 + 2u * (1)) = 0;
-    TM3_DRAFT_U16(v3) = v6;
-    TM3_DRAFT_U16(v3 + 2u * (2)) = -v7;
-    sub_8005B284((int)v3, (int)v3);
-    v9 = v3 + 16;
-    v10 = v3;
-    v3 += 2u * (4);
-    sub_80013EC8(v9, v10, v3);
-    return sub_8005B284((int)v3, (int)v3);
+    FUNCTION_MARKER(0x8003EF08, "SCUS_942.49");
+    uint32 x = position[0];
+    uint32 y = position[1];
+    uint32 z = position[2];
+    sint32 forward_z;
+    sint32 forward_x;
+    SVECTOR *right;
+    SVECTOR *up;
+    w_u32(basis + 48, x);
+    w_u32(basis + 52, y);
+    w_u32(basis + 56, z);
+    VectorNormalS(direction, (SVECTOR *)psx_addr(basis + 16, sizeof(SVECTOR)));
+    forward_z = r_s16(basis + 20);
+    forward_x = r_s16(basis + 16);
+    w_u16(basis + 2, 0);
+    w_u16(basis, forward_z);
+    w_u16(basis + 4, -forward_x);
+    right = (SVECTOR *)psx_addr(basis, sizeof(SVECTOR));
+    VectorNormalSS(right, right);
+    sub_80013EC8((const sint16 *)psx_addr(basis + 16, 6), (const sint16 *)psx_addr(basis, 6), (sint16 *)psx_addr(basis + 8, 6));
+    up = (SVECTOR *)psx_addr(basis + 8, sizeof(SVECTOR));
+    return VectorNormalSS(up, up);
 }
 
 /* Unverified draft; TODO items require later review */
 uint32 sub_8004B468(uint32 vehicle, uint32 pickup)
 {
-    uint32 handler;
-    FUNCTION_MARKER(0x8004B468u, "SCUS_942.49");
-    if (TM3_DRAFT_U8(pickup + 1u) != 2u)
-        return 0u;
-    handler = TM3_DRAFT_U32(0x8007E0A8u + 8u * TM3_DRAFT_U8(pickup));
-    if (tm3_draft_indirect(handler, 2u, vehicle, pickup))
+    FUNCTION_MARKER(0x8004B468, "SCUS_942.49");
+    if (r_u8(pickup + 1) != 2)
+        return 0;
+    uint32 kind = r_u8(pickup);
+    uint32 handler = r_u32(0x8007E0A8 + 8 * kind);
+    if (draft_indirect(handler, 2, vehicle, pickup))
     {
-        sub_8004A294(22u, 5u, 5u, vehicle, 2000u);
-        TM3_DRAFT_U8(pickup + 1u) = 1u;
-        TM3_DRAFT_U16(pickup + 4u) = 0u;
+        sub_8004A294(22, 5, 5, vehicle, 2000);
+        w_u8(pickup + 1, 1);
+        w_u16(pickup + 4, 0);
     }
-    return 1u;
+    return 1;
+}
+
+/* advance the original playlist after a native WAV reaches its end */
+static void music_ready(uint8 event, uint8 *report)
+{
+    if (event == CdlDataEnd)
+        sub_80043974(event, 0);
 }
 
 /* Unverified draft; TODO items require later review */
-uint32 sub_80043B74(uint32 a1, uint32 a2)
+uint32 sub_80043B74(uint32 start_sector, uint32 end_sector)
 {
-    uint32 original_local_words[6];
-    uint32 original_local_address = TM3_DRAFT_LOCAL_ADDRESS(original_local_words, sizeof(original_local_words));
-
     FUNCTION_MARKER(0x80043B74u, "SCUS_942.49");
-    int i;
-
-    TM3_DRAFT_U32(0x80089E04u + 4u * (2)) = a2;
-    TM3_DRAFT_U32(0x80089E04u + 4u * (1)) = a1;
-    TM3_DRAFT_U32(0x80089E04u + 4u * (3)) = a1;
-    (*(char(*)[8])psx_addr(original_local_address + 16u, sizeof(char[8])))[0] = 5;
-    sub_8005D4D0(0xBu, 0, 0);
-    for (i = 4;; i = 30)
-    {
-        sub_8005FA24(i);
-        if (sub_8005D740(0xEu, TM3_DRAFT_LOCAL_ADDRESS((*(char(*)[8])psx_addr(original_local_address + 16u, sizeof(char[8]))), sizeof((*(char(*)[8])psx_addr(original_local_address + 16u, sizeof(char[8]))))) /* TODO: Local buffer adapter */, 0))
-            break;
-        sub_8005D214();
-        sub_8005D468(0u, 0u);
-    }
-    sub_8005D4BC(0x80043974u);
-    sub_800438F4(TM3_DRAFT_U32(0x80089E04u + 4u * (1)));
-    return 0;
+    /* playback omits seeking and position reports but retains track completion */
+    w_u32(0x80089E0Cu, end_sector);
+    w_u32(0x80089E08u, start_sector);
+    w_u32(0x80089E10u, start_sector);
+    CdControl(CdlMute, NULL, NULL);
+    VSync(4);
+    sub_8005D4BC(0u);
+    CdReadyCallback(music_ready);
+    return sub_800438F4(r_u32(0x80089E08u));
 }
 
 /* Unverified draft; TODO items require later review */
-uint32 sub_8004A5D8(uint32 a1)
+uint32 sub_8004A5D8(uint32 list)
 {
-    FUNCTION_MARKER(0x8004A5D8u, "SCUS_942.49");
-    uint32 result;
-    int v3;
-    uint32 v4;
-    uint32 v5;
+    FUNCTION_MARKER(0x8004A5D8, "SCUS_942.49");
+    uint32 head = r_u32(list);
+    uint32 pass = 0;
 
-    result = (uint32)TM3_DRAFT_U32(a1);
-    v3 = 0;
-    if (TM3_DRAFT_U32(a1))
+    if (head == 0)
+        return head;
+    while (pass != 4)
     {
-        while (v3 != 4)
+        uint32 node = r_u32(list);
+        while (node != 0)
         {
-            v4 = (uint32)TM3_DRAFT_U32(a1);
-            if (TM3_DRAFT_U32(a1))
-            {
-                do
-                {
-                    v5 = (uint32)TM3_DRAFT_U32(v4 + 4u * (2));
-                    sub_8004A410(v4);
-                    v4 = v5;
-                } while (v5);
-            }
-            result = (uint32)TM3_DRAFT_U32(a1);
-            ++v3;
-            if (!TM3_DRAFT_U32(a1))
-                return result;
+            uint32 next = r_u32(node + 8);
+            sub_8004A410(node);
+            node = next;
         }
-        TM3_DRAFT_U32(a1) = 0;
+        head = r_u32(list);
+        ++pass;
+        if (head == 0)
+            return head;
     }
-    return result;
+    w_u32(list, 0);
+    return head;
 }
 
-/* Unverified draft; TODO items require later review */
+/* authorized fullscreen movie replacement through the shared player */
 uint32 sub_800562C0(uint32 movie, uint32 skippable)
 {
-    FUNCTION_MARKER(0x800562C0u, "SCUS_942.49");
-    return tm3_movie_play(movie, skippable);
+    FUNCTION_MARKER(0x800562C0, "SCUS_942.49");
+    return movie_play(movie, skippable);
 }
 
-/* Unverified draft; TODO items require later review */
-uint32 sub_80014A3C(uint32 a1, uint32 a2, uint32 a3, uint32 a4)
+/* Original SCUS_942.49 0x80014A3C, complete MIPS and pseudocode reviewed */
+uint32 sub_80014A3C(uint16 *output, const uint16 *input, sint32 scale, uint32 shift)
 {
-    FUNCTION_MARKER(0x80014A3Cu, "SCUS_942.49");
-    sint64 v4;
-    int result;
-    char v6;
-    int v7;
-    int v8;
-
-    v4 = TM3_DRAFT_U16(a2) * (sint64)a3;
-    result = 32 - a4;
-    v6 = a4 - 1;
-    v7 = TM3_DRAFT_U16(a2 + 2u * (1));
-    v8 = TM3_DRAFT_U16(a2 + 2u * (2));
-    TM3_DRAFT_U16(a1) = (((uint32)v4 >> v6 >> 1) | (HIDWORD(v4) << result)) + (((uint32)v4 >> v6) & 1);
-    TM3_DRAFT_U16(a1 + 2u * (1)) = (((uint32)(v7 * a3) >> v6 >> 1) | ((uint64)(v7 * (sint64)a3) >> 32 << result)) + (((uint32)(v7 * a3) >> v6) & 1);
-    TM3_DRAFT_U16(a1 + 2u * (2)) = (((uint32)(v8 * a3) >> v6 >> 1) | ((uint64)(v8 * (sint64)a3) >> 32 << result)) + (((uint32)(v8 * a3) >> v6) & 1);
-    return result;
-}
-
-/* Unverified draft; TODO items require later review */
-uint32 sub_80015F2C(uint32 a1)
-{
-    FUNCTION_MARKER(0x80015F2Cu, "SCUS_942.49");
-    int v1;
-    int v2;
-
-    if ((uint16)TM3_DRAFT_U32(0x80089EF8u) >= 2u)
+    FUNCTION_MARKER(0x80014A3C, "SCUS_942.49");
+    sint32 components[3];
+    components[0] = (sint16)input[0];
+    components[1] = (sint16)input[1];
+    components[2] = (sint16)input[2];
+    uint32 high_shift = 32 - shift;
+    uint32 low_shift = (shift - 1) & 31;
+    uint32 index;
+    for (index = 0; index < 3; ++index)
     {
-        v1 = (uint16)TM3_DRAFT_U32(0x80089EF8u) - 1;
-        if (v1 >= 0)
+        uint64 product = (sint64)components[index] * scale;
+        uint32 low = (uint32)product >> low_shift;
+        uint32 high = (uint32)(product >> 32) << (high_shift & 31);
+        uint32 rounded = ((low >> 1) | high) + (low & 1);
+        output[(index * 2) / 2] = rounded;
+    }
+    return high_shift;
+}
+
+/* Original SCUS_942.49 0x80015F2C, complete MIPS and pseudocode reviewed */
+uint32 sub_80015F2C(sint32 value)
+{
+    FUNCTION_MARKER(0x80015F2C, "SCUS_942.49");
+    if (r_u16(0x80089EF8) < 2)
+        return 0x8008A010;
+    sint32 index = r_u16(0x80089EF8) - 1;
+    if (index >= 0)
+    {
+        uint32 model = 0x8008A010 + (uint32)index * 40;
+        do
         {
-            v2 = 40 * v1 - 2146918384;
-            do
+            sint32 upper = r_s16(model + 16);
+            if (value < upper)
             {
-                if (a1 >= TM3_DRAFT_I16(v2 + 16))
-                {
-                    --v1;
-                }
-                else
-                {
-                    --v1;
-                    if (a1 >= TM3_DRAFT_I16(v2 + 18))
-                        return v2;
-                }
-                v2 -= 40;
-            } while (v1 >= 0);
-        }
+                sint32 lower = r_s16(model + 18);
+                if (value >= lower)
+                    return model;
+            }
+            --index;
+            model -= 40;
+        } while (index >= 0);
     }
-    return -2146918384;
+    return 0x8008A010;
 }
 
 /* Unverified draft; TODO items require later review */
-uint32 sub_800438F4(uint32 a1)
+uint32 sub_800438F4(uint32 sector)
 {
-    uint32 original_local_words[6];
-    uint32 original_local_address = TM3_DRAFT_LOCAL_ADDRESS(original_local_words, sizeof(original_local_words));
-
     FUNCTION_MARKER(0x800438F4u, "SCUS_942.49");
-
-    sub_8005D930(a1, TM3_DRAFT_LOCAL_ADDRESS((*(char(*)[8])psx_addr(original_local_address + 16u, sizeof(char[8]))), sizeof((*(char(*)[8])psx_addr(original_local_address + 16u, sizeof(char[8]))))));
-    sub_8005D4D0(0xBu, 0, 0);
-    TM3_DRAFT_U32(0x80089E04u + 4u * (5)) = 1;
-    if (sub_8005D4D0(3u, TM3_DRAFT_LOCAL_ADDRESS((*(char(*)[8])psx_addr(original_local_address + 16u, sizeof(char[8]))), sizeof((*(char(*)[8])psx_addr(original_local_address + 16u, sizeof(char[8]))))) /* TODO: Local buffer adapter */, 0) == 1)
+    /* use the selected playlist identity instead of its CD seek preroll */
+    uint32 selected = r_u32(0x800D2724u);
+    uint32 count = r_u32(0x800D2720u);
+    sint32 track;
+    if (!count || selected >= count)
+        return 0xFFFFFFFFu;
+    track = r_s32(0x800D2708u + selected * 12u);
+    if (track < 2 || track > 37)
+        return 0xFFFFFFFFu;
+    w_u32(0x80089E18u, 0u);
+    if (!CdPlay(selected + 1u >= count, &track, 0))
     {
-        TM3_DRAFT_U32(0x80089E04u + 4u * (3)) = a1;
-        return 0;
+        CdControl(CdlDemute, NULL, NULL);
+        return 0xFFFFFFFFu;
     }
-    else
-    {
-        sub_8005D4D0(0xCu, 0, 0);
-        TM3_DRAFT_U32(0x80089E04u + 4u * (5)) = 0;
-        return -1;
-    }
+    w_u32(0x80089E10u, sector);
+    CdControl(CdlDemute, NULL, NULL);
+    return 0u;
 }
 
-/* Unverified draft; TODO items require later review */
-uint32 sub_80025F14(uint32 a1)
+/* Update the damage appearance and intensity from current health */
+uint32 sub_80025F14(uint32 vehicle)
 {
-    FUNCTION_MARKER(0x80025F14u, "SCUS_942.49");
-    int v2;
-    int v3;
-    int result;
-
-    v2 = (TM3_DRAFT_U32(a1 + 4u * (1023)) << 12) / TM3_DRAFT_U32(a1 + 4u * (1024));
-    sub_80025F0C((int)a1, v2 < 2048);
-    v3 = v2 - ((v2 - 1024) & ((v2 - 1024) >> 31)) - 3072;
-    result = 2 * ((v3 & (v3 >> 31)) + 2048);
-    TM3_DRAFT_U32(a1 + 4u * (15)) = result;
-    return result;
+    FUNCTION_MARKER(0x80025F14, "SCUS_942.49");
+    uint32 health = r_u32(vehicle + 4092);
+    sint32 maximum = r_s32(vehicle + 4096);
+    sint32 numerator = health << 12;
+    sint32 quotient;
+    uint32 fraction;
+    uint32 delta;
+    uint32 mask;
+    uint32 intensity;
+    if (maximum == 0)
+        quotient = numerator < 0 ? 1 : -1;
+    else if (numerator == (sint32)0x80000000 && maximum == -1)
+        quotient = numerator;
+    else
+        quotient = numerator / maximum;
+    sub_80025F0C(vehicle, quotient < 2048);
+    fraction = quotient;
+    delta = fraction - 1024;
+    mask = (sint32)delta >> 31;
+    fraction -= delta & mask;
+    delta = fraction - 3072;
+    mask = (sint32)delta >> 31;
+    intensity = ((delta & mask) + 2048) << 1;
+    w_u32(vehicle + 60, intensity);
+    return intensity;
 }
 
-/* Unverified draft; TODO items require later review */
-uint32 sub_80028A88(uint32 a1, uint32 a2)
+/* Original SCUS_942.49 0x80028A88, complete MIPS and pseudocode reviewed */
+uint32 sub_80028A88(uint32 links, uint32 value)
 {
-    FUNCTION_MARKER(0x80028A88u, "SCUS_942.49");
-    uint32 v3;
-    int result;
-    uint32 v6;
-    uint32 v7;
-
-    v3 = TM3_DRAFT_U32(a1);
-    if (TM3_DRAFT_U32(a1))
+    FUNCTION_MARKER(0x80028A88, "SCUS_942.49");
+    uint32 node = r_u32(links);
+    while (node)
     {
-        while (1)
-        {
-            result = 0;
-            if (TM3_DRAFT_U32(v3) == a2)
-                break;
-            v3 = (uint32)TM3_DRAFT_U32(v3 + 4u * (1));
-            if (!v3)
-                goto LABEL_4;
-        }
-    }
-    else
-    {
-    LABEL_4:
-        v6 = sub_8004A000(8);
-        result = 1;
-        if (v6)
-        {
-            v7 = TM3_DRAFT_U32(a1);
-            TM3_DRAFT_U32(v6) = a2;
-            TM3_DRAFT_U32(v6 + 4u * (1)) = (int)v7;
-            TM3_DRAFT_U32(a1) = v6;
-        }
-        else
-        {
+        if (r_u32(node) == value)
             return 0;
-        }
+        node = r_u32(node + 4);
     }
-    return result;
+    node = sub_8004A000(8);
+    if (!node)
+        return 0;
+    uint32 head = r_u32(links);
+    w_u32(node, value);
+    w_u32(node + 4, head);
+    w_u32(links, node);
+    return 1;
 }
 
 /* Unverified draft; TODO items require later review */
 uint32 sub_800266D8(uint32 object, uint32 variant, uint32 descriptor)
 {
-    sint32 x, y, z;
-    FUNCTION_MARKER(0x800266D8u, "SCUS_942.49");
-    if (variant != TM3_DRAFT_U32(object + 4388u) + 4u)
+    FUNCTION_MARKER(0x800266D8, "SCUS_942.49");
+    if (variant != r_u32(object + 4388) + 4u)
         return 0;
-    x = TM3_DRAFT_I16(descriptor + 16u);
-    y = TM3_DRAFT_I16(descriptor + 18u);
-    z = TM3_DRAFT_I16(descriptor + 20u);
-    TM3_DRAFT_U32(0x1F8000B4u) = (uint32)x;
-    TM3_DRAFT_U32(0x1F8000B8u) = (uint32)y;
-    TM3_DRAFT_U32(0x1F8000BCu) = (uint32)z;
-    sub_8001434C(TM3_DRAFT_U32(object + 4384u), 0x1F8000A0u);
-    sub_8005B614(0x1F800080u, 0x1F8000A0u, 0x1F8000A0u);
-    return 0x1F8000A0u;
+    sint32 x = r_s16(descriptor + 16);
+    sint32 y = r_s16(descriptor + 18);
+    sint32 z = r_s16(descriptor + 20);
+    w_u32(0x1F8000B4, x);
+    w_u32(0x1F8000B8, y);
+    w_u32(0x1F8000BC, z);
+    sub_8001434C(r_u32(object + 4384), (MATRIX *)psx_addr(0x1F8000A0, 32));
+    sub_8005B614(0x1F800080, 0x1F8000A0, 0x1F8000A0);
+    return 0x1F8000A0;
 }
 
-/* Unverified draft; TODO items require later review */
-uint32 sub_80026B88(uint32 a1, uint32 a2, uint32 a3)
+/* Original SCUS_942.49 0x80026B88, complete MIPS and pseudocode reviewed */
+uint32 sub_80026B88(uint32 vehicle, uint32 muzzle_index, SVECTOR *position)
 {
-    FUNCTION_MARKER(0x80026B88u, "SCUS_942.49");
-    int result;
-
-    sub_8005BB84((uint32)(a1 + 1536), TM3_DRAFT_U32(a1) + 8 * a2 + 12, a3);
-    TM3_DRAFT_U16(a3) += TM3_DRAFT_U16(a1 + 1556);
-    TM3_DRAFT_U16(a3 + 2u * (1)) += TM3_DRAFT_U16(a1 + 1560);
-    result = (uint16)TM3_DRAFT_U16(a3 + 2u * (2)) + TM3_DRAFT_U16(a1 + 1564);
-    TM3_DRAFT_U16(a3 + 2u * (2)) = result;
+    FUNCTION_MARKER(0x80026B88, "SCUS_942.49");
+    uint32 model = r_u32(vehicle);
+    ApplyMatrixSV((MATRIX *)psx_addr(vehicle + 1536, sizeof(MATRIX)), (SVECTOR *)psx_addr(model + (muzzle_index << 3) + 12, sizeof(SVECTOR)), position);
+    uint32 x = (uint16)position->vx;
+    uint32 vehicle_x = r_u16(vehicle + 1556);
+    position->vx = x + vehicle_x;
+    uint32 y = (uint16)position->vy;
+    uint32 vehicle_y = r_u16(vehicle + 1560);
+    position->vy = y + vehicle_y;
+    uint32 z = (uint16)position->vz;
+    uint32 vehicle_z = r_u16(vehicle + 1564);
+    uint32 result = z + vehicle_z;
+    position->vz = result;
     return result;
 }
 
 /* Unverified draft; TODO items require later review */
-uint32 sub_8004A6AC(uint32 a1, uint32 a2)
+uint32 sub_8004A6AC(uint32 first, uint32 second)
 {
-    FUNCTION_MARKER(0x8004A6ACu, "SCUS_942.49");
-    uint32 v2;
-
-    uint32 result; /* Guest callback address */
-    uint32 v4;
-
-    v2 = a1;
-    if (TM3_DRAFT_U32(a2) < TM3_DRAFT_U32(a1))
+    FUNCTION_MARKER(0x8004A6AC, "SCUS_942.49");
+    uint32 first_kind = r_u32(first);
+    uint32 second_kind = r_u32(second);
+    if (second_kind < first_kind)
     {
-        a1 = a2;
-        a2 = v2;
+        uint32 swap = first;
+        first = second;
+        second = swap;
     }
-    /* Preserve the signed half of the wrapped multiplication result */
-    {
-        uint32 type = TM3_DRAFT_U32(a2);
-        uint32 product = type * (type + 1u);
-        uint32 half = (uint32)((sint32)(product + (product >> 31)) >> 1);
-        result = TM3_DRAFT_U32(0x8007F50Cu + 4u * (half + TM3_DRAFT_U32(a1)));
-    }
-    v4 = a1 + 48;
-    if (result)
-        return (uint32)tm3_draft_indirect(result, 2u, v4, a2 + 48) /* TODO: Guest callback adapter */;
-    return result;
+    uint32 high_kind = r_u32(second);
+    uint32 product = high_kind * (high_kind + 1);
+    uint32 low_kind = r_u32(first);
+    uint32 half = (sint32)(product + (product >> 31)) >> 1;
+    uint32 index = half + low_kind;
+    uint32 handler = r_u32(0x8007F50C + 4 * index);
+    if (handler)
+        return draft_indirect(handler, 2, first + 48, second + 48);
+    return 0;
 }
 
 /* Unverified draft; TODO items require later review */
 uint32 sub_8004524C(void)
 {
-    FUNCTION_MARKER(0x8004524Cu, "SCUS_942.49");
-    int result;
-    int v1;
-    int v2;
-    sint16 vars0;
-    sint16 vars4;
-    sint16 vars8;
-    sint16 _2C;
-
-    result = TM3_DRAFT_U32(0x800D2E98u);
-    v1 = 0;
-    if (TM3_DRAFT_U32(0x800D2E98u) > 0)
+    FUNCTION_MARKER(0x8004524C, "SCUS_942.49");
+    uint32 total = r_u32(0x800D2E98);
+    if ((sint32)total <= 0)
+        return total;
+    uint32 index = 0;
+    do
     {
-        v2 = 0;
-        do
-        {
-            sub_800443DC(v2, 0, 0, 0, 0, 0, 0, 0);
-            result = ++v1 < TM3_DRAFT_U32(0x800D2E98u);
-            v2 = v1;
-        } while (v1 < TM3_DRAFT_U32(0x800D2E98u));
-    }
-    return result;
+        sub_800443DC(index, 0, 0, 0, 0, 0, 0, 0);
+        total = r_u32(0x800D2E98);
+        ++index;
+    } while ((sint32)index < (sint32)total);
+    return 0;
+}
+
+/* Original SCUS_942.49 0x80018C38, complete MIPS and pseudocode reviewed */
+uint32 sub_80018C38(uint32 vehicle)
+{
+    FUNCTION_MARKER(0x80018C38, "SCUS_942.49");
+    uint32 sound = r_u32(vehicle + 4052);
+    if (!sound)
+        return 0;
+    w_u32(vehicle + 4056, 0);
+    sub_8004A570(sound);
+    uint32 x = r_u32(vehicle + 1556);
+    uint32 y = r_u32(vehicle + 1560);
+    uint32 z = r_u32(vehicle + 1564);
+    sint16 position[4] = {0};
+    position[0] = x;
+    position[2] = z;
+    position[1] = y;
+    return sub_800276AC(DRAFT_LOCAL_ADDRESS(position, sizeof(position)), 2, 200, 0, 0, -2);
 }
 
 /* Unverified draft; TODO items require later review */
-uint32 sub_80065028(void)
+uint32 sub_80023E54(uint32 vehicle)
 {
-    FUNCTION_MARKER(0x80065028u, "SCUS_942.49");
-    int v0;
-    uint32 v1;
-    int result;
-
-    v0 = TM3_DRAFT_U32(0x80087E10u);
-    TM3_DRAFT_U32(TM3_DRAFT_U32(0x80087E0Cu)) = -129;
-    if ((TM3_DRAFT_U16(v0 + 4) & 0x80) != 0)
-    {
-        while (1)
-        {
-            v1 = sub_8006762C();
-            result = 0;
-            if (v1)
-                break;
-            if ((TM3_DRAFT_U16(TM3_DRAFT_U32(0x80087E10u) + 4) & 0x80) == 0)
-                goto LABEL_4;
-        }
-    }
-    else
-    {
-    LABEL_4:
-        result = 1;
-        TM3_DRAFT_U16(TM3_DRAFT_U32(0x80087E10u) + 10) |= 0x10u;
-    }
-    return result;
+    FUNCTION_MARKER(0x80023E54, "SCUS_942.49");
+    sint16 x = r_s16(vehicle + 1540);
+    sint16 y = r_s16(vehicle + 1546);
+    sint16 z = r_s16(vehicle + 1552);
+    sint16 axis[3] = {x, y, z};
+    MATRIX correction = {0};
+    uint32 correction_address = DRAFT_LOCAL_ADDRESS(&correction, sizeof(correction));
+    sub_80014EDC((const uint32 *)psx_addr(vehicle + 1580, 12), axis, 2048, &correction);
+    sub_8005B614(correction_address, vehicle + 1536, vehicle + 1536);
+    sub_80023B38(vehicle);
+    return sub_80023BFC(vehicle);
 }
 
 /* Unverified draft; TODO items require later review */
-uint32 sub_80018C38(uint32 a1)
+uint32 sub_80052908(uint32 frame, uint32 unused, uint32 y)
 {
-    uint32 original_local_words[8];
-    uint32 original_local_address = TM3_DRAFT_LOCAL_ADDRESS(original_local_words, sizeof(original_local_words));
-
-    FUNCTION_MARKER(0x80018C38u, "SCUS_942.49");
-    int result;
-    int v4;
-    int v5;
-    int v6;
-    int vars0;
-
-    v4 = TM3_DRAFT_U32(a1 + 4u * (1013));
-    result = v4;
-    if (v4)
-    {
-        TM3_DRAFT_U32(a1 + 4u * (1014)) = 0;
-        sub_8004A570(v4);
-        v5 = TM3_DRAFT_U32(a1 + 4u * (390));
-        v6 = TM3_DRAFT_U32(a1 + 4u * (391));
-        (*(sint16(*)[4])psx_addr(original_local_address + 24u, sizeof(sint16[4])))[0] = TM3_DRAFT_U32(a1 + 4u * (389));
-        (*(sint16(*)[4])psx_addr(original_local_address + 24u, sizeof(sint16[4])))[2] = v6;
-        (*(sint16(*)[4])psx_addr(original_local_address + 24u, sizeof(sint16[4])))[1] = v5;
-        return sub_800276AC(TM3_DRAFT_LOCAL_ADDRESS((*(sint16(*)[4])psx_addr(original_local_address + 24u, sizeof(sint16[4]))), sizeof((*(sint16(*)[4])psx_addr(original_local_address + 24u, sizeof(sint16[4]))))) /* TODO: Local buffer adapter */, 2, 200, 0, 0, -2);
-    }
-    return result;
-}
-
-/* Unverified draft; TODO items require later review */
-uint32 sub_80023E54(uint32 a1)
-{
-    uint32 original_local_words[14];
-    uint32 original_local_address = TM3_DRAFT_LOCAL_ADDRESS(original_local_words, sizeof(original_local_words));
-
-    FUNCTION_MARKER(0x80023E54u, "SCUS_942.49");
-    sint16 v2;
-    sint16 v3;
-
-    v2 = TM3_DRAFT_U16(a1 + 1546);
-    v3 = TM3_DRAFT_U16(a1 + 1552);
-    (*(sint16(*)[4])psx_addr(original_local_address + 48u, sizeof(sint16[4])))[0] = TM3_DRAFT_U16(a1 + 1540);
-    (*(sint16(*)[4])psx_addr(original_local_address + 48u, sizeof(sint16[4])))[2] = v3;
-    (*(sint16(*)[4])psx_addr(original_local_address + 48u, sizeof(sint16[4])))[1] = v2;
-    sub_80014EDC((uint32)(a1 + 1580), TM3_DRAFT_LOCAL_ADDRESS((*(sint16(*)[4])psx_addr(original_local_address + 48u, sizeof(sint16[4]))), sizeof((*(sint16(*)[4])psx_addr(original_local_address + 48u, sizeof(sint16[4]))))), 2048, TM3_DRAFT_LOCAL_ADDRESS((*(sint16(*)[16])psx_addr(original_local_address + 16u, sizeof(sint16[16]))), sizeof((*(sint16(*)[16])psx_addr(original_local_address + 16u, sizeof(sint16[16]))))));
-    sub_8005B614(original_local_address + 16u, (uint32)(a1 + 1536), (uint32)(a1 + 1536));
-    sub_80023B38(a1);
-    return sub_80023BFC(a1);
-}
-
-/* Unverified draft; TODO items require later review */
-uint32 sub_80052908(uint32 context, uint32 unused, uint32 selected)
-{
+    FUNCTION_MARKER(0x80052908, "SCUS_942.49");
     uint32 enabled = sub_80052874();
-    return sub_8004E9B8(context, selected, 0x80052908u, 2u, 0x800898A0u, TM3_DRAFT_U32(0x800D2968u), 3u, enabled == 0u);
+    uint32 selected = r_u32(0x800D2968);
+    return sub_8004E9B8(frame, y, 0x80052908, 2, 0x800898A0, selected, 3, enabled == 0);
 }
 
-/* Unverified draft; TODO items require later review */
-uint32 sub_800272E8(uint32 a1)
+/* Original SCUS_942.49 0x800272E8, complete MIPS and pseudocode reviewed */
+uint32 sub_800272E8(uint32 projectile)
 {
-    FUNCTION_MARKER(0x800272E8u, "SCUS_942.49");
-    uint32 v0; /* TODO: Review undefined incoming or temporary value */
-    uint32 v1; /* TODO: Review undefined incoming or temporary value */
-    uint32 arg0 = a1;
-    uint32 arg1; /* TODO: Review undefined incoming or temporary value */
-    uint32 arg2; /* TODO: Review undefined incoming or temporary value */
-    uint32 arg3; /* TODO: Review undefined incoming or temporary value */
-    uint32 s0;   /* TODO: Review undefined incoming or temporary value */
-    uint32 hi, lo;
-    uint8 local_bytes[128]; /* Required local storage; uninitialized original values remain TODO */
-    uint32 listing_local_address = TM3_DRAFT_LOCAL_ADDRESS(local_bytes, sizeof(local_bytes));
-L_800272E8:;
-L_800272EC:;
-L_800272F0:;
-    s0 = arg0 + 0u;
-L_800272F4:;
-    arg1 = s0 + 0u;
-L_800272F8:;
-    arg2 = 0u + (uint32)(20);
-L_800272FC:;
-L_80027300:;
-    arg3 = 0u + (uint32)(10);
-    v0 = sub_80026F98(arg0, arg1, arg2, arg3);
-L_80027308:;
+    FUNCTION_MARKER(0x800272E8, "SCUS_942.49");
+    uint32 result = sub_80026F98(projectile, projectile, 20, 10);
+    if (!result)
     {
-        uint32 branch = v0 != 0u;
-        arg1 = 0u + (uint32)(2);
-        if (branch)
-            goto L_80027348;
+        uint32 surface = r_u32(projectile + 68);
+        uint32 surfaces = r_u32(0x80089C94);
+        sint32 material = r_s8(surfaces + (surface << 5));
+        sub_800276AC(projectile + 8, 2, 60, material, 0, 0xFFFFFFFF);
+        return sub_8004A570(projectile);
     }
-L_80027310:;
-    arg0 = s0 + (uint32)(8);
-L_80027314:;
-    arg2 = 0u + (uint32)(60);
-L_80027318:;
-    v0 = TM3_DRAFT_U32(s0 + (uint32)(68));
-L_8002731C:;
-    v1 = 0x80090000u;
-L_80027320:;
-    v1 = TM3_DRAFT_U32(v1 + (uint32)(-25452));
-L_80027324:;
-    v0 = v0 << 5u;
-L_80027328:;
-    v0 = v0 + v1;
-L_8002732C:;
-    arg3 = TM3_DRAFT_I8(v0 + (uint32)(0));
-L_80027330:;
-    v0 = 0u + (uint32)(-1);
-L_80027334:;
-    TM3_DRAFT_U32(listing_local_address + 16u) = (uint32)0u;
-L_80027338:;
-    TM3_DRAFT_U32(listing_local_address + 20u) = (uint32)v0;
-    v0 = sub_800276AC(arg0, arg1, arg2, arg3, TM3_DRAFT_U32(listing_local_address + 16u) /* TODO: Caller stack argument */, TM3_DRAFT_U32(listing_local_address + 20u) /* TODO: Caller stack argument */);
-L_80027340:;
-    arg0 = s0 + 0u;
-    v0 = sub_8004A570(arg0);
-L_80027348:;
-L_8002734C:;
-L_80027350:;
-    return v0;
+    return result;
 }
 
-/* Unverified draft; TODO items require later review */
+/* Original SCUS_942.49 0x800336B4, complete MIPS and pseudocode reviewed */
 uint32 sub_800336B4(uint32 object)
 {
-    uint32 table, product, denominator, quotient, result;
-    FUNCTION_MARKER(0x800336B4u, "SCUS_942.49");
+    FUNCTION_MARKER(0x800336B4, "SCUS_942.49");
     sub_8002EAE0(object);
-    table = 0x8008A980u + 2u * TM3_DRAFT_U8(object + 326u);
-    product = (uint32)(sint32)TM3_DRAFT_I16(table) * (TM3_DRAFT_U32(object + 148u) << 12u);
-    denominator = TM3_DRAFT_U32(object + 152u);
-    quotient = denominator ? product / denominator : 0xFFFFFFFFu;
-    result = (quotient + 2048u) >> 12u;
-    TM3_DRAFT_U16(object + 104u) = (uint16)(TM3_DRAFT_U16(table) + result);
-    return result;
+    uint32 kind = r_u8(object + 326);
+    uint32 table = 0x8008A980 + kind * 2;
+    uint32 age = r_u32(object + 148);
+    sint32 radius = r_s16(table);
+    uint32 product = radius * (age << 12);
+    uint32 lifetime = r_u32(object + 152);
+    uint32 quotient = lifetime ? product / lifetime : 0xFFFFFFFF;
+    uint32 base = r_u16(table);
+    uint32 increment = (quotient + 2048) >> 12;
+    w_u16(object + 104, base + increment);
+    return increment;
 }
 
 /* Unverified draft; TODO items require later review */
-uint32 sub_8003431C(uint32 a1, uint32 a2)
+uint32 sub_8003431C(uint32 object, const uint32 *payload)
 {
-    FUNCTION_MARKER(0x8003431Cu, "SCUS_942.49");
-    int v2;
-    int v3;
-    sint16 v4;
-    sint16 v5;
-
-    v2 = a2 + 4;
-    TM3_DRAFT_U32(a1 + 64) = TM3_DRAFT_U32(v2 - 4);
-    v3 = TM3_DRAFT_U32(a1 + 64);
-    TM3_DRAFT_U32(a1 + 68) = TM3_DRAFT_U32(v2);
-    v4 = TM3_DRAFT_U16(v3 - 20 + 2);
-    v5 = TM3_DRAFT_U16(v3 - 20 + 4);
-    TM3_DRAFT_U16(a1 + 72) = TM3_DRAFT_U16(v3 - 20);
-    TM3_DRAFT_U16(a1 + 74) = v4;
-    TM3_DRAFT_U16(a1 + 76) = v5;
-    TM3_DRAFT_U32(a1 + 92) = 0;
-    LOWORD(v3) = TM3_DRAFT_U16(v2 + 4);
-    TM3_DRAFT_U32(a1 - 24) = 128;
-    TM3_DRAFT_U16(a1 + 90) = v3;
-    sub_80033F18(a1);
+    FUNCTION_MARKER(0x8003431C, "SCUS_942.49");
+    w_u32(object + 64, payload[0]);
+    uint32 target = payload[1];
+    uint32 source = r_u32(object + 64);
+    w_u32(object + 68, target);
+    sint16 x = r_s16(source - 20);
+    sint16 y = r_s16(source - 18);
+    sint16 z = r_s16(source - 16);
+    w_u16(object + 72, x);
+    w_u16(object + 74, y);
+    w_u16(object + 76, z);
+    w_u32(object + 92, 0);
+    uint16 mode = (uint16)payload[2];
+    w_u32(object - 24, 128);
+    w_u16(object + 90, mode);
+    sub_80033F18(object);
     return 1;
 }
 
 /* Unverified draft; TODO items require later review */
-uint32 sub_800490BC(uint32 a1, uint32 a2, uint32 a3)
+uint32 sub_800490BC(uint32 sprite, uint32 font, uint32 character)
 {
-    FUNCTION_MARKER(0x800490BCu, "SCUS_942.49");
-    int v3;
-    int v4;
-
-    TM3_DRAFT_U16(a1 + 16) = (uint8)TM3_DRAFT_U8(a2 + 1u * (13));
-    TM3_DRAFT_U16(a1 + 18) = (uint8)TM3_DRAFT_U8(a2 + 1u * (12));
-    v3 = (uint8)TM3_DRAFT_U8(a2 + 1u * (16));
-    v4 = a3 - (uint8)TM3_DRAFT_U8(a2 + 1u * (17));
-    TM3_DRAFT_U8(a1 + 12) = TM3_DRAFT_U8(a2) + TM3_DRAFT_U8(a2 + 1u * (14)) * (v4 % v3);
-    TM3_DRAFT_U8(a1 + 13) = TM3_DRAFT_U8(a2 + 1u * (1)) + TM3_DRAFT_U8(a2 + 1u * (15)) * (v4 / v3);
-    return (uint8)TM3_DRAFT_U8(a2 + 1u * (13));
+    FUNCTION_MARKER(0x800490BC, "SCUS_942.49");
+    uint32 first, divisor, quotient, remainder, step, base;
+    sint32 dividend;
+    w_u16(sprite + 16, r_u8(font + 13));
+    w_u16(sprite + 18, r_u8(font + 12));
+    first = r_u8(font + 17);
+    divisor = r_u8(font + 16);
+    dividend = (sint32)(character - first);
+    if (divisor == 0)
+    {
+        quotient = dividend < 0 ? 1 : 0xFFFFFFFF;
+        remainder = dividend;
+    }
+    else
+    {
+        quotient = dividend / (sint32)divisor;
+        remainder = dividend % (sint32)divisor;
+    }
+    step = r_u8(font + 14);
+    base = r_u8(font);
+    w_u8(sprite + 12, base + step * remainder);
+    step = r_u8(font + 15);
+    base = r_u8(font + 1);
+    w_u8(sprite + 13, base + step * quotient);
+    return r_u8(font + 13);
 }
 
 /* Unverified draft; TODO items require later review */
-uint32 sub_80040804(uint32 a1)
+uint32 sub_80040804(uint32 voice)
 {
-    FUNCTION_MARKER(0x80040804u, "SCUS_942.49");
-    int v1;
-    int v2;
-
-    v1 = TM3_DRAFT_U32(0x80089898u) + 48;
-    if (TM3_DRAFT_U32(0x80089898u))
+    FUNCTION_MARKER(0x80040804, "SCUS_942.49");
+    uint32 node = r_u32(0x80089898);
+    while (node)
     {
-        do
-        {
-            if (TM3_DRAFT_U32(v1 + 8) == a1)
-                TM3_DRAFT_U32(v1 + 8) = -1;
-            v2 = TM3_DRAFT_U32(v1 - 40);
-            v1 = v2 + 48;
-        } while (v2);
+        if (r_u32(node + 56) == voice)
+            w_u32(node + 56, 0xFFFFFFFF);
+        node = r_u32(node + 8);
     }
-    return sub_80061574(0, 1u << (a1 & 31u));
+    return sub_80061574(0, (uint32)1 << (voice & 31));
 }
 
-/* Unverified draft; TODO items require later review */
-uint32 sub_8001A580(uint32 a1)
+/* Original SCUS_942.49 0x8001A580, complete MIPS and pseudocode reviewed */
+uint32 sub_8001A580(uint32 excluded_vehicle)
 {
-    FUNCTION_MARKER(0x8001A580u, "SCUS_942.49");
-    int result;
-    int v2;
-    int v3;
-    int v4;
-    int v5;
-
-    result = TM3_DRAFT_U32(0x800D340Cu);
-    v2 = TM3_DRAFT_U32(0x800D340Cu) - 1;
-    v3 = 0;
-    if (TM3_DRAFT_U32(0x800D340Cu) - 1 >= 0)
+    FUNCTION_MARKER(0x8001A580, "SCUS_942.49");
+    uint32 count = r_u32(0x800D340C);
+    uint32 index = count - 1;
+    if ((sint32)index < 0)
+        return count;
+    uint32 result = index << 2;
+    uint32 entry = 0x800D2E88 + result;
+    uint32 phase = 0;
+    do
     {
-        result = 4 * v2;
-        v4 = 4 * v2 - 2146619768;
-        do
+        uint32 vehicle = r_u32(entry + 1424);
+        if (vehicle != excluded_vehicle)
         {
-            v5 = TM3_DRAFT_U32(v4 + 1424);
-            if (v5 != a1)
-            {
-                result = v3 % 4;
-                TM3_DRAFT_U16(v5 + 3334) = v3 % 4;
-                ++v3;
-            }
-            --v2;
-            v4 -= 4;
-        } while (v2 >= 0);
-    }
+            result = (sint32)phase % 4;
+            w_u16(vehicle + 3334, result);
+            phase += 1;
+        }
+        index -= 1;
+        entry -= 4;
+    } while ((sint32)index >= 0);
     return result;
 }
 
-/* Unverified draft; TODO items require later review */
-uint32 sub_8001A390(uint32 a1)
+/* Original SCUS_942.49 0x8001A390, complete MIPS and pseudocode reviewed */
+uint32 sub_8001A390(uint32 vehicle)
 {
-    FUNCTION_MARKER(0x8001A390u, "SCUS_942.49");
-    char v1;
-    uint32 v3;
-
-    uint32 result; /* Guest callback address */
-
-    v1 = sub_80039FC8();
-    v3 = TM3_DRAFT_U32(0x800896A0u) == 0;
-    TM3_DRAFT_U16(a1 + 3336) = v1 & 3;
-    if (!v3 && (v1 & 3) == TM3_DRAFT_U16(a1 + 3334))
-        sub_8001A1C8(a1);
-    result = TM3_DRAFT_U32(a1 + 3316);
-    if (result)
-        return (uint32)tm3_draft_indirect(result, 1u, a1) /* TODO: Guest callback adapter */;
-    return result;
+    FUNCTION_MARKER(0x8001A390, "SCUS_942.49");
+    uint32 tick = sub_80039FC8();
+    uint32 enabled = r_u32(0x800896A0);
+    uint32 phase = tick & 3;
+    w_u16(vehicle + 3336, phase);
+    if (enabled && phase == r_s16(vehicle + 3334))
+        sub_8001A1C8(vehicle);
+    uint32 callback = r_u32(vehicle + 3316);
+    if (callback)
+        return draft_indirect(callback, 1, vehicle);
+    return 0;
 }
 
 /* Unverified draft; TODO items require later review */
 uint32 sub_800265C0(uint32 object, uint32 unused, uint32 descriptor)
 {
-    sint32 x, y, z;
-    FUNCTION_MARKER(0x800265C0u, "SCUS_942.49");
-    x = TM3_DRAFT_I16(descriptor + 16u);
-    y = TM3_DRAFT_I16(descriptor + 18u);
-    z = TM3_DRAFT_I16(descriptor + 20u);
-    TM3_DRAFT_U32(0x1F8000B4u) = (uint32)x;
-    TM3_DRAFT_U32(0x1F8000B8u) = (uint32)y;
-    TM3_DRAFT_U32(0x1F8000BCu) = (uint32)z;
-    sub_8001434C(TM3_DRAFT_U32(object + 4384u), 0x1F8000A0u);
-    sub_8005B614(0x1F800080u, 0x1F8000A0u, 0x1F8000A0u);
-    return 0x1F8000A0u;
+    FUNCTION_MARKER(0x800265C0, "SCUS_942.49");
+    sint32 x = r_s16(descriptor + 16);
+    sint32 y = r_s16(descriptor + 18);
+    sint32 z = r_s16(descriptor + 20);
+    w_u32(0x1F8000B4, x);
+    w_u32(0x1F8000B8, y);
+    w_u32(0x1F8000BC, z);
+    sub_8001434C(r_u32(object + 4384), (MATRIX *)psx_addr(0x1F8000A0, 32));
+    sub_8005B614(0x1F800080, 0x1F8000A0, 0x1F8000A0);
+    return 0x1F8000A0;
 }
 
 /* Unverified draft; TODO items require later review */
-uint32 sub_80048530(uint32 a1)
+uint32 sub_80048530(uint32 images)
 {
-    FUNCTION_MARKER(0x80048530u, "SCUS_942.49");
-    int v2;
-
-    sub_80048304((uint32)((uint32)a1 + TM3_DRAFT_U32(a1)));
-    v2 = TM3_DRAFT_U32(a1 + 4u * (1));
-    if (v2 != TM3_DRAFT_U32(a1 + 4u * (2)))
-        sub_80048304((uint32)((uint32)a1 + v2));
-    sub_80048304((uint32)((uint32)a1 + TM3_DRAFT_U32(a1 + 4u * (2))));
+    FUNCTION_MARKER(0x80048530, "SCUS_942.49");
+    uint32 offset = r_u32(images);
+    uint32 last;
+    sub_80048304(images + offset);
+    offset = r_u32(images + 4);
+    last = r_u32(images + 8);
+    if (offset != last)
+        sub_80048304(images + offset);
+    last = r_u32(images + 8);
+    sub_80048304(images + last);
     return 0;
 }
 
 /* Unverified draft; TODO items require later review */
-uint32 sub_800459B8(void)
+void sub_800459B8(void)
 {
-    FUNCTION_MARKER(0x800459B8u, "SCUS_942.49");
-    int result;
-
-    result = TM3_DRAFT_U32(0x800D2F30u);
-    if (TM3_DRAFT_U32(0x800D2F30u))
-    {
-        result = 1;
-        if (TM3_DRAFT_U32(0x800D2F2Cu))
-        {
-            if (TM3_DRAFT_U32(0x800D2F2Cu) == 1)
-                return sub_80045684();
-        }
-        else
-        {
-            return sub_8004531C();
-        }
-    }
-    return result;
+    FUNCTION_MARKER(0x800459B8, "SCUS_942.49");
+    if (!r_u32(0x800D2F30))
+        return;
+    uint32 selection = r_u32(0x800D2F2C);
+    if (!selection)
+        sub_8004531C();
+    else if (selection == 1)
+        sub_80045684();
 }
 
-/* Unverified draft; TODO items require later review */
-uint32 sub_8001434C(uint32 angle, uint32 matrix)
+/* Original SCUS_942.49 0x8001434C, complete MIPS and pseudocode reviewed */
+MATRIX *sub_8001434C(uint32 angle, MATRIX *matrix)
 {
-    uint32 sign = (uint32)((sint32)angle >> 31);
-    uint32 index = ((angle + sign) ^ sign) & 0xFFFu;
-    uint32 packed = TM3_DRAFT_U32(0x80081E38u + 4u * index);
+    FUNCTION_MARKER(0x8001434C, "SCUS_942.49");
+    sint32 signed_angle = angle;
+    sint32 sign = signed_angle >> 31;
+    if (signed_angle == (-2147483647 - 1))
+        xport_mips_overflow_exception(0x80014358);
+    uint32 index = ((signed_angle + sign) ^ sign) & 0xFFF;
+    uint32 packed = r_u32(0x80081E38 + index * 4);
     uint32 cosine = packed >> 16;
-    uint32 sine = ((uint32)(sint32)(sint16)packed + sign) ^ sign;
-    FUNCTION_MARKER(0x8001434Cu, "SCUS_942.49");
-    TM3_DRAFT_U32(matrix) = cosine;
-    TM3_DRAFT_U32(matrix + 4u) = (uint16)sine;
-    TM3_DRAFT_U32(matrix + 8u) = 4096u;
-    TM3_DRAFT_U32(matrix + 12u) = (uint16)(0u - sine);
-    TM3_DRAFT_U16(matrix + 16u) = (uint16)cosine;
+    sint32 sine = (sint16)packed;
+    sine = (sine + sign) ^ sign;
+    uint32 word = cosine;
+    memcpy(matrix, &word, 4);
+    word = (uint16)sine;
+    memcpy((uint8 *)matrix + 4, &word, 4);
+    word = 4096;
+    memcpy((uint8 *)matrix + 8, &word, 4);
+    word = (uint16)(-sine);
+    memcpy((uint8 *)matrix + 12, &word, 4);
+    uint16 halfword = cosine;
+    memcpy((uint8 *)matrix + 16, &halfword, 2);
     return matrix;
 }
 
 /* Unverified draft; TODO items require later review */
-uint32 sub_8003E828(uint32 a1, uint32 a2)
+uint32 sub_8003E828(uint32 slot, uint32 duration)
 {
-    FUNCTION_MARKER(0x8003E828u, "SCUS_942.49");
-    int v2;
-    int result;
+    FUNCTION_MARKER(0x8003E828, "SCUS_942.49");
+    uint32 record = 0x800D1C20 + slot * 28;
+    uint32 enabled = r_u8(record + 2);
+    uint32 deadline;
+    if (!enabled)
+        return 0;
+    w_u8(record, 1);
+    deadline = sub_80039FC8() + duration;
+    w_u32(record + 4, deadline);
+    return deadline;
+}
 
-    v2 = 28 * a1 - 2146624480;
-    result = TM3_DRAFT_U8(v2 + 2);
-    if (TM3_DRAFT_U8(v2 + 2))
-    {
-        TM3_DRAFT_U8(v2) = 1;
-        result = sub_80039FC8() + a2;
-        TM3_DRAFT_U32(v2 + 4) = result;
-    }
-    return result;
+/* Original SCUS_942.49 0x800140C8, complete MIPS and pseudocode reviewed */
+sint16 *sub_800140C8(sint16 *output, uint32 scale, const sint16 *vector, const sint16 *base)
+{
+    FUNCTION_MARKER(0x800140C8, "SCUS_942.49");
+    xport_gte_write_data(8, scale);
+    sint32 vx = vector[0];
+    sint32 vy = vector[1];
+    sint32 vz = vector[2];
+    sint32 bx = base[0];
+    sint32 by = base[1];
+    sint32 bz = base[2];
+    xport_gte_write_data(9, vx);
+    xport_gte_write_data(10, vy);
+    xport_gte_write_data(11, vz);
+    xport_gte_write_data(25, bx);
+    xport_gte_write_data(26, by);
+    xport_gte_write_data(27, bz);
+    xport_gte_execute(0x1A8003E);
+    uint32 x = xport_gte_read_data(25);
+    uint32 y = xport_gte_read_data(26);
+    uint32 z = xport_gte_read_data(27);
+    output[0] = x;
+    output[1] = y;
+    output[2] = z;
+    return output;
 }
 
 /* Unverified draft; TODO items require later review */
-uint32 sub_800140C8(uint32 a1, uint32 a2, uint32 a3, uint32 a4)
+uint32 sub_80048304(uint32 image)
 {
-    FUNCTION_MARKER(0x800140C8u, "SCUS_942.49");
-    xport_gte_write_data(8u, a2);
-    xport_gte_write_data(9u, (uint32)TM3_DRAFT_I16(a3));
-    xport_gte_write_data(10u, (uint32)TM3_DRAFT_I16(a3 + 2u));
-    xport_gte_write_data(11u, (uint32)TM3_DRAFT_I16(a3 + 4u));
-    xport_gte_write_data(25u, (uint32)TM3_DRAFT_I16(a4));
-    xport_gte_write_data(26u, (uint32)TM3_DRAFT_I16(a4 + 2u));
-    xport_gte_write_data(27u, (uint32)TM3_DRAFT_I16(a4 + 4u));
-    tm3_draft_gte_command(0x1A8003Eu);
-    TM3_DRAFT_U16(a1) = (uint16)xport_gte_read_data(25u);
-    TM3_DRAFT_U16(a1 + 2u) = (uint16)xport_gte_read_data(26u);
-    TM3_DRAFT_U16(a1 + 4u) = (uint16)xport_gte_read_data(27u);
-    return a1;
-}
-
-/* Unverified draft; TODO items require later review */
-uint32 sub_80064460(void)
-{
-    FUNCTION_MARKER(0x80064460u, "SCUS_942.49");
-    int result;
-
-    result = 0;
-    if ((TM3_DRAFT_U32(TM3_DRAFT_U32(0x80087E0Cu) + 4) & 1) != 0)
-    {
-        result = 0;
-        if ((TM3_DRAFT_U32(TM3_DRAFT_U32(0x80087E0Cu)) & 1) != 0)
-        {
-            if (TM3_DRAFT_U32(0x80087DD4u))
-                tm3_draft_indirect(TM3_DRAFT_U32(0x80087DD4u), 0u);
-            return 1;
-        }
-    }
-    return result;
-}
-
-/* Unverified draft; TODO items require later review */
-uint32 sub_80048304(uint32 a1)
-{
-    uint32 original_local_words[6];
-    uint32 original_local_address = TM3_DRAFT_LOCAL_ADDRESS(original_local_words, sizeof(original_local_words));
-
-    FUNCTION_MARKER(0x80048304u, "SCUS_942.49");
-
-    (*(sint16(*)[4])psx_addr(original_local_address + 16u, sizeof(sint16[4])))[0] = TM3_DRAFT_U16(a1);
-    (*(sint16(*)[4])psx_addr(original_local_address + 16u, sizeof(sint16[4])))[1] = TM3_DRAFT_U16(a1 + 2u * (1));
-    (*(sint16(*)[4])psx_addr(original_local_address + 16u, sizeof(sint16[4])))[2] = TM3_DRAFT_U16(a1 + 2u * (2));
-    (*(sint16(*)[4])psx_addr(original_local_address + 16u, sizeof(sint16[4])))[3] = TM3_DRAFT_U16(a1 + 2u * (3));
-    sub_800579FC(TM3_DRAFT_LOCAL_ADDRESS((*(sint16(*)[4])psx_addr(original_local_address + 16u, sizeof(sint16[4]))), sizeof((*(sint16(*)[4])psx_addr(original_local_address + 16u, sizeof(sint16[4]))))), (int)(a1 + 8));
+    FUNCTION_MARKER(0x80048304, "SCUS_942.49");
+    PSX_RECT rectangle;
+    uint32 rectangle_address;
+    rectangle.x = r_u16(image);
+    rectangle.y = r_u16(image + 2);
+    rectangle.w = r_u16(image + 4);
+    rectangle.h = r_u16(image + 6);
+    rectangle_address = draft_local_address(&rectangle, sizeof(rectangle));
+    sub_800579FC(rectangle_address, image + 8);
     return sub_80057750(0);
 }
 
-/* Unverified draft; TODO items require later review */
-uint32 sub_800326CC(uint32 a1)
+/* Original SCUS_942.49 0x800326CC, complete MIPS and pseudocode reviewed */
+uint32 sub_800326CC(uint32 vehicle)
 {
-    FUNCTION_MARKER(0x800326CCu, "SCUS_942.49");
-    sub_8004A294(30, a1, 15, 15);
-    return sub_8004A294(22, TM3_DRAFT_U8(TM3_DRAFT_U32(a1 + 4040) + 55), 5, a1, 1200);
+    FUNCTION_MARKER(0x800326CC, "SCUS_942.49");
+    sub_8004A294(30, vehicle, 15, 15);
+    uint32 resource = r_u32(vehicle + 4040);
+    uint32 sound = r_u8(resource + 55);
+    return sub_8004A294(22, sound, 5, vehicle, 1200);
 }
 
 /* Unverified draft; TODO items require later review */
 uint32 sub_80046840(void)
 {
-    FUNCTION_MARKER(0x80046840u, "SCUS_942.49");
-    int v0;
-    int v1;
-    int v2;
-
-    v0 = 0;
-    v1 = 0;
-    if (TM3_DRAFT_U32(0x800D340Cu) > 0)
+    FUNCTION_MARKER(0x80046840, "SCUS_942.49");
+    sint32 total = r_s32(0x800D340C);
+    uint32 count = 0;
+    if (total > 0)
     {
-        v2 = -2146619768;
+        uint32 index = 0;
         do
         {
-            if (TM3_DRAFT_U8(TM3_DRAFT_U32(v2 + 1424) + 3328) == 2)
-                ++v1;
-            ++v0;
-            v2 += 4;
-        } while (v0 < TM3_DRAFT_U32(0x800D340Cu));
+            uint32 vehicle = r_u32(0x800D3418 + index * 4);
+            if (r_s8(vehicle + 3328) == 2)
+                ++count;
+            ++index;
+        } while ((sint32)index < total);
     }
-    return v1;
+    return count;
 }
 
 /* Unverified draft; TODO items require later review */
-uint32 sub_800524F4(uint32 context, uint32 unused, uint32 selected)
+uint32 sub_800524F4(uint32 frame, uint32 unused, uint32 y)
 {
-    return sub_8004E9B8(context, selected, 0x800524F4u, 3u, 0x8007FECCu, TM3_DRAFT_U32(0x800D2940u), 0u, 0u);
+    FUNCTION_MARKER(0x800524F4, "SCUS_942.49");
+    uint32 selected = r_u32(0x800D2940);
+    return sub_8004E9B8(frame, y, 0x800524F4, 3, 0x8007FECC, selected, 0, 0);
 }
 
 /* Unverified draft; TODO items require later review */
-uint32 sub_80040710(uint32 a1, uint32 a2, uint32 a3)
+uint32 sub_80040710(uint32 voice, uint32 left, uint32 right)
 {
-    FUNCTION_MARKER(0x80040710u, "SCUS_942.49");
-    uint32 scale = TM3_DRAFT_U32(0x8008982Cu);
-    uint32 left = a2 * scale;
-    uint32 right = a3 * scale;
-    if ((sint32)left < 0)
-        left += 15u;
-    if ((sint32)right < 0)
-        right += 15u;
-    sub_80061A74(a1, (uint32)((sint32)(left << 12u) >> 16u), (uint32)((sint32)(right << 12u) >> 16u));
+    FUNCTION_MARKER(0x80040710, "SCUS_942.49");
+    uint32 volume = r_u32(0x8008982C);
+    uint32 product = left * volume;
+    sint16 left_volume = (sint32)product / 16;
+    sint16 right_volume;
+    product = right * volume;
+    right_volume = (sint32)product / 16;
+    sub_80061A74(voice, left_volume, right_volume);
     /* Original SDK delay loop leaves V0 zero */
-    return 0u;
+    return 0;
 }
 
 /* Unverified draft; TODO items require later review */
 uint32 sub_8003E6D8(void)
 {
-    FUNCTION_MARKER(0x8003E6D8u, "SCUS_942.49");
-    uint32 address = 0x800d1d00u;
-    uint32 count = 0u;
-    do
+    FUNCTION_MARKER(0x8003E6D8, "SCUS_942.49");
+    uint32 i;
+    for (i = 0; i < 8; ++i)
     {
-        w_u16(address, 0u);
-        w_u16(address + 6u, 0u);
-        w_u16(address + 8u, 0u);
-        w_u32(address + 16u, 0u);
-        w_u16(address + 10u, 0u);
-        ++count;
-        address += 24u;
-    } while (count < 8u);
-    uint32 result = sub_8003E778();
-    return result;
+        uint32 packet = 0x800D1D00 + i * 24;
+        w_u16(packet, 0);
+        w_u16(packet + 6, 0);
+        w_u16(packet + 8, 0);
+        w_u32(packet + 16, 0);
+        w_u16(packet + 10, 0);
+    }
+    return sub_8003E778();
 }
 
 /* Unverified draft; TODO items require later review */
 uint32 sub_800407B0(void)
 {
-    FUNCTION_MARKER(0x800407B0u, "SCUS_942.49");
-    int v0;
-    int v1;
-
-    v0 = TM3_DRAFT_U32(0x80089898u) + 48;
-    if (TM3_DRAFT_U32(0x80089898u))
+    FUNCTION_MARKER(0x800407B0, "SCUS_942.49");
+    uint32 node = r_u32(0x80089898);
+    while (node)
     {
-        do
-        {
-            v1 = TM3_DRAFT_U32(v0 - 40);
-            TM3_DRAFT_U32(v0 + 8) = -1;
-            v0 = v1 + 48;
-        } while (v1);
+        uint32 next = r_u32(node + 8);
+        w_u32(node + 56, 0xFFFFFFFF);
+        node = next;
     }
     return sub_80061574(0, 0xFFFFFF);
 }
 
 /* Unverified draft; TODO items require later review */
-uint32 sub_80049238(uint32 a1, uint32 a2, uint32 a3, uint32 a4)
+uint32 sub_80049238(uint32 *output_x, uint32 font, uint32 text, uint32 target_width)
 {
-    FUNCTION_MARKER(0x80049238u, "SCUS_942.49");
-    int result;
-
-    result = sub_80049130(a2, a3);
-    TM3_DRAFT_U32(a1) = (a4 - result) / 2;
-    return result;
+    FUNCTION_MARKER(0x80049238, "SCUS_942.49");
+    uint32 width = sub_80049130(font, text);
+    uint32 difference = target_width - width;
+    sint32 centered = (sint32)difference / 2;
+    *output_x = centered;
+    return width;
 }
 
 /* Unverified draft; TODO items require later review */
-uint32 sub_800468F4(uint32 a1)
+uint32 sub_800468F4(uint32 player)
 {
-    FUNCTION_MARKER(0x800468F4u, "SCUS_942.49");
-    int result;
-
-    if (!TM3_DRAFT_U32(0x800D2F2Cu))
+    FUNCTION_MARKER(0x800468F4, "SCUS_942.49");
+    uint32 selection = r_u32(0x800D2F2C);
+    if (!selection)
         return sub_80046840();
-    result = -1;
-    if (TM3_DRAFT_U32(0x800D2F2Cu) == 1)
-        return sub_8004689C(a1);
-    return result;
+    if (selection == 1)
+        return sub_8004689C(player);
+    return 0xFFFFFFFF;
 }
 
 /* Unverified draft; TODO items require later review */
 uint32 sub_80039F84(uint32 x, uint32 y, uint32 width, uint32 height, uint32 red, uint32 green, uint32 blue)
 {
-    FUNCTION_MARKER(0x80039F84u, "SCUS_942.49");
-    PSX_RECT rectangle = {(sint16)x, (sint16)y, (sint16)width, (sint16)height};
-    ClearImage(&rectangle, (uint8)red, (uint8)green, (uint8)blue);
-    return (uint32)DrawSync(0);
+    FUNCTION_MARKER(0x80039F84, "SCUS_942.49");
+    PSX_RECT rectangle = {x, y, width, height};
+    ClearImage(&rectangle, red, green, blue);
+    return DrawSync(0);
 }
 
 /* Unverified draft; TODO items require later review */
-uint32 sub_80040AEC(uint32 a1)
+uint32 sub_80040AEC(uint32 bank)
 {
-    FUNCTION_MARKER(0x80040AECu, "SCUS_942.49");
-    int v1;
-
-    v1 = TM3_DRAFT_U32(0x8008982Cu + 4u * (1));
-    if (a1)
-        TM3_DRAFT_U32(0x8008982Cu + 4u * (1)) += (sint16)sub_800408DC(a1, TM3_DRAFT_U32(0x8008982Cu + 4u * (1)));
-    return v1;
-}
-
-/* Unverified draft; TODO items require later review */
-uint32 sub_800276AC(uint32 a1, uint32 a2, uint32 a3, uint32 a4, uint32 a5, uint32 a6, ...)
-{
-    FUNCTION_MARKER(0x800276ACu, "SCUS_942.49");
-    return sub_8004A294(4, a2, a1, a5, a3, a4, a6, 12);
-}
-
-/* Unverified draft; TODO items require later review */
-uint32 sub_80032C20(uint32 a1, uint32 a2, uint32 a3, uint32 a4)
-{
-    uint32 original_local_words[6];
-    uint32 original_local_address = TM3_DRAFT_LOCAL_ADDRESS(original_local_words, sizeof(original_local_words));
-
-    FUNCTION_MARKER(0x80032C20u, "SCUS_942.49");
-    int v5;
-    int v6;
-    int v7;
-    int v8;
-    int vars0;
-    int anonymous0;
-
-    v5 = a1 + 1580;
-    v6 = TM3_DRAFT_U32(a1 + 1580);
-    v7 = TM3_DRAFT_U32(a1 + 1584);
-    v8 = TM3_DRAFT_U32(v5 + 8);
-    (*(sint16(*)[4])psx_addr(original_local_address + 16u, sizeof(sint16[4])))[0] = v6;
-    (*(sint16(*)[4])psx_addr(original_local_address + 16u, sizeof(sint16[4])))[1] = v7;
-    (*(sint16(*)[4])psx_addr(original_local_address + 16u, sizeof(sint16[4])))[2] = v8;
-    return sub_8004A294(15, a1, TM3_DRAFT_LOCAL_ADDRESS((*(sint16(*)[4])psx_addr(original_local_address + 16u, sizeof(sint16[4]))), sizeof((*(sint16(*)[4])psx_addr(original_local_address + 16u, sizeof(sint16[4]))))) /* TODO: Local buffer adapter */);
-}
-
-/* Unverified draft; TODO items require later review */
-uint32 sub_80049F80(uint32 a1, uint32 a2)
-{
-    FUNCTION_MARKER(0x80049F80u, "SCUS_942.49");
-    uint32 result;
-    uint32 v3;
-    uint32 v4;
-
-    result = a2 >> 3;
-    if (a1)
+    FUNCTION_MARKER(0x80040AEC, "SCUS_942.49");
+    uint32 first_sample = r_u32(0x80089830);
+    if (bank)
     {
-        v3 = result == 0;
-        result = (uint8)a1 & 7;
-        if (!v3)
-        {
-            v3 = result == 0;
-            result = a2 >> 3;
-            if (!v3)
-            {
-                v4 = a1 + 1;
-                do
-                    v3 = ((uint8)v4++ & 7) != 0;
-                while (v3);
-                a1 = v4 - 1;
-                result = a2 >> 3;
-            }
-            TM3_DRAFT_U32(a1) = 0;
-            TM3_DRAFT_U32(a1 + 4) = result;
-            TM3_DRAFT_U32(0x80089890u) = (int)a1;
-        }
+        sint16 count = sub_800408DC(bank, first_sample);
+        uint32 current_count = r_u32(0x80089830);
+        w_u32(0x80089830, current_count + count);
     }
-    return result;
+    return first_sample;
+}
+
+/* Original SCUS_942.49 0x800276AC, complete MIPS and pseudocode reviewed */
+uint32 sub_800276AC(uint32 position, uint32 kind, uint32 size, uint32 material, uint32 axis, uint32 sound)
+{
+    FUNCTION_MARKER(0x800276AC, "SCUS_942.49");
+    return sub_8004A294(4, kind, position, axis, size, material, sound, 12);
+}
+
+/* Original SCUS_942.49 0x80032C20, complete MIPS and pseudocode reviewed */
+uint32 sub_80032C20(uint32 vehicle)
+{
+    FUNCTION_MARKER(0x80032C20, "SCUS_942.49");
+    uint32 x = r_u32(vehicle + 1580);
+    uint32 y = r_u32(vehicle + 1584);
+    uint32 z = r_u32(vehicle + 1588);
+    SVECTOR position = {0};
+    position.vx = x;
+    position.vy = y;
+    position.vz = z;
+    uint32 position_address = draft_local_address(&position, sizeof(position));
+    return sub_8004A294(15, vehicle, position_address);
 }
 
 /* Unverified draft; TODO items require later review */
-uint32 sub_8001A7AC(uint32 a1)
+uint32 sub_80049F80(uint32 address, uint32 size)
 {
-    FUNCTION_MARKER(0x8001A7ACu, "SCUS_942.49");
-    int result;
+    FUNCTION_MARKER(0x80049F80, "SCUS_942.49");
+    uint32 units = size >> 3;
+    if (address == 0)
+        return units;
+    if (units == 0)
+        return address & 7;
+    if ((address & 7) != 0)
+    {
+        do
+            ++address;
+        while ((address & 7) != 0);
+    }
+    w_u32(address, 0);
+    w_u32(address + 4, units);
+    w_u32(0x80089890, address);
+    return units;
+}
 
-    result = sub_80039FD4();
-    TM3_DRAFT_U16(a1 + 3418) = result % TM3_DRAFT_I16(a1 + 3416) + 4;
-    return result;
+/* Original SCUS_942.49 0x8001A7AC, complete MIPS and pseudocode reviewed */
+uint32 sub_8001A7AC(uint32 vehicle)
+{
+    FUNCTION_MARKER(0x8001A7AC, "SCUS_942.49");
+    sint32 random = sub_80039FD4();
+    sint32 divisor = r_s16(vehicle + 3416);
+    sint32 remainder = divisor ? random % divisor : random;
+    w_u16(vehicle + 3418, remainder + 4);
+    return random;
 }
 
 /* Unverified draft; TODO items require later review */
-uint32 sub_8004E478(uint32 a1)
+uint32 sub_8004E478(uint32 callback)
 {
-    FUNCTION_MARKER(0x8004E478u, "SCUS_942.49");
-    int v1;
-    int result;
-
-    v1 = TM3_DRAFT_I8(0x8007FF28u + (uint32)TM3_DRAFT_U32(0x80089BE4u) + 2146959597);
-    if (v1 < 0)
+    FUNCTION_MARKER(0x8004E478, "SCUS_942.49");
+    uint32 menu = r_u32(0x80089BE4);
+    sint32 selected = r_s8(menu + 21);
+    if (selected < 0)
         return 0;
-    result = 1;
-    if (TM3_DRAFT_U32(0x80089BE4u + 4u * (7 * v1 + 11)) != a1)
-        return 0;
-    return result;
+    return r_u32(menu + 28 * selected + 44) == callback;
 }
 
-/* Unverified draft; TODO items require later review */
-uint32 sub_80018BF8(uint32 a1, uint32 a2)
+/* Original SCUS_942.49 0x80018BF8, complete MIPS and pseudocode reviewed */
+uint32 sub_80018BF8(uint32 vehicle, uint32 item)
 {
-    FUNCTION_MARKER(0x80018BF8u, "SCUS_942.49");
-    int result;
-
-    if (TM3_DRAFT_U32(a1 + 4060))
-        TM3_DRAFT_U32(TM3_DRAFT_U32(a1 + 4064)) = a2;
+    FUNCTION_MARKER(0x80018BF8, "SCUS_942.49");
+    if (!r_u32(vehicle + 4060))
+        w_u32(vehicle + 4060, item);
     else
-        TM3_DRAFT_U32(a1 + 4060) = a2;
-    TM3_DRAFT_U32(a1 + 4064) = a2;
-    TM3_DRAFT_U32(a2) = 0;
-    result = TM3_DRAFT_U32(a1 + 4068) + 1;
-    TM3_DRAFT_U32(a1 + 4068) = result;
-    return result;
+    {
+        uint32 tail = r_u32(vehicle + 4064);
+        w_u32(tail, item);
+    }
+    w_u32(vehicle + 4064, item);
+    w_u32(item, 0);
+    uint32 count = r_u32(vehicle + 4068) + 1;
+    w_u32(vehicle + 4068, count);
+    return count;
 }
 
 /* Unverified draft; TODO items require later review */
 uint32 sub_800434F0(void)
 {
-    FUNCTION_MARKER(0x800434F0u, "SCUS_942.49");
-    TM3_DRAFT_U32(0x8007EA0Cu) = 0;
-    TM3_DRAFT_U32(0x8007EA10u) = 0;
-    TM3_DRAFT_U32(0x8007EA14u) = 1;
+    FUNCTION_MARKER(0x800434F0, "SCUS_942.49");
+    w_u32(0x8007EA0C, 0);
+    w_u32(0x8007EA10, 0);
+    w_u32(0x8007EA14, 1);
     return sub_80043554();
 }
 
 /* Unverified draft; TODO items require later review */
-uint32 sub_80054F0C(uint32 a1, uint32 a2)
-{
-    FUNCTION_MARKER(0x80054F0Cu, "SCUS_942.49");
-    uint32 v0; /* TODO: Review undefined incoming or temporary value */
-    uint32 arg0 = a1;
-    uint32 arg1 = a2;
-    uint32 arg2; /* TODO: Review undefined incoming or temporary value */
-    uint32 arg3; /* TODO: Review undefined incoming or temporary value */
-    uint32 hi, lo;
-    uint8 local_bytes[128]; /* Required local storage; uninitialized original values remain TODO */
-    uint32 listing_local_address = TM3_DRAFT_LOCAL_ADDRESS(local_bytes, sizeof(local_bytes));
-L_80054F0C:;
-L_80054F10:;
-    arg3 = arg1 + 0u;
-L_80054F14:;
-    v0 = 0u + (uint32)(1);
-L_80054F18:;
-    arg1 = arg0 & 255u;
-L_80054F1C:;
-    arg1 = arg1 << 6u;
-L_80054F20:;
-    arg0 = 0u + 0u;
-L_80054F24:;
-    arg1 = arg1 + (uint32)(64);
-L_80054F28:;
-    arg2 = 0u + (uint32)(4);
-L_80054F2C:;
-L_80054F30:;
-    TM3_DRAFT_U32(listing_local_address + 16u) = (uint32)v0;
-    v0 = sub_80054C60(arg0, arg1, arg2, arg3, TM3_DRAFT_U32(listing_local_address + 16u) /* TODO: Caller stack argument */);
-L_80054F38:;
-L_80054F3C:;
-L_80054F40:;
-    return v0;
-}
 
 /* Unverified draft; TODO items require later review */
 uint32 sub_80052280(void)
 {
-    FUNCTION_MARKER(0x80052280u, "SCUS_942.49");
-    int result;
-
-    result = sub_8004EB10(TM3_DRAFT_U32(0x800D295Cu), 0, 1, 1);
-    TM3_DRAFT_U32(0x800D295Cu) = result;
+    FUNCTION_MARKER(0x80052280, "SCUS_942.49");
+    uint32 result = sub_8004EB10(r_u32(0x800D295C), 0, 1, 1);
+    w_u32(0x800D295C, result);
     return result;
 }
 
 /* Unverified draft; TODO items require later review */
-uint32 sub_8004840C(uint32 a1, uint32 a2, uint32 a3, uint32 a4, uint32 a5, ...)
+uint32 sub_8004840C(uint32 image, uint32 x, uint32 y, uint32 clut_x, uint32 clut_y)
 {
-    FUNCTION_MARKER(0x8004840Cu, "SCUS_942.49");
-    int result;
-
-    result = a1 + 8;
-    if ((TM3_DRAFT_U8(a1 + 4) & 8) != 0)
+    FUNCTION_MARKER(0x8004840C, "SCUS_942.49");
+    uint32 block = image + 8;
+    if ((r_u8(image + 4) & 8) != 0)
     {
-        TM3_DRAFT_U16(a1 + 12) = a4;
-        TM3_DRAFT_U16(a1 + 14) = a5;
-        result += TM3_DRAFT_U32(a1 + 8);
+        w_u16(block + 4, clut_x);
+        w_u16(block + 6, clut_y);
+        block += r_u32(image + 8);
     }
-    TM3_DRAFT_U16(result + 4) = a2;
-    TM3_DRAFT_U16(result + 6) = a3;
-    return result;
+    w_u16(block + 4, x);
+    w_u16(block + 6, y);
+    return block;
 }
 
 /* Unverified draft; TODO items require later review */
 uint32 sub_80049FC4(void)
 {
-    FUNCTION_MARKER(0x80049FC4u, "SCUS_942.49");
-    sub_80049F50(TM3_DRAFT_U32(0x80089E38u));
-    return sub_80049F80((uint32)TM3_DRAFT_U32(0x80089E38u + 4u * (0)), -2145388544 - TM3_DRAFT_U32(0x80089E38u + 4u * (0)));
+    FUNCTION_MARKER(0x80049FC4, "SCUS_942.49");
+    uint32 cursor;
+    sub_80049F50((uint32 *)psx_addr(0x80089E38, 4));
+    cursor = r_u32(0x80089E38);
+    return sub_80049F80(cursor, 0x801FF800 - cursor);
 }
 
 /* Unverified draft; TODO items require later review */
-uint32 sub_80054E9C(uint32 a1, uint32 a2)
-{
-    FUNCTION_MARKER(0x80054E9Cu, "SCUS_942.49");
-    uint32 v0; /* TODO: Review undefined incoming or temporary value */
-    uint32 arg0 = a1;
-    uint32 arg1 = a2;
-    uint32 arg2; /* TODO: Review undefined incoming or temporary value */
-    uint32 arg3; /* TODO: Review undefined incoming or temporary value */
-    uint32 hi, lo;
-    uint8 local_bytes[128]; /* Required local storage; uninitialized original values remain TODO */
-    uint32 listing_local_address = TM3_DRAFT_LOCAL_ADDRESS(local_bytes, sizeof(local_bytes));
-L_80054E9C:;
-L_80054EA0:;
-    arg3 = arg1 + 0u;
-L_80054EA4:;
-    v0 = 0u + (uint32)(1);
-L_80054EA8:;
-    arg1 = arg0 & 255u;
-L_80054EAC:;
-    arg0 = 0u + 0u;
-L_80054EB0:;
-    arg1 = arg1 + v0;
-L_80054EB4:;
-    arg2 = v0 + 0u;
-L_80054EB8:;
-L_80054EBC:;
-    TM3_DRAFT_U32(listing_local_address + 16u) = (uint32)v0;
-    v0 = sub_80054C60(arg0, arg1, arg2, arg3, TM3_DRAFT_U32(listing_local_address + 16u) /* TODO: Caller stack argument */);
-L_80054EC4:;
-L_80054EC8:;
-L_80054ECC:;
-    return v0;
-}
 
-/* Unverified draft; TODO items require later review */
-uint32 sub_80013E20(uint32 a1, uint32 a2)
+/* Original SCUS_942.49 0x80013E20, complete MIPS and pseudocode reviewed */
+uint32 sub_80013E20(const SVECTOR *vector, const SVECTOR *coefficients)
 {
-    FUNCTION_MARKER(0x80013E20u, "SCUS_942.49");
-    xport_gte_write_data(0u, TM3_DRAFT_U32(a1));
-    xport_gte_write_data(1u, TM3_DRAFT_U32(a1 + 4u));
-    xport_gte_write_control(2u, 0u);
-    xport_gte_write_control(3u, 0u);
-    xport_gte_write_control(4u, 0u);
-    xport_gte_write_control(0u, TM3_DRAFT_U32(a2));
-    xport_gte_write_control(1u, TM3_DRAFT_U32(a2 + 4u));
-    xport_gte_execute(0x406012u);
-    return xport_gte_read_data(25u);
+    FUNCTION_MARKER(0x80013E20, "SCUS_942.49");
+    uint32 first, second, packed;
+    memcpy(&first, coefficients, sizeof(first));
+    memcpy(&second, (const uint8 *)coefficients + 4, sizeof(second));
+    memcpy(&packed, vector, sizeof(packed));
+    xport_gte_write_data(0, packed);
+    memcpy(&packed, (const uint8 *)vector + 4, sizeof(packed));
+    xport_gte_write_data(1, packed);
+    xport_gte_write_control(2, 0);
+    xport_gte_write_control(3, 0);
+    xport_gte_write_control(4, 0);
+    xport_gte_write_control(0, first);
+    xport_gte_write_control(1, second);
+    xport_gte_execute(0x406012);
+    return xport_gte_read_data(25);
 }
 
 /* Unverified draft; TODO items require later review */
 void sub_8004A5A0(void)
 {
-    FUNCTION_MARKER(0x8004A5A0u, "SCUS_942.49");
-    uint32 v0;
-    uint32 result;
+    FUNCTION_MARKER(0x8004A5A0, "SCUS_942.49");
+    uint32 node = r_u32(0x8008989C);
 
-    v0 = (uint32)TM3_DRAFT_U32(0x8008989Cu);
-    if (TM3_DRAFT_U32(0x8008989Cu))
+    while (node != 0)
     {
-        do
-        {
-            result = (uint32)TM3_DRAFT_U32(v0 + 4u * (5));
-            TM3_DRAFT_U32(v0 + 4u * (3)) = 0;
-            TM3_DRAFT_U32(v0 + 4u * (4)) = 0;
-            TM3_DRAFT_U32(v0 + 4u * (5)) = 0;
-            v0 = result;
-        } while (result);
+        uint32 next = r_u32(node + 20);
+        w_u32(node + 12, 0);
+        w_u32(node + 16, 0);
+        w_u32(node + 20, 0);
+        node = next;
     }
-    TM3_DRAFT_U32(0x8008989Cu) = 0;
+    w_u32(0x8008989C, 0);
 }
 
 /* Unverified draft; TODO items require later review */
-uint32 sub_8003A014(uint32 a1)
+uint32 sub_8003A014(uint32 use_setting)
 {
-    FUNCTION_MARKER(0x8003A014u, "SCUS_942.49");
-    int v1;
-
-    if (a1)
-        v1 = TM3_DRAFT_U32(0x800D2EECu);
-    else
-        v1 = 16;
-    return sub_800408A4(v1);
+    FUNCTION_MARKER(0x8003A014, "SCUS_942.49");
+    uint32 volume = use_setting ? r_u32(0x800D2EEC) : 16;
+    return sub_800408A4(volume);
 }
 
-/* Unverified draft; TODO items require later review */
-uint32 sub_80033A4C(uint32 a1, uint32 a2)
+/* Original SCUS_942.49 0x80033A4C, complete MIPS and pseudocode reviewed */
+uint32 sub_80033A4C(uint32 vehicle, uint32 step)
 {
-    FUNCTION_MARKER(0x80033A4Cu, "SCUS_942.49");
-    int v2;
-    int result;
-
-    v2 = TM3_DRAFT_U32(a1 + 3968) + a2;
-    result = v2 < 16;
-    TM3_DRAFT_U32(a1 + 3968) = v2;
-    if (v2 < 16)
+    FUNCTION_MARKER(0x80033A4C, "SCUS_942.49");
+    uint32 selected = r_u32(vehicle + 3968) + step;
+    w_u32(vehicle + 3968, selected);
+    if ((sint32)selected >= 16)
     {
-        result = 15;
-        if (v2 < 0)
-            TM3_DRAFT_U32(a1 + 3968) = 15;
+        w_u32(vehicle + 3968, 0);
+        return 0;
     }
-    else
-    {
-        TM3_DRAFT_U32(a1 + 3968) = 0;
-    }
-    return result;
+    if ((sint32)selected < 0)
+        w_u32(vehicle + 3968, 15);
+    return 15;
 }
 
-/* Unverified draft; TODO items require later review */
-uint32 sub_8002E698(uint32 object, uint32 ordering_table, uint32 cursor, uint32 end, uint32 matrix)
+/* descriptor render callback; the world renderer discards its result */
+void sub_8002E698(uint32 object, uint32 ordering_table, uint32 *cursor, uint32 end, uint32 matrix)
 {
-    FUNCTION_MARKER(0x8002E698u, "SCUS_942.49");
-    uint32 callback = TM3_DRAFT_U32(TM3_DRAFT_U32(object + 0x9cu) + 12u);
-    return tm3_draft_indirect(callback, 5u, object, ordering_table, cursor, end, matrix);
+    FUNCTION_MARKER(0x8002E698, "SCUS_942.49");
+    uint32 descriptor = r_u32(object + 156);
+    uint32 callback = r_u32(descriptor + 12);
+    draft_indirect(callback, 5, object, ordering_table, cursor, end, matrix);
 }
 
 /* Unverified draft; TODO items require later review */
 uint32 sub_80043554(void)
 {
-    FUNCTION_MARKER(0x80043554u, "SCUS_942.49");
-    sub_8005FCD4(0x800434ACu);
-    return sub_80057658(0x800434DCu);
+    FUNCTION_MARKER(0x80043554, "SCUS_942.49");
+    sub_8005FCD4(0x800434AC);
+    return sub_80057658(0x800434DC);
 }
 
 /* Unverified draft; TODO items require later review */
 uint32 sub_800434AC(void)
 {
-    FUNCTION_MARKER(0x800434ACu, "SCUS_942.49");
-    ++TM3_DRAFT_U32(0x8007EA0Cu);
-    return ++TM3_DRAFT_U32(0x8007EA10u);
+    FUNCTION_MARKER(0x800434AC, "SCUS_942.49");
+    uint32 ticks = r_u32(0x8007EA0C) + 1;
+    w_u32(0x8007EA0C, ticks);
+    ticks = r_u32(0x8007EA10) + 1;
+    w_u32(0x8007EA10, ticks);
+    return ticks;
 }
 
 /* Unverified draft; TODO items require later review */
-uint32 sub_8004B730(uint32 a1, uint32 a2)
+uint32 sub_8004B730(uint32 vehicle, uint32 effect)
 {
-    FUNCTION_MARKER(0x8004B730u, "SCUS_942.49");
-    uint32 v0; /* TODO: Review undefined incoming or temporary value */
-    uint32 arg0 = a1;
-    uint32 arg1 = a2;
-    uint32 arg2; /* TODO: Review undefined incoming or temporary value */
-    uint32 arg3; /* TODO: Review undefined incoming or temporary value */
-    uint32 hi, lo;
-    uint8 local_bytes[128]; /* Required local storage; uninitialized original values remain TODO */
-    uint32 listing_local_address = TM3_DRAFT_LOCAL_ADDRESS(local_bytes, sizeof(local_bytes));
-L_8004B730:;
-L_8004B734:;
-L_8004B738:;
-    arg2 = TM3_DRAFT_U16(arg1 + (uint32)(90));
-L_8004B73C:;
-    TM3_DRAFT_U32(listing_local_address + 16u) = (uint32)0u;
-L_8004B740:;
-    arg1 = TM3_DRAFT_U32(arg1 + (uint32)(64));
-L_8004B744:;
-    arg3 = 0u + 0u;
-    v0 = sub_800239C0(arg0, arg1, arg2, arg3, TM3_DRAFT_U32(listing_local_address + 16u) /* TODO: Caller stack argument */);
-L_8004B74C:;
-L_8004B750:;
-    v0 = 0u + (uint32)(1);
-L_8004B754:;
-    return v0;
+    FUNCTION_MARKER(0x8004B730, "SCUS_942.49");
+    uint32 damage = r_u16(effect + 90);
+    uint32 attacker = r_u32(effect + 64);
+    sub_800239C0(vehicle, attacker, damage, 0, 0);
+    return 1;
 }
 
 /* Unverified draft; TODO items require later review */
 uint32 sub_80047480(void)
 {
-    FUNCTION_MARKER(0x80047480u, "SCUS_942.49");
+    FUNCTION_MARKER(0x80047480, "SCUS_942.49");
     return (sub_80063304(0, 0, 0) & 0x80) == 0;
 }
 
 /* Unverified draft; TODO items require later review */
-uint32 sub_80047364(uint32 a1, uint32 a2)
+uint32 sub_80047364(uint32 player, uint32 value)
 {
-    FUNCTION_MARKER(0x80047364u, "SCUS_942.49");
-    int result;
-
-    result = a1 < TM3_DRAFT_U32(0x800D2E88u);
-    if (a1 < TM3_DRAFT_U32(0x800D2E88u))
-        return sub_8003E964(a1, a2);
-    return result;
+    FUNCTION_MARKER(0x80047364, "SCUS_942.49");
+    if ((sint32)player < r_s32(0x800D2E88))
+        return sub_8003E964(player, value);
+    return 0;
 }
 
 /* Unverified draft; TODO items require later review */
 uint32 sub_800517D0(void)
 {
-    FUNCTION_MARKER(0x800517D0u, "SCUS_942.49");
-    TM3_DRAFT_U32(0x800D28BCu) = 0;
+    FUNCTION_MARKER(0x800517D0, "SCUS_942.49");
+    w_u32(0x800D28BC, 0);
     return sub_800474BC(0);
 }
 
@@ -1348,122 +1052,113 @@ uint32 sub_8004352C(void)
     return sub_80057658(0);
 }
 
-/* Unverified draft; TODO items require later review */
-uint32 sub_8003372C(uint32 a1, uint32 a2)
+/* Original SCUS_942.49 0x8003372C, complete MIPS and pseudocode reviewed */
+uint32 sub_8003372C(uint32 vehicle, uint32 mode)
 {
-    FUNCTION_MARKER(0x8003372Cu, "SCUS_942.49");
-    return sub_80033754(a1, TM3_DRAFT_U32(a1 + 3968), a2);
+    FUNCTION_MARKER(0x8003372C, "SCUS_942.49");
+    uint32 weapon = r_u32(vehicle + 3968);
+    return sub_80033754(vehicle, weapon, mode);
 }
 
-/* Unverified draft; TODO items require later review */
-uint32 sub_80013DC4(uint32 a1, uint32 a2)
+/* Original SCUS_942.49 0x80013DC4, complete MIPS and pseudocode reviewed */
+sint32 *sub_80013DC4(const SVECTOR *vector, sint32 *output)
 {
-    uint32 cpu_a0;
-    uint32 cpu_a1;
-    FUNCTION_MARKER(0x80013DC4u, "SCUS_942.49");
-    xport_gte_write_data(0u, TM3_DRAFT_U32(a1 + 0u));
-    xport_gte_write_data(1u, TM3_DRAFT_U32(a1 + 4u));
-    xport_gte_execute(0x486012u);
-    TM3_DRAFT_U32(a2 + 0u) = xport_gte_read_data(25u);
-    TM3_DRAFT_U32(a2 + 4u) = xport_gte_read_data(26u);
-    TM3_DRAFT_U32(a2 + 8u) = xport_gte_read_data(27u);
-    return a2;
+    FUNCTION_MARKER(0x80013DC4, "SCUS_942.49");
+    uint32 packed;
+    memcpy(&packed, vector, sizeof(packed));
+    xport_gte_write_data(0, packed);
+    memcpy(&packed, (const uint8 *)vector + 4, sizeof(packed));
+    xport_gte_write_data(1, packed);
+    xport_gte_execute(0x486012);
+    output[0] = xport_gte_read_data(25);
+    output[1] = xport_gte_read_data(26);
+    output[2] = xport_gte_read_data(27);
+    return output;
 }
 
 /* Unverified draft; TODO items require later review */
 uint32 sub_8004EE48(void)
 {
-    FUNCTION_MARKER(0x8004EE48u, "SCUS_942.49");
+    FUNCTION_MARKER(0x8004EE48, "SCUS_942.49");
     return sub_800474AC() != 1;
 }
 
 /* Unverified draft; TODO items require later review */
-uint32 sub_800406F0(uint32 a1, uint32 a2)
+uint32 sub_800406F0(uint32 voice, uint32 pitch)
 {
-    FUNCTION_MARKER(0x800406F0u, "SCUS_942.49");
-    sub_80061AF4(a1, a2 & 0xFFFFu);
+    FUNCTION_MARKER(0x800406F0, "SCUS_942.49");
+    SpuSetVoicePitch((sint32)voice, pitch);
     /* Original SDK delay loop leaves V0 zero */
-    return 0u;
-}
-
-/* Unverified draft; TODO items require later review */
-uint32 sub_80048510(uint32 a1)
-{
-    FUNCTION_MARKER(0x80048510u, "SCUS_942.49");
-    sub_80040B30(a1);
     return 0;
 }
 
 /* Unverified draft; TODO items require later review */
-uint32 sub_800320F8(uint32 a1)
+uint32 sub_80048510(uint32 sound)
 {
-    FUNCTION_MARKER(0x800320F8u, "SCUS_942.49");
-    return sub_80031FE8(a1, 0);
+    FUNCTION_MARKER(0x80048510, "SCUS_942.49");
+    sub_80040B30(sound);
+    return 0;
+}
+
+/* Original SCUS_942.49 0x800320F8, complete MIPS and pseudocode reviewed */
+uint32 sub_800320F8(uint32 object)
+{
+    FUNCTION_MARKER(0x800320F8, "SCUS_942.49");
+    return sub_80031FE8(object, 0);
 }
 
 /* Unverified draft; TODO items require later review */
-uint32 sub_800650B8(void)
+uint32 sub_8002C180(uint32 vehicle, uint32 pickup)
 {
-    FUNCTION_MARKER(0x800650B8u, "SCUS_942.49");
-    int result;
-
-    do
-        result = TM3_DRAFT_U16(TM3_DRAFT_U32(0x80087E10u) + 4) & 2;
-    while (!result);
-    return result;
-}
-
-/* Unverified draft; TODO items require later review */
-uint32 sub_8002C180(uint32 a1, uint32 a2)
-{
-    FUNCTION_MARKER(0x8002C180u, "SCUS_942.49");
-    return sub_8002C050(a1, a2, 4);
+    FUNCTION_MARKER(0x8002C180, "SCUS_942.49");
+    return sub_8002C050(vehicle, pickup, 4);
 }
 
 /* Unverified draft; TODO items require later review */
 uint32 sub_800438B4(void)
 {
-    FUNCTION_MARKER(0x800438B4u, "SCUS_942.49");
+    FUNCTION_MARKER(0x800438B4, "SCUS_942.49");
     return sub_80043858(3);
 }
 
 /* Unverified draft; TODO items require later review */
 uint32 sub_80053E94(uint32 a1, uint32 a2, uint32 a3, uint32 a4)
 {
-    FUNCTION_MARKER(0x80053E94u, "SCUS_942.49");
     return sub_80053C40(a1, a2, a3, a4);
 }
 
 /* Unverified draft; TODO items require later review */
-void sub_80014128(uint32 a1)
+void sub_80014128(MATRIX *matrix)
 {
     FUNCTION_MARKER(0x80014128u, "SCUS_942.49");
-    TM3_DRAFT_U32(a1) = 4096;
-    TM3_DRAFT_U32(a1 + 4) = 0;
-    TM3_DRAFT_U32(a1 + 8) = 4096;
-    TM3_DRAFT_U32(a1 + 12) = 0;
-    TM3_DRAFT_U16(a1 + 16) = 4096;
+    uint32 word = 4096;
+    memcpy(matrix, &word, 4);
+    word = 0;
+    memcpy((uint8 *)matrix + 4, &word, 4);
+    word = 4096;
+    memcpy((uint8 *)matrix + 8, &word, 4);
+    word = 0;
+    memcpy((uint8 *)matrix + 12, &word, 4);
+    uint16 halfword = 4096;
+    memcpy((uint8 *)matrix + 16, &halfword, 2);
 }
 
 /* Unverified draft; TODO items require later review */
-uint32 sub_800403A4(uint32 a1)
+uint32 sub_800403A4(uint32 sample)
 {
-    FUNCTION_MARKER(0x800403A4u, "SCUS_942.49");
-    return TM3_DRAFT_U32(16 * a1 - 2146623512 + 8);
+    FUNCTION_MARKER(0x800403A4, "SCUS_942.49");
+    return r_u32(0x800D1FF0 + sample * 16);
 }
 
 /* Unverified draft; TODO items require later review */
-uint32 sub_80038AFC(uint32 a1, uint32 a2)
+uint32 sub_80038AFC(uint32 object, uint32 pitch)
 {
-    FUNCTION_MARKER(0x80038AFCu, "SCUS_942.49");
-    int v2;
-    int result;
-
-    v2 = TM3_DRAFT_U32(a1 + 12);
-    TM3_DRAFT_U16(a1 + 40) = a2;
-    result = v2 | 4;
-    TM3_DRAFT_U32(a1 + 12) = result;
-    return result;
+    FUNCTION_MARKER(0x80038AFC, "SCUS_942.49");
+    uint32 flags = r_u32(object + 12);
+    w_u16(object + 40, pitch);
+    flags |= 4;
+    w_u32(object + 12, flags);
+    return flags;
 }
 
 /* Unverified draft; TODO items require later review */
@@ -1472,9 +1167,9 @@ uint32 sub_8005AEB4(uint32 a1)
     FUNCTION_MARKER(0x8005AEB4u, "SCUS_942.49");
     int result;
 
-    TM3_DRAFT_U8(a1 + 3) = 3;
+    DRAFT_U8(a1 + 3) = 3;
     result = 96;
-    TM3_DRAFT_U8(a1 + 7) = 96;
+    DRAFT_U8(a1 + 7) = 96;
     return result;
 }
 
@@ -1484,35 +1179,31 @@ uint32 sub_8005AE34(uint32 a1)
     FUNCTION_MARKER(0x8005AE34u, "SCUS_942.49");
     int result;
 
-    TM3_DRAFT_U8(a1 + 3) = 9;
+    DRAFT_U8(a1 + 3) = 9;
     result = 44;
-    TM3_DRAFT_U8(a1 + 7) = 44;
+    DRAFT_U8(a1 + 7) = 44;
     return result;
 }
 
 /* Unverified draft; TODO items require later review */
-uint64 sub_800434DC(void)
+void sub_800434DC(void)
 {
-    FUNCTION_MARKER(0x800434DCu, "SCUS_942.49");
-    uint64 result;
-
-    result = 0x8008000000000001LL;
-    TM3_DRAFT_U32(0x8007EA14u) = 1;
-    return result;
+    FUNCTION_MARKER(0x800434DC, "SCUS_942.49");
+    w_u32(0x8007EA14, 1);
 }
 
-/* Unverified draft; TODO items require later review */
+/* reviewed SDK boundary: ExitCriticalSection */
 void sub_80056A24(void)
 {
-    FUNCTION_MARKER(0x80056A24u, "SCUS_942.49");
-    xport_bios_exit_critical();
+    FUNCTION_MARKER(0x80056A24, "SCUS_942.49");
+    ExitCriticalSection();
 }
 
-/* Unverified draft; TODO items require later review */
+/* reviewed SDK boundary: EnterCriticalSection */
 uint32 sub_80056A14(void)
 {
-    FUNCTION_MARKER(0x80056A14u, "SCUS_942.49");
-    return (uint32)xport_bios_enter_critical();
+    FUNCTION_MARKER(0x80056A14, "SCUS_942.49");
+    return EnterCriticalSectionPSX();
 }
 
 /* Unverified draft; TODO items require later review */
@@ -1524,46 +1215,45 @@ uint32 sub_80056EB4(uint32 mode)
 }
 
 /* Unverified draft; TODO items require later review */
-void sub_80039FFC(uint32 a1)
+void sub_80039FFC(uint32 seed)
 {
-    FUNCTION_MARKER(0x80039FFCu, "SCUS_942.49");
-    TM3_DRAFT_U32(0x80089D24u + 4u * (31)) = a1;
+    FUNCTION_MARKER(0x80039FFC, "SCUS_942.49");
+    w_u32(0x80089DA0, seed);
 }
 
 /* Unverified draft; TODO items require later review */
 uint32 sub_8003DC9C(void)
 {
-    FUNCTION_MARKER(0x8003DC9Cu, "SCUS_942.49");
-    return TM3_DRAFT_U32(0x80089DACu + 4u * (2));
+    FUNCTION_MARKER(0x8003DC9C, "SCUS_942.49");
+    return r_u32(0x80089DB4);
 }
 
 /* Unverified draft; TODO items require later review */
 uint32 sub_800474AC(void)
 {
-    FUNCTION_MARKER(0x800474ACu, "SCUS_942.49");
-    return TM3_DRAFT_U32(0x800D3470u);
+    FUNCTION_MARKER(0x800474AC, "SCUS_942.49");
+    return r_u32(0x800D3470);
 }
 
-/* Unverified draft; TODO items require later review */
+/* Original SCUS_942.49 0x80030558, reviewed empty return body */
 void sub_80030558(void)
 {
-    FUNCTION_MARKER(0x80030558u, "SCUS_942.49");
-    ;
+    FUNCTION_MARKER(0x80030558, "SCUS_942.49");
 }
 
 uint32 sub_80052388(void)
 {
-    FUNCTION_MARKER(0x80052388u, "SCUS_942.49");
+    FUNCTION_MARKER(0x80052388, "SCUS_942.49");
     uint32 maximum = sub_8005230C();
-    uint32 result = sub_8004EB10(TM3_DRAFT_U32(0x800D28B8u), 1u, maximum, 1u);
-    TM3_DRAFT_U32(0x800D28B8u) = result;
+    uint32 result = sub_8004EB10(r_u32(0x800D28B8), 1, maximum, 1);
+    w_u32(0x800D28B8, result);
     return result;
 }
 
 uint32 sub_800524B8(void)
 {
-    FUNCTION_MARKER(0x800524B8u, "SCUS_942.49");
-    uint32 result = sub_8004EB10(TM3_DRAFT_U32(0x800D2940u), 0u, 2u, 1u);
-    TM3_DRAFT_U32(0x800D2940u) = result;
+    FUNCTION_MARKER(0x800524B8, "SCUS_942.49");
+    uint32 result = sub_8004EB10(r_u32(0x800D2940), 0, 2, 1);
+    w_u32(0x800D2940, result);
     return result;
 }

@@ -1,127 +1,145 @@
 #include "game_draft_signatures.h"
 
-extern void tm3_draft_gte_write_control(uint32 index, uint32 value);
-extern void tm3_draft_gte_write_data(uint32 index, uint32 value);
-extern uint32 tm3_draft_gte_read_data(uint32 index);
-extern void tm3_draft_gte_command(uint32 instruction);
+extern void draft_gte_write_control(uint32 index, uint32 value);
+extern void draft_gte_write_data(uint32 index, uint32 value);
+extern uint32 draft_gte_read_data(uint32 index);
+extern void draft_gte_command(uint32 instruction);
 
-/* Unverified listing-derived drafts */
+/* Original SCUS_942.49 0x80030EA0, complete MIPS and Ghidra pseudocode reviewed */
 uint32 sub_80030EA0(uint32 object, uint32 state)
 {
-    uint32 speed = TM3_DRAFT_U32(0x80089d18u);
-    TM3_DRAFT_U32(state + 0x1004u) = (speed * 30u + 0x800u) >> 12;
-    return sub_800276AC(object + 8u, 0u, 0x100u, 0u, 0u, 0xffffffffu);
+    FUNCTION_MARKER(0x80030EA0, "SCUS_942.49");
+    uint32 speed = r_u32(0x80089D18);
+    w_u32(state + 4100, (speed * 30 + 2048) >> 12);
+    return sub_800276AC(object + 8, 0, 256, 0, 0, 0xFFFFFFFF);
 }
 
 uint32 sub_80046ECC(uint32 index, uint32 context)
 {
-    uint32 result = TM3_DRAFT_U32(0x800d2f30u);
-    if (result)
+    FUNCTION_MARKER(0x80046ECC, "SCUS_942.49");
+    uint32 result = r_u32(0x800D2F30);
+    if (result != 0)
     {
-        result = (sint32)index < (sint32)TM3_DRAFT_U32(0x800d2e90u);
-        if (result)
-            result = sub_8004179C(context, 0x80088418u);
+        result = (sint32)index < r_s32(0x800D2E90);
+        if (result != 0)
+            result = sub_8004179C(context, 0x80088418, context);
     }
     return result;
 }
 
+/* Original SCUS_942.49 0x8002E61C, complete MIPS and Ghidra pseudocode reviewed */
 uint32 sub_8002E61C(uint32 object, uint32 mode)
 {
-    uint32 index = TM3_DRAFT_U8(object + 0x146u);
-    uint32 value = TM3_DRAFT_U16(0x8008a7d8u + index * 2u);
-    return sub_800276AC(object + 8u, 0u, value, mode, 0u, 0xffffffffu);
+    FUNCTION_MARKER(0x8002E61C, "SCUS_942.49");
+    uint32 kind = r_u8(object + 326);
+    uint32 size = r_u16(0x8008A7D8 + kind * 2);
+    return sub_800276AC(object + 8, 0, size, mode, 0, 0xFFFFFFFF);
 }
 
-uint32 sub_800404CC(uint32 object, uint32 second, uint32 third, uint32 fourth, uint32 fifth)
+uint32 sub_800404CC(uint32 sample, uint32 channel, uint32 pitch, uint32 left, uint32 right)
 {
-    return sub_800403DC(object, 0u, second, third, fourth, fifth);
+    FUNCTION_MARKER(0x800404CC, "SCUS_942.49");
+    return sub_800403DC(sample, 0, channel, pitch, left, right);
 }
 
-uint32 sub_80038480(uint32 object, uint32 second, uint32 third, uint32 fourth)
+uint32 sub_80038480(uint32 object, uint32 position, uint32 axis, uint32 width)
 {
-    return sub_80038398(object + 0x14u, object + 0x1cu, second, third, fourth);
+    FUNCTION_MARKER(0x80038480, "SCUS_942.49");
+    return sub_80038398(object + 20, object + 28, position, axis, width);
 }
 
 uint32 sub_8004EB10(uint32 value, uint32 minimum, uint32 maximum, uint32 wrap)
 {
-    uint32 player, input;
-    player = TM3_DRAFT_U32(0x80089becu);
-    input = TM3_DRAFT_U16(0x800d1d08u + player * 24u);
-    if ((input & 0x2000u) && (wrap || (sint32)value < (sint32)maximum))
+    FUNCTION_MARKER(0x8004EB10, "SCUS_942.49");
+    uint32 controller = r_u32(0x80089BEC);
+    uint32 input = r_u16(0x800D1D08 + 24 * controller);
+    if ((input & 0x2000) && (wrap || (sint32)value < (sint32)maximum))
     {
         ++value;
-        sub_8004A294(0x16u, 0x12u, 0u);
+        sub_8004A294(22, 18, 0);
     }
     if ((sint32)maximum < (sint32)value)
         value = minimum;
-    player = TM3_DRAFT_U32(0x80089becu);
-    input = TM3_DRAFT_U16(0x800d1d08u + player * 24u);
-    if ((input & 0x8000u) && (wrap || (sint32)minimum < (sint32)value))
+    controller = r_u32(0x80089BEC);
+    input = r_u16(0x800D1D08 + 24 * controller);
+    if ((input & 0x8000) && (wrap || (sint32)minimum < (sint32)value))
     {
         --value;
-        sub_8004A294(0x16u, 0x12u, 0u);
+        sub_8004A294(22, 18, 0);
     }
     if ((sint32)value < (sint32)minimum)
         value = maximum;
     return value;
 }
 
-uint32 sub_800523C4(uint32 context, uint32 unused, uint32 selected)
+uint32 sub_800523C4(uint32 context, uint32 unused, uint32 y)
 {
+    FUNCTION_MARKER(0x800523C4, "SCUS_942.49");
     char labels[4][8];
     uint32 addresses[4];
     uint32 count = sub_8005230C();
-    uint32 index;
-    /* Player enumeration limits positive counts to four */
-    for (index = 0; (sint32)index < (sint32)count; ++index)
+    /* every positive enumeration result is at most four */
+    for (uint32 index = 0; (sint32)index < (sint32)count; ++index)
     {
-        uint32 label = TM3_DRAFT_LOCAL_ADDRESS(labels[index], sizeof(labels[index]));
-        sub_800496E0(label, 0x80089c80u, index + 1u);
+        uint32 label = draft_local_address(labels[index], sizeof(labels[index]));
+        sub_800496E0(label, 0x80089C80, index + 1);
         addresses[index] = label;
     }
-    return sub_8004E9B8(context, selected, 0x800523c4u, count, TM3_DRAFT_LOCAL_ADDRESS(addresses, sizeof(addresses)), TM3_DRAFT_U32(0x800d28b8u) - 1u, 3u, 0u);
+    uint32 strings = draft_local_address(addresses, sizeof(addresses));
+    uint32 selected = r_u32(0x800D28B8) - 1;
+    /* skip an uninitialized label while menu settings are being normalized */
+    if ((sint32)selected >= 0 && ((sint32)count <= 0 || selected >= count))
+        selected = 0xFFFFFFFF;
+    return sub_8004E9B8(context, y, 0x800523C4, count, strings, selected, 3, 0);
 }
 
-uint32 sub_80023BFC(uint32 object)
+/* Detect a fatal terrain surface at any vehicle particle */
+uint32 sub_80023BFC(uint32 vehicle)
 {
+    FUNCTION_MARKER(0x80023BFC, "SCUS_942.49");
     uint32 index;
-    for (index = 0; index < 8u; ++index)
+    for (index = 0; index < 8; ++index)
     {
-        uint32 entry = object + 0x638u + index * 0x70u;
-        uint32 table, state;
-        sub_8001F668(entry);
-        state = TM3_DRAFT_U8(object + 0x697u + index * 0x70u);
-        table = TM3_DRAFT_U32(0x80089c94u);
-        if (TM3_DRAFT_I8(table + state * 32u) == 7)
-            return sub_800239C0(object, 0u, TM3_DRAFT_U32(object + 0xffcu), 0u, 0x8008805cu);
+        uint32 particle = vehicle + 1592 + index * 112;
+        uint32 surface;
+        uint32 table;
+        sub_8001F668(particle);
+        surface = r_u8(vehicle + 1687 + index * 112);
+        table = r_u32(0x80089C94);
+        if (r_s8(table + surface * 32) == 7)
+        {
+            uint32 health = r_u32(vehicle + 4092);
+            return sub_800239C0(vehicle, 0, health, 0, 0x8008805C);
+        }
     }
-    return 0u;
+    return 0;
 }
 
-uint32 sub_80048590(uint32 object)
+uint32 sub_80048590(uint32 asset)
 {
-    uint32 index = TM3_DRAFT_U32(0x80089e34u);
-    uint32 positions = 0x8007ecb0u + index * 8u;
-    uint32 x, y, packet, output, result;
-    TM3_DRAFT_U32(0x8008a3ecu + index * 8u) = object;
-    packet = object + TM3_DRAFT_U32(object + 0x10u);
-    x = TM3_DRAFT_U32(positions);
-    y = TM3_DRAFT_U32(positions + 4u);
-    sub_80026C08(object, TM3_DRAFT_U16(packet), TM3_DRAFT_U16(packet + 2u), x & 0xffffu, y & 0xffffu);
-    TM3_DRAFT_U16(packet) = (uint16)x;
-    TM3_DRAFT_U16(packet + 2u) = (uint16)y;
-    sub_80048304(packet);
-    TM3_DRAFT_U32(0x80089e34u) = TM3_DRAFT_U32(0x80089e34u) + 1u;
-    packet = object + TM3_DRAFT_U32(object + 0x14u);
-    output = object + TM3_DRAFT_U32(object);
-    result = sub_80040AEC(packet);
-    TM3_DRAFT_U8(output + 0x37u) = (uint8)result;
-    return TM3_DRAFT_U32(object + 0x10u);
-}
-
-void sub_800569B0(void)
-{
-    /* Memory cards are absent by user instruction */
+    FUNCTION_MARKER(0x80048590, "SCUS_942.49");
+    uint32 index = r_u32(0x80089E34);
+    uint32 positions = 0x8007ECB0 + index * 8;
+    uint32 image_offset, image, x, y, old_x, old_y;
+    uint32 sound_offset, object_offset, sound;
+    w_u32(0x8008A3EC + index * 8, asset);
+    image_offset = r_u32(asset + 16);
+    x = r_u32(positions);
+    y = r_u32(positions + 4);
+    image = asset + image_offset;
+    old_x = r_u16(image);
+    old_y = r_u16(image + 2);
+    sub_80026C08(asset, old_x, old_y, x & 0xFFFF, y & 0xFFFF);
+    w_u16(image, x);
+    w_u16(image + 2, y);
+    sub_80048304(image);
+    index = r_u32(0x80089E34);
+    sound_offset = r_u32(asset + 20);
+    w_u32(0x80089E34, index + 1);
+    object_offset = r_u32(asset);
+    sound = sub_80040AEC(asset + sound_offset);
+    w_u8(asset + object_offset + 55, sound);
+    return r_u32(asset + 16);
 }
 
 void sub_800284C8(uint32 object)
@@ -135,147 +153,188 @@ void sub_8002C32C(uint32 object)
 }
 
 /* Type 13 textured geometry render callback */
-uint32 sub_8003680C(uint32 object, uint32 ordering_table, uint32 cursor, uint32 end, uint32 view_matrix)
+uint32 sub_8003680C(uint32 object, uint32 ordering_table, uint32 *cursor, uint32 end, uint32 view_matrix)
 {
-    uint32 descriptor = TM3_DRAFT_U32(object + 0x68u);
-    uint32 group = descriptor + 8u;
-    uint32 required = (uint32)(sint32)TM3_DRAFT_I16(group + 2u) * 40u;
+    FUNCTION_MARKER(0x8003680C, "SCUS_942.49");
+    uint32 descriptor = r_u32(object + 0x68);
+    uint32 group = descriptor + 8;
+    uint32 required = (uint32)r_s16(group + 2) * 40;
     uint32 matrix[8], matrix_address, vertex, scratch, face, bucket;
     sint32 depth, count;
-    uint32 index;
-    if (TM3_DRAFT_U32(cursor) + required >= end)
+    uint32 index, result;
+    if (*cursor + required >= end)
         return required;
-    matrix_address = TM3_DRAFT_LOCAL_ADDRESS(matrix, sizeof(matrix));
     sub_8005B8D4();
-    sub_8005B614(view_matrix, object + 0x44u, matrix_address);
-    for (index = 0; index < 8u; ++index)
-        tm3_draft_gte_write_control(index, matrix[index]);
-    tm3_draft_gte_write_data(0u, TM3_DRAFT_U32(object));
-    tm3_draft_gte_write_data(1u, TM3_DRAFT_U32(object + 4u));
-    tm3_draft_gte_command(0x480012u);
-    depth = (sint32)tm3_draft_gte_read_data(16u);
+    matrix_address = DRAFT_LOCAL_ADDRESS(matrix, sizeof(matrix));
+    sub_8005B614(view_matrix, object + 0x44, matrix_address);
+    for (index = 0; index < 8; ++index)
+        xport_gte_write_control(index, matrix[index]);
+    xport_gte_write_data(0, r_u32(object));
+    xport_gte_write_data(1, r_u32(object + 4));
+    xport_gte_execute(0x480012);
+    depth = (sint32)xport_gte_read_data(16);
+    result = matrix[4];
     if (depth > 0)
     {
         depth >>= 2;
-        if (depth >= TM3_DRAFT_I32(0x80089dd0u))
-            depth = (sint32)(TM3_DRAFT_U32(0x80089dd0u) - 1u);
-        bucket = ordering_table + (uint32)depth * 4u;
-        descriptor = TM3_DRAFT_U32(object + 0x68u);
-        if (!TM3_DRAFT_U8(descriptor + 22u))
+        sint32 limit = r_s32(0x80089DD0);
+        if (depth >= limit)
+            depth = (sint32)((uint32)limit - 1);
+        bucket = ordering_table + (uint32)depth * 4;
+        descriptor = r_u32(object + 0x68);
+        if (!r_u8(descriptor + 22))
         {
-            TM3_DRAFT_U32(0x8007e564u) = 0u - (uint32)(sint32)TM3_DRAFT_I16(descriptor + 16u);
-            TM3_DRAFT_U32(0x8007e568u) = 0u - (uint32)(sint32)TM3_DRAFT_I16(descriptor + 18u);
-            TM3_DRAFT_U32(0x8007e56cu) = 0u - (uint32)(sint32)TM3_DRAFT_I16(descriptor + 20u);
-            sub_8005B614(matrix_address, 0x8007e550u, matrix_address);
+            w_u32(0x8007E564, -r_s16(descriptor + 16));
+            descriptor = r_u32(object + 104);
+            w_u32(0x8007E568, -r_s16(descriptor + 18));
+            descriptor = r_u32(object + 104);
+            w_u32(0x8007E56C, -r_s16(descriptor + 20));
+            sub_8005B614(matrix_address, 0x8007e550, matrix_address);
         }
-        for (index = 0; index < 8u; ++index)
-            tm3_draft_gte_write_control(index, matrix[index]);
-        vertex = TM3_DRAFT_U32(object + 0x70u) + (uint32)(sint32)TM3_DRAFT_I16(group + 4u) * 8u;
-        scratch = 0x1f800000u;
-        for (count = TM3_DRAFT_I16(group + 6u); count > 0; count -= 3)
+        for (index = 0; index < 8; ++index)
+            xport_gte_write_control(index, matrix[index]);
+        count = r_s16(group + 6);
+        sint32 vertex_offset = r_s16(group + 4);
+        vertex = r_u32(object + 112) + (uint32)vertex_offset * 8;
+        scratch = 0x1f800000;
+        for (; count > 0; count -= 3)
         {
-            for (index = 0; index < 6u; ++index)
-                tm3_draft_gte_write_data(index, TM3_DRAFT_U32(vertex + index * 4u));
-            tm3_draft_gte_command(0x280030u);
-            for (index = 0; index < 3u; ++index)
-                TM3_DRAFT_U32(scratch + index * 4u) = tm3_draft_gte_read_data(12u + index);
-            vertex += 24u;
-            scratch += 12u;
+            for (index = 0; index < 6; ++index)
+                xport_gte_write_data(index, r_u32(vertex + index * 4));
+            xport_gte_execute(0x280030);
+            for (index = 0; index < 3; ++index)
+                w_u32(scratch + index * 4, xport_gte_read_data(12 + index));
+            vertex += 24;
+            scratch += 12;
         }
-        face = TM3_DRAFT_U32(object + 0x6cu) + (uint32)(sint32)TM3_DRAFT_I16(group) * 20u;
-        for (count = TM3_DRAFT_I16(group + 2u); count > 0; --count, face += 20u)
+        sint32 face_offset = r_s16(group);
+        count = r_s16(group + 2);
+        result = r_u32(object + 108);
+        face = result + (uint32)face_offset * 20;
+        for (; count > 0; --count, face += 20)
         {
-            uint32 command = TM3_DRAFT_U8(face + 3u) & 0x7fu;
+            uint32 command = r_u8(face + 3) & 0x7f;
             uint32 packet, size, length;
-            if (command != 0x24u && command != 0x2cu)
+            result = 0x2c;
+            if (command != 0x24 && command != 0x2c)
                 continue;
-            packet = TM3_DRAFT_U32(cursor);
-            for (index = 0; index < (command == 0x24u ? 3u : 4u); ++index)
-                TM3_DRAFT_U32(packet + 8u + index * 8u) = TM3_DRAFT_U32(0x1f800000u + 4u * TM3_DRAFT_U8(face + 16u + index));
-            TM3_DRAFT_U32(packet + 4u) = (command << 24) | 0x0060707fu;
-            TM3_DRAFT_U32(packet + 12u) = TM3_DRAFT_U32(face + 4u);
-            TM3_DRAFT_U32(packet + 20u) = TM3_DRAFT_U32(face + 8u);
-            TM3_DRAFT_U16(packet + 28u) = TM3_DRAFT_U16(face + 12u);
-            if (command == 0x2cu)
-                TM3_DRAFT_U16(packet + 36u) = TM3_DRAFT_U16(face + 14u);
-            size = command == 0x24u ? 32u : 40u;
-            length = command == 0x24u ? 0x07000000u : 0x09000000u;
-            TM3_DRAFT_U32(cursor) += size;
-            TM3_DRAFT_U32(packet) = (TM3_DRAFT_U32(bucket) & 0x00ffffffu) | length;
-            TM3_DRAFT_U32(bucket) = packet & 0x00ffffffu;
+            uint32 vertex_count = command == 0x24 ? 3 : 4;
+            uint32 indices[4], projected[4];
+            for (index = 0; index < vertex_count; ++index)
+                indices[index] = r_u8(face + 16 + index);
+            packet = *cursor;
+            for (index = 0; index < vertex_count; ++index)
+                projected[index] = r_u32(0x1F800000 + 4 * indices[index]);
+            for (index = 0; index < vertex_count; ++index)
+                w_u32(packet + 8 + index * 8, projected[index]);
+            uint32 uv0 = r_u32(face + 4);
+            uint32 uv1 = r_u32(face + 8);
+            uint16 uv2 = r_u16(face + 12);
+            uint16 uv3;
+            if (command == 0x2c)
+                uv3 = r_u16(face + 14);
+            w_u32(packet + 4, (command << 24) | 0x0060707F);
+            w_u32(packet + 12, uv0);
+            w_u32(packet + 20, uv1);
+            w_u16(packet + 28, uv2);
+            if (command == 0x2c)
+                w_u16(packet + 36, uv3);
+            size = command == 0x24 ? 32 : 40;
+            length = command == 0x24 ? 0x07000000 : 0x09000000;
+            *cursor = *cursor + size;
+            result = (r_u32(bucket) & 0x00FFFFFF) | length;
+            w_u32(packet, result);
+            w_u32(bucket, packet & 0x00FFFFFF);
         }
     }
     sub_8005B978();
-    /* TODO Original callback result is an unused SDK register carrier */
-    return 0u;
+    return result;
 }
 
 /* Timer callback constructor */
-uint32 sub_8003614C(uint32 object, uint32 payload)
+uint32 sub_8003614C(uint32 object, const uint32 *payload)
 {
-    uint32 index = 0;
-    TM3_DRAFT_U32(object) = TM3_DRAFT_U32(payload);
-    TM3_DRAFT_U32(object + 4u) = TM3_DRAFT_U32(payload + 4u);
-    TM3_DRAFT_U32(object + 8u) = TM3_DRAFT_U32(payload + 8u);
-    if (TM3_DRAFT_I32(object + 8u) > 0)
+    FUNCTION_MARKER(0x8003614C, "SCUS_942.49");
+    w_u32(object, payload[0]);
+    w_u32(object + 4, payload[1]);
+    uint32 count_word = payload[2];
+    w_u32(object + 8, count_word);
+    if ((sint32)count_word > 0)
+    {
+        uint32 index = 0;
         do
         {
-            TM3_DRAFT_U32(object + 12u + index * 4u) = TM3_DRAFT_U32(payload + 12u + index * 4u);
+            uint32 argument = payload[(12 + (index << 2)) / 4];
             ++index;
-        } while ((sint32)index < TM3_DRAFT_I32(object + 8u));
-    return 1u;
+            w_u32(object + 8 + (index << 2), argument);
+            count_word = r_u32(object + 8);
+        } while ((sint32)index < (sint32)count_word);
+    }
+    return 1;
 }
 
 /* Invoke the saved arguments before marking the timer object for deletion */
 uint32 sub_800361A8(uint32 object)
 {
-    uint32 timer = TM3_DRAFT_U32(object) - 1u;
-    TM3_DRAFT_U32(object) = timer;
+    FUNCTION_MARKER(0x800361A8, "SCUS_942.49");
+    uint32 timer = r_u32(object) - 1;
+    w_u32(object, timer);
     if ((sint32)timer > 0)
         return timer;
-    switch (TM3_DRAFT_U32(object + 8u))
+    uint32 count = r_u32(object + 8);
+    if (count <= 8)
     {
-        case 0u:
-            tm3_draft_indirect(TM3_DRAFT_U32(object + 4u), 0u);
-            break;
-        case 1u:
-            tm3_draft_indirect(TM3_DRAFT_U32(object + 4u), 1u, TM3_DRAFT_U32(object + 12u));
-            break;
-        case 2u:
-            tm3_draft_indirect(TM3_DRAFT_U32(object + 4u), 2u, TM3_DRAFT_U32(object + 12u), TM3_DRAFT_U32(object + 16u));
-            break;
-        case 3u:
-            tm3_draft_indirect(TM3_DRAFT_U32(object + 4u), 3u, TM3_DRAFT_U32(object + 12u), TM3_DRAFT_U32(object + 16u), TM3_DRAFT_U32(object + 20u));
-            break;
-        case 4u:
-            tm3_draft_indirect(TM3_DRAFT_U32(object + 4u), 4u, TM3_DRAFT_U32(object + 12u), TM3_DRAFT_U32(object + 16u), TM3_DRAFT_U32(object + 20u), TM3_DRAFT_U32(object + 24u));
-            break;
-        case 5u:
-            tm3_draft_indirect(TM3_DRAFT_U32(object + 4u), 5u, TM3_DRAFT_U32(object + 12u), TM3_DRAFT_U32(object + 16u), TM3_DRAFT_U32(object + 20u), TM3_DRAFT_U32(object + 24u), TM3_DRAFT_U32(object + 28u));
-            break;
-        case 6u:
-            tm3_draft_indirect(TM3_DRAFT_U32(object + 4u), 6u, TM3_DRAFT_U32(object + 12u), TM3_DRAFT_U32(object + 16u), TM3_DRAFT_U32(object + 20u), TM3_DRAFT_U32(object + 24u), TM3_DRAFT_U32(object + 28u), TM3_DRAFT_U32(object + 32u));
-            break;
-        case 7u:
-            tm3_draft_indirect(TM3_DRAFT_U32(object + 4u), 7u, TM3_DRAFT_U32(object + 12u), TM3_DRAFT_U32(object + 16u), TM3_DRAFT_U32(object + 20u), TM3_DRAFT_U32(object + 24u), TM3_DRAFT_U32(object + 28u), TM3_DRAFT_U32(object + 32u), TM3_DRAFT_U32(object + 36u));
-            break;
-        case 8u:
-            tm3_draft_indirect(TM3_DRAFT_U32(object + 4u), 8u, TM3_DRAFT_U32(object + 12u), TM3_DRAFT_U32(object + 16u), TM3_DRAFT_U32(object + 20u), TM3_DRAFT_U32(object + 24u), TM3_DRAFT_U32(object + 28u), TM3_DRAFT_U32(object + 32u), TM3_DRAFT_U32(object + 36u), TM3_DRAFT_U32(object + 40u));
-            break;
-        default:
-            break;
+        uint32 arguments[8];
+        for (uint32 index = 4; index < count; ++index)
+            arguments[index] = r_u32(object + 12 + index * 4);
+        for (uint32 index = 0; index < count && index < 4; ++index)
+            arguments[index] = r_u32(object + 12 + index * 4);
+        uint32 callback = r_u32(object + 4);
+        switch (count)
+        {
+            case 0:
+                /* this branch leaves the timer pointer in the first argument */
+                draft_indirect(callback, 1, object);
+                break;
+            case 1:
+                draft_indirect(callback, 1, arguments[0]);
+                break;
+            case 2:
+                draft_indirect(callback, 2, arguments[0], arguments[1]);
+                break;
+            case 3:
+                draft_indirect(callback, 3, arguments[0], arguments[1], arguments[2]);
+                break;
+            case 4:
+                draft_indirect(callback, 4, arguments[0], arguments[1], arguments[2], arguments[3]);
+                break;
+            case 5:
+                draft_indirect(callback, 5, arguments[0], arguments[1], arguments[2], arguments[3], arguments[4]);
+                break;
+            case 6:
+                draft_indirect(callback, 6, arguments[0], arguments[1], arguments[2], arguments[3], arguments[4], arguments[5]);
+                break;
+            case 7:
+                draft_indirect(callback, 7, arguments[0], arguments[1], arguments[2], arguments[3], arguments[4], arguments[5], arguments[6]);
+                break;
+            case 8:
+                draft_indirect(callback, 8, arguments[0], arguments[1], arguments[2], arguments[3], arguments[4], arguments[5], arguments[6], arguments[7]);
+                break;
+        }
     }
     return sub_8004A570(object);
 }
 
 /* Draw a vertically centered list of text entries */
-uint32 sub_80045B84(uint32 context, uint32 font, uint32 strings, uint32 count, uint32 center_y)
+uint32 sub_80045B84(uint32 context, uint32 font, uint32 strings, sint32 count, uint32 center_y)
 {
-    uint32 height = TM3_DRAFT_U8(font + 20u);
+    FUNCTION_MARKER(0x80045B84, "SCUS_942.49");
+    uint32 height = r_u8(font + 20);
     uint32 step = height + (height >> 1);
-    uint32 half = (uint32)((sint32)count / 2);
-    uint32 y, result, index;
-    if (count & 1u)
+    uint32 half = count / 2;
+    uint32 y;
+    uint32 result;
+    if (count & 1)
     {
         result = half;
         y = center_y - ((height >> 1) + half * step);
@@ -285,43 +344,52 @@ uint32 sub_80045B84(uint32 context, uint32 font, uint32 strings, uint32 count, u
         result = step;
         y = center_y - (half * step - (height >> 2));
     }
-    for (index = 0u; (sint32)index < (sint32)count; ++index)
+    if (count <= 0)
+        return result;
+    uint32 index = 0;
+    do
     {
-        uint32 text = TM3_DRAFT_U32(strings + index * 4u);
-        if (text != 0u)
+        uint32 line = strings + index * 4;
+        if (r_u32(line))
         {
-            uint32 color = TM3_DRAFT_U32(0x80089cbcu);
-            sub_80049284(text, font, 160u, y, context, context + 88u, 22u, TM3_DRAFT_U8(color + 3u), TM3_DRAFT_U8(color + 4u), TM3_DRAFT_U8(color + 5u), 2u, 2u);
+            uint32 colors = r_u32(0x80089CBC);
+            uint32 red = r_u8(colors + 3);
+            uint32 green = r_u8(colors + 4);
+            uint32 blue = r_u8(colors + 5);
+            uint32 text = r_u32(line);
+            sub_80049284(text, font, 160, y, context, context + 88, 22, red, green, blue, 2, 2);
         }
-        height = TM3_DRAFT_U8(font + 20u);
+        height = r_u8(font + 20);
+        ++index;
         y += height + (height >> 1);
-        result = (sint32)(index + 1u) < (sint32)count;
-    }
-    return result;
+    } while ((sint32)index < count);
+    return 0;
 }
 
 /* Generate five button masks while preserving the gameplay RNG state */
-void sub_800511CC(uint32 output, uint32 seed)
+void sub_800511CC(uint16 *output, uint32 seed)
 {
+    FUNCTION_MARKER(0x800511CC, "SCUS_942.49");
     uint32 saved_state = sub_8003A008();
-    uint32 index = 0u;
     sub_80039FFC(seed);
-    while (index < 5u)
+    uint32 index = 0;
+    while (index < 5)
     {
-        uint32 button = 1u << (sub_80039FD4() & 15u);
-        if (button == 0x200u || button == 0x400u)
+        uint32 button = 1 << (sub_80039FD4() & 15);
+        if (button == 0x200 || button == 0x400)
             continue;
-        TM3_DRAFT_U16(output + index * 2u) = (uint16)button;
+        output[(2 * index) / 2] = button;
         ++index;
     }
-    TM3_DRAFT_U16(output + 10u) = 0u;
+    output[5] = 0;
     sub_80039FFC(saved_state);
 }
 
 /* Read the current gameplay RNG state */
 uint32 sub_8003A008(void)
 {
-    return TM3_DRAFT_U32(0x80089da0u);
+    FUNCTION_MARKER(0x8003A008, "SCUS_942.49");
+    return r_u32(0x80089DA0);
 }
 
 void sub_80031774(uint32 object)
@@ -330,45 +398,44 @@ void sub_80031774(uint32 object)
     /* Original destructor immediately returns */
 }
 
-/* Unverified decompiler-derived draft */
+/* Original SCUS_942.49 0x800321F4, complete MIPS and pseudocode reviewed */
 uint32 sub_800321F4(uint32 vehicle, uint32 mode)
 {
-    uint32 active, target, created, model, point_words[2], matrix_words[8];
-    uint32 point = TM3_DRAFT_LOCAL_ADDRESS(point_words, sizeof(point_words));
-    uint32 matrix = TM3_DRAFT_LOCAL_ADDRESS(matrix_words, sizeof(matrix_words));
-    FUNCTION_MARKER(0x800321F4u, "SCUS_942.49");
-    active = TM3_DRAFT_U32(vehicle + 4368u);
-    if (active != 0u)
+    FUNCTION_MARKER(0x800321F4, "SCUS_942.49");
+    uint32 active = r_u32(vehicle + 4368);
+    if (active)
     {
         sub_8002DEA4(active);
-        TM3_DRAFT_U32(vehicle + 4368u) = 0u;
+        w_u32(vehicle + 4368, 0);
     }
     else
     {
-        target = sub_8002E964(mode, vehicle, matrix);
-        sub_80026B88(vehicle, 2u, point);
-        created = sub_8004A294(8u, 15u, 16u, vehicle, target, point, matrix, mode);
-        if (created != 0u)
+        MATRIX matrix = {0};
+        SVECTOR position = {0};
+        uint32 matrix_address = draft_local_address(&matrix, sizeof(matrix));
+        uint32 position_address = draft_local_address(&position, sizeof(position));
+        uint32 target = sub_8002E964(mode, vehicle, &matrix);
+        sub_80026B88(vehicle, 2, &position);
+        uint32 created = sub_8004A294(8, 15, 16, vehicle, target, position_address, matrix_address, mode);
+        if (created)
         {
-            uint32 index = 0u;
-            sint32 count;
-            TM3_DRAFT_U16(created + 324u) = 0u;
-            model = TM3_DRAFT_U32(vehicle);
-            count = TM3_DRAFT_I32(model);
-            while ((sint32)index < count)
+            w_u16(created + 324, 0);
+            uint32 model = r_u32(vehicle);
+            sint32 count = r_s32(model);
+            for (sint32 index = 0; index < count; ++index)
             {
-                if (TM3_DRAFT_I8(model + 59u) == 4)
+                if (r_s8(model + 59) == 4)
                 {
-                    TM3_DRAFT_U16(created + 324u) = (uint16)index;
+                    w_u16(created + 324, index);
                     break;
                 }
-                ++index;
-                model += 24u;
+                model += 24;
             }
-            TM3_DRAFT_U32(vehicle + 4368u) = created;
+            w_u32(vehicle + 4368, created);
         }
     }
-    /* Sound flags 5 consume only sound, flags, vehicle and intensity */
-    sub_8004A294(22u, TM3_DRAFT_U8(TM3_DRAFT_U32(vehicle + 4040u) + 55u), 5u, vehicle, 1200u);
-    return TM3_DRAFT_U32(vehicle + 4368u);
+    uint32 resource = r_u32(vehicle + 4040);
+    uint32 sound = r_u8(resource + 55);
+    sub_8004A294(22, sound, 5, vehicle, 1200);
+    return r_u32(vehicle + 4368);
 }

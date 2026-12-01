@@ -1,5 +1,5 @@
-#ifndef TM3_GAME_SDK_BINDINGS_H
-#define TM3_GAME_SDK_BINDINGS_H
+#ifndef GAME_SDK_BINDINGS_H
+#define GAME_SDK_BINDINGS_H
 
 #include "game_draft_support.h"
 
@@ -104,5 +104,38 @@ uint32 sub_80064248(uint32 a1, uint32 a2);
 void sub_800642C8(uint32 a1, uint32 a2, uint32 a3);
 uint32 sub_8006760C(uint32 a1);
 uint32 sub_8006762C(void);
+
+uint32 sub_8005ADF4(uint32 packet);
+uint32 sub_8005AE14(uint32 packet);
+uint32 sub_8005D88C(uint32 volume);
+uint32 sub_800584B4(void);
+void sub_800614D4(void);
+uint32 sub_800640D4(sint32 port, sint32 actuator, sint32 term);
+uint32 sub_80064288(sint32 port, uint32 mode, uint32 lock);
+
+uint32 sub_8005FD40(void);
+uint32 sub_8005FD10(sint32 channel, uint32 guest_callback);
+uint32 sub_8005FD70(void);
+uint32 sub_800641A8(sint32 port, sint32 combination, sint32 offset);
+uint32 sub_8006432C(uint32 mask);
+
+uint32 sub_80056D44(uint32 first, uint32 first_size, uint32 second, uint32 second_size);
+uint32 sub_80056D54(void);
+void sub_80056D64(void);
+uint32 sub_80056D74(uint32 type, uint32 destination);
+uint32 sub_80057B7C(uint32 ordering_table, sint32 count);
+uint32 sub_8005A29C(uint32 ordering_table);
+uint32 sub_8005D8CC(uint32 destination, sint32 words);
+uint32 sub_80060E68(uint32 source, uint16 spu_address, uint32 block_count);
+uint32 sub_8006216C(uint32 base, uint32 fraction);
+uint32 sub_80064658(void);
+
+void sub_8005C168(uint32 first, uint32 second, uint32 output);
+void sub_8005BF48(uint32 normal, uint32 color, uint32 output);
+uint32 sub_8005C474(uint32 first, uint32 second, uint32 third, uint32 xy_first, uint32 xy_second, uint32 xy_third, uint32 p, uint32 depth, uint32 flags);
+uint32 sub_8005C504(uint32 first, uint32 second, uint32 third, uint32 fourth, uint32 xy_first, uint32 xy_second, uint32 xy_third, uint32 xy_fourth, uint32 p, uint32 depth, uint32 flags);
+uint32 sub_800564A4(uint32 character);
+uint32 sub_80058478(uint32 environment);
+uint32 sub_8005C304(uint32 input, uint32 output);
 
 #endif

@@ -1,269 +1,227 @@
 #include "game_draft_signatures.h"
 
 /* Unverified drafts, pending guest buffers and original ABI integration */
-extern void tm3_draft_gte_write_control(uint32 index, uint32 value);
-extern void tm3_draft_gte_write_data(uint32 index, uint32 value);
-extern uint32 tm3_draft_gte_read_control(uint32 index);
-extern uint32 tm3_draft_gte_read_data(uint32 index);
-extern void tm3_draft_gte_command(uint32 instruction);
+extern void draft_gte_write_control(uint32 index, uint32 value);
+extern void draft_gte_write_data(uint32 index, uint32 value);
+extern uint32 draft_gte_read_control(uint32 index);
+extern uint32 draft_gte_read_data(uint32 index);
+extern void draft_gte_command(uint32 instruction);
 
-extern uint32 tm3_draft_local_address(const void *pointer, uint32 bytes);
-#define TM3_DRAFT_LOCAL_ADDRESS(pointer, bytes) tm3_draft_local_address((pointer), (bytes))
-#define dword_800676CC TM3_DRAFT_U32(0x800676CCu)
-#define dword_800678D0 TM3_DRAFT_U32(0x800678D0u)
-#define dword_80089C98 TM3_DRAFT_U32(0x80089C98u)
-#define dword_80089CB0 TM3_DRAFT_U32(0x80089CB0u)
-#define word_80089E00 TM3_DRAFT_U16(0x80089E00u)
-#define dword_80089CC0 TM3_DRAFT_U32(0x80089CC0u)
-#define dword_8007BC04 TM3_DRAFT_U32(0x8007BC04u)
-#define dword_8007BC44 TM3_DRAFT_U32(0x8007BC44u)
-#define dword_80089828 TM3_DRAFT_U32(0x80089828u)
-#define dword_80089DD0 TM3_DRAFT_U32(0x80089DD0u)
-#define dword_80089D14 TM3_DRAFT_U32(0x80089D14u)
-#define dword_80089EF0 TM3_DRAFT_U32(0x80089EF0u)
-#define dword_80089EF4 TM3_DRAFT_U32(0x80089EF4u)
-#define dword_80089EF8 TM3_DRAFT_U32(0x80089EF8u)
-#define dword_80089EFC TM3_DRAFT_U32(0x80089EFCu)
-#define dword_80089F00 TM3_DRAFT_U32(0x80089F00u)
-#define dword_80089F04 TM3_DRAFT_U32(0x80089F04u)
-#define dword_80089F08 TM3_DRAFT_U32(0x80089F08u)
-#define dword_800896A0 TM3_DRAFT_U32(0x800896A0u)
-#define dword_80089898 TM3_DRAFT_U32(0x80089898u)
-#define dword_80089C00 TM3_DRAFT_U32(0x80089C00u)
+#define dword_800676CC DRAFT_U32(0x800676CCu)
+#define dword_800678D0 DRAFT_U32(0x800678D0u)
+#define dword_80089C98 DRAFT_U32(0x80089C98u)
+#define dword_80089CB0 DRAFT_U32(0x80089CB0u)
+#define word_80089E00 DRAFT_U16(0x80089E00u)
+#define dword_80089CC0 DRAFT_U32(0x80089CC0u)
+#define dword_8007BC04 DRAFT_U32(0x8007BC04u)
+#define dword_8007BC44 DRAFT_U32(0x8007BC44u)
+#define dword_80089828 DRAFT_U32(0x80089828u)
+#define dword_80089DD0 DRAFT_U32(0x80089DD0u)
+#define dword_80089D14 DRAFT_U32(0x80089D14u)
+#define dword_80089EF0 DRAFT_U32(0x80089EF0u)
+#define dword_80089EF4 DRAFT_U32(0x80089EF4u)
+#define dword_80089EF8 DRAFT_U32(0x80089EF8u)
+#define dword_80089EFC DRAFT_U32(0x80089EFCu)
+#define dword_80089F00 DRAFT_U32(0x80089F00u)
+#define dword_80089F04 DRAFT_U32(0x80089F04u)
+#define dword_80089F08 DRAFT_U32(0x80089F08u)
+#define dword_800896A0 DRAFT_U32(0x800896A0u)
+#define dword_80089898 DRAFT_U32(0x80089898u)
+#define dword_80089C00 DRAFT_U32(0x80089C00u)
 
 /* Unverified decompiler-derived draft */
-uint32 sub_80010B1C(uint32 a1, uint32 a2, uint32 a3, uint32 a4, uint32 a5, uint32 a6)
+uint32 sub_80010B1C(uint32 ordering_table, uint32 packet_begin, uint32 ordering_count, uint32 packet_end, sint32 face_budget, uint32 view)
 {
     FUNCTION_MARKER(0x80010B1Cu, "SCUS_942.49");
-    /* TODO Original signed wrap, guest pointers and unresolved ABI effects remain unverified */
 
-    uint32 ida_AT, ida_T1;
-    sint32 ida_V0, ida_V1; /* TODO Explicit adapter values */
-    int v14;
-    sint16 v17;
-    sint16 v18;
-    int v19;
-    int v20;
-    int v21;
-    int v22;
-    int v23;
-    uint32 v24;
-    int v25;
-    sint16 v26;
-    sint16 v27;
-    int v28;
-    int v29;
-    unsigned int v30;
-    uint32 v31;
-    int v32;
-    int v33;
-    int v34;
-    int v35;
-    int v36;
-    int v37;
-    int v38;
-    int v39;
-    int v40;
-    int v41;
-    int v42;
-    int v43;
-    int v44;
-    int v45;
-    int v46;
-    int v48;
-    int v49;
-    int v50;
-    int v51;
-    unsigned int v53;
-    sint32 v54;
-    sint32 v55;
-    sint32 v56;
-    sint32 v57;
-    int v58;
-    int v59;
-    int v60;
-    int v61;
-    int v62;
-    int v63;
-    int v64;
-    int v65;
-    int v66;
-    int v67;
-    int v68;
-    int v69;
-    int v70;
-    int v71;
-    int v75;
-    int v76;
-    int v79;
-    int v81;
-    int v82;
-    int v83;
-    int v84;
-    int v85;
-    int v86;
-    uint32 v87;
-    sint32 v88;
-    int v90;
-    int v91;
-    int v92;
-    int v93;
-    int v94;
-    int v95;
-    int v96;
-    int v97;
-    int v101;
-    int v102;
-    int v105;
-    int v107;
-    int v108;
-    int v109;
-    int v110;
-    int v111;
-    int v112;
-    int v113;
-    int v117;
-    int v118;
-    int v120;
-    int v121;
-    int v122;
-    int v123;
-    int v124;
-    int v125;
-    int v126;
-    int v127;
-    int v128;
-    int v129;
-    int v133;
-    int v134;
-    int v136;
-    int v137;
+    uint32 projected_address, vertex_cursor;
+    sint32 second_winding, first_winding;
+    sint16 direction_x;
+    sint16 direction_z;
+    uint32 ordering_base;
+    uint32 packet;
+    sint32 last_bucket;
+    sint32 heading_z;
+    sint32 heading_angle;
+    uint32 view_lists;
+    sint32 second_list_count;
+    sint16 third_list_count;
+    sint16 fourth_list_count;
+    sint32 origin_cell_x;
+    sint32 origin_cell_z;
+    uint32 list_index;
+    uint32 list_entry;
+    sint32 entries_left;
+    sint32 packed_cell_x;
+    uint32 uv_variant_offset;
+    sint32 cell_x;
+    sint32 cell_z;
+    sint32 cell_row_limit;
+    sint32 cell_column_offset;
+    uint32 cell_row_offset;
+    sint32 cell_index;
+    uint32 cell_record;
+    uint32 node;
+    uint32 mesh;
+    uint8 mesh_face_count;
+    sint32 allowed_faces;
+    sint32 faces_left;
+    uint32 vertices;
+    uint32 projected_output;
+    uint32 depth_output;
+    uint32 flags_output;
+    sint32 vertices_left;
+    uint32 projection_limit;
+    sint32 second_outside;
+    sint32 third_outside;
+    sint32 last_second_outside;
+    sint32 last_third_outside;
+    uint32 projected_base;
+    uint32 depth_base;
+    uint32 flags_base;
+    uint32 face;
+    sint32 primitive_code;
+    sint32 face_stride;
+    sint32 gouraud_quad_index0;
+    sint32 gouraud_quad_index1;
+    sint32 gouraud_quad_index2;
+    sint32 gouraud_quad_index3;
+    sint32 gouraud_quad_offset0;
+    sint32 gouraud_quad_offset1;
+    sint32 gouraud_quad_offset2;
+    sint32 gouraud_quad_offset3;
+    uint32 gouraud_quad_uv;
+    uint32 gouraud_quad_uv_word1;
+    sint32 gouraud_quad_depth;
+    sint32 gouraud_quad_bucket_delta;
+    sint32 bucket_index;
+    uint32 gouraud_quad_color1;
+    uint32 gouraud_quad_color2;
+    uint32 gouraud_quad_color3;
+    uint32 packet_bytes;
+    uint32 ordering_slot;
+    sint32 has_next_list;
+    sint32 flat_quad_index0;
+    sint32 flat_quad_index1;
+    sint32 flat_quad_index2;
+    sint32 flat_quad_index3;
+    sint32 flat_quad_offset0;
+    sint32 flat_quad_offset1;
+    sint32 flat_quad_offset2;
+    sint32 flat_quad_offset3;
+    uint32 flat_quad_uv;
+    uint32 flat_quad_uv_word1;
+    sint32 flat_quad_depth;
+    sint32 flat_quad_bucket_delta;
+    sint32 gouraud_triangle_index0;
+    sint32 gouraud_triangle_index1;
+    sint32 gouraud_triangle_index2;
+    sint32 gouraud_triangle_offset0;
+    sint32 gouraud_triangle_offset1;
+    sint32 gouraud_triangle_offset2;
+    uint32 gouraud_triangle_uv;
+    uint32 gouraud_triangle_uv_word1;
+    sint32 gouraud_triangle_depth;
+    sint32 gouraud_triangle_bucket_delta;
+    uint32 gouraud_triangle_color1;
+    uint32 gouraud_triangle_color2;
+    sint32 flat_triangle_index0;
+    sint32 flat_triangle_index1;
+    sint32 flat_triangle_index2;
+    sint32 flat_triangle_offset0;
+    sint32 flat_triangle_offset1;
+    sint32 flat_triangle_offset2;
+    uint32 flat_triangle_uv;
+    uint32 flat_triangle_uv_word1;
+    sint32 flat_triangle_depth;
+    sint32 flat_triangle_bucket_delta;
     uint32 list_addresses[4];
     sint16 list_counts[4];
-    int v139;
-    int v140;
-    int v141;
-    int v142;
-    int v143;
-    int v144;
-    int v145;
-    int v146;
-    int v147;
-    int v148;
-    int v149;
-    int v150;
-    int v151;
-    int v152;
-    int v153;
-    int v154;
-    int v155;
-    sint16 v156;
-    sint16 v157;
-    sint16 v158;
-    sint16 v159;
-    uint32 v160;
-    int v161;
-    int v162;
-    int v163;
+    uint32 callback_packet;
+    sint16 first_list_count;
 
-    /* Native C does not save the guest return address */
-    v152 = a1;
-    v153 = a2;
-    v154 = a3 - 1;
-    v155 = a4;
-    v17 = TM3_DRAFT_U16(a6 + 72);
-    v18 = TM3_DRAFT_U16(a6 + 76);
-    TM3_DRAFT_U16(0x1f800002u) = 0;
-    TM3_DRAFT_I16(0x1f800000u) = -v17;
-    TM3_DRAFT_I16(0x1f800004u) = v18;
-    sub_8005B284(528482304, 528482304);
-    v19 = v152;
-    v20 = v153;
-    v21 = v154;
-    v22 = (TM3_DRAFT_I16(0x1f800004u) + 8) >> 4;
-    if (v22 - 256 <= 0)
+    last_bucket = (sint32)ordering_count - 1;
+    direction_x = r_s16(view + 72);
+    direction_z = r_s16(view + 76);
+    w_u16(0x1f800002u, 0);
+    w_u16(0x1f800000u, -direction_x);
+    w_u16(0x1f800004u, direction_z);
+    VectorNormalSS((SVECTOR *)psx_addr(528482304, sizeof(SVECTOR)), (SVECTOR *)psx_addr(528482304, sizeof(SVECTOR)));
+    ordering_base = ordering_table;
+    packet = packet_begin;
+    heading_z = (r_s16(0x1f800004u) + 8) >> 4;
+    if (heading_z - 256 <= 0)
     {
-        if (v22 + 256 < 0)
-            v22 = -256;
+        if (heading_z + 256 < 0)
+            heading_z = -256;
     }
     else
     {
-        v22 = 256;
+        heading_z = 256;
     }
-    v23 = TM3_DRAFT_I8((0x800676CCu + (64) * 4u) + v22);
-    if (TM3_DRAFT_I16(0x1f800000u) < 0)
-        v23 = 256 - v23;
-    v24 = (0x800678D0u + (322 * (((unsigned int)(v23 + 2) >> 2) & 0x3F)) * 4u);
-    v25 = TM3_DRAFT_I16(v24 + 0x502u);
-    v26 = TM3_DRAFT_I16(v24 + 0x502u);
-    v27 = TM3_DRAFT_I16(v24 + 0x504u);
-    v156 = TM3_DRAFT_I16(v24 + 0x500u);
-    v157 = v25;
-    v158 = v26;
-    v159 = v27;
-    v160 = v24;
-    v161 = v24 + 2u * (uint32)(sint32)v156;
-    v162 = v161;
-    v163 = v161 + 2 * v25;
-    v28 = (TM3_DRAFT_I32(a6 + 48) >> 10) + 32;
-    v29 = (TM3_DRAFT_I32(a6 + 56) >> 10) + 32;
-    v139 = a6 + 60;
-    list_addresses[0] = v160;
-    list_addresses[1] = v161;
-    list_addresses[2] = v162;
-    list_addresses[3] = v163;
-    list_counts[0] = v156;
-    list_counts[1] = v157;
-    list_counts[2] = v158;
-    list_counts[3] = v159;
-    v30 = 0;
+    heading_angle = r_s8(0x800677CCu + heading_z);
+    if (r_s16(0x1f800000u) < 0)
+        heading_angle = 256 - heading_angle;
+    view_lists = 0x800678D0u + 1288u * (((uint32)(heading_angle + 2) >> 2) & 0x3Fu);
+    first_list_count = r_s16(view_lists + 0x500);
+    second_list_count = r_s16(view_lists + 0x502);
+    third_list_count = r_s16(view_lists + 0x502);
+    fourth_list_count = r_s16(view_lists + 0x504);
+
+    origin_cell_x = (r_s32(view + 48) >> 10) + 32;
+    origin_cell_z = (r_s32(view + 56) >> 10) + 32;
+    list_addresses[0] = view_lists;
+    list_addresses[1] = view_lists + 2u * (uint32)(sint32)first_list_count;
+    list_addresses[2] = list_addresses[1];
+    list_addresses[3] = list_addresses[1] + 2u * (uint32)second_list_count;
+    list_counts[0] = first_list_count;
+    list_counts[1] = second_list_count;
+    list_counts[2] = third_list_count;
+    list_counts[3] = fourth_list_count;
+    list_index = 0;
 LABEL_8:
-    v31 = list_addresses[v30];
-    v32 = list_counts[v30];
+    list_entry = list_addresses[list_index];
+    entries_left = list_counts[list_index];
     while (1)
     {
-        v33 = TM3_DRAFT_I8(v31);
-        v34 = 12 * (v33 & 1);
-        v35 = (v33 >> 1) + v28;
-        v36 = TM3_DRAFT_I8(v31 + (1) * 1u) + v29;
-        if (v35 >= 0)
+        packed_cell_x = r_s8(list_entry);
+        uv_variant_offset = 12 * (packed_cell_x & 1);
+        cell_x = (packed_cell_x >> 1) + origin_cell_x;
+        cell_z = r_s8(list_entry + 1u) + origin_cell_z;
+        uint32 cell_table = r_u32(0x80089C98);
+        if (cell_x >= 0)
         {
-            v37 = v36 - 64;
-            if (v35 - 64 < 0)
+            cell_row_limit = cell_z - 64;
+            if (cell_x - 64 < 0)
             {
-                v38 = 2 * v35;
-                if (v36 >= 0)
+                cell_column_offset = 2 * cell_x;
+                if (cell_z >= 0)
                 {
-                    v39 = v36 << 7;
-                    if (v37 < 0)
+                    cell_row_offset = (uint32)cell_z << 7;
+                    if (cell_row_limit < 0)
                     {
-                        v40 = TM3_DRAFT_U16(v38 + v39 + dword_80089C98);
-                        if (v40 != 0xFFFF)
+                        cell_index = r_u16(cell_table + cell_column_offset + cell_row_offset);
+                        if (cell_index != 0xFFFF)
                         {
-                            v41 = 56 * v40 + dword_80089C98 + 10300;
-                            v42 = TM3_DRAFT_U32(56 * v40 + dword_80089C98 + 10312);
-                            if (v30 != 2)
+                            cell_record = cell_table + 56 * cell_index + 10300;
+                            node = r_u32(cell_record + 12);
+                            if (list_index != 2)
                             {
-                                v140 = v20;
-                                if (v42)
+                                callback_packet = packet;
+                                if (node)
                                 {
-                                    v142 = v41;
-                                    v143 = v19;
-                                    v144 = v21;
                                     do
                                     {
-                                        v141 = v42;
-                                        tm3_draft_indirect(TM3_DRAFT_U32(v42 + 44u), 5u, v42 + 48u, (uint32)v143, TM3_DRAFT_LOCAL_ADDRESS(&v140, sizeof(v140)), a4, a6 + 0x3Cu);
-                                        v42 = TM3_DRAFT_U32(v141 + 12);
-                                    } while (v42);
-                                    v20 = v140;
-                                    v41 = v142;
-                                    v19 = v143;
-                                    v21 = v144;
+                                        uint32 render_callback = r_u32(node + 44u);
+                                        draft_indirect(render_callback, 5u, node + 48u, ordering_base, &callback_packet, packet_end, view + 0x3Cu);
+                                        node = r_u32(node + 12);
+                                    } while (node);
+                                    packet = callback_packet;
                                 }
                             }
-                            v43 = v41 + 8 * (v30 >> 1);
-                            if (TM3_DRAFT_U8(v43 + 41))
+                            mesh = cell_record + 8 * (list_index >> 1);
+                            mesh_face_count = r_u8(mesh + 41);
+                            if (mesh_face_count)
                                 break;
                         }
                     }
@@ -271,1479 +229,1385 @@ LABEL_8:
             }
         }
     LABEL_42:
-        --v32;
-        v31 += (2) * 1u;
-        if (v32 <= 0)
+        --entries_left;
+        list_entry += 2u;
+        if (entries_left <= 0)
         {
-            v88 = (int)(v30 - 3) < 0;
-            ++v30;
-            if (!v88)
-                return a5;
+            has_next_list = list_index < 3u;
+            ++list_index;
+            if (!has_next_list)
+                return (uint32)face_budget;
             goto LABEL_8;
         }
     }
-    v44 = (sint32)a5 < (sint32)TM3_DRAFT_U8(v43 + 41u) ? (sint32)a5 : (sint32)TM3_DRAFT_U8(v43 + 41u);
-    v45 = (sint32)(a4 - (uint32)v20) >> 6;
-    if (v45 > v44)
-        v45 = v44;
-    if (v45)
+    allowed_faces = face_budget < mesh_face_count ? face_budget : mesh_face_count;
+    faces_left = (sint32)(packet_end - packet) >> 6;
+    if (faces_left > allowed_faces)
+        faces_left = allowed_faces;
+    if (faces_left)
     {
-        v46 = 8 * TM3_DRAFT_U16(v43 + 42) + dword_80089CB0;
-        ida_T1 = v46;
-        v48 = 528482304;
-        v49 = 528482608;
-        v50 = 528482912;
-        /* TODO GTE adapters */
-        tm3_draft_gte_write_data(0u, TM3_DRAFT_U32(ida_T1 + 0u));
-        tm3_draft_gte_write_data(1u, TM3_DRAFT_U32(ida_T1 + 4u));
-        tm3_draft_gte_write_data(2u, TM3_DRAFT_U32(ida_T1 + 8u));
-        tm3_draft_gte_write_data(3u, TM3_DRAFT_U32(ida_T1 + 12u));
-        tm3_draft_gte_write_data(4u, TM3_DRAFT_U32(ida_T1 + 16u));
-        tm3_draft_gte_write_data(5u, TM3_DRAFT_U32(ida_T1 + 20u));
-        v51 = TM3_DRAFT_U8(v43 + 40) - 3;
-        ida_T1 = v46 + 24;
-        /* TODO GTE adapters */
-        tm3_draft_gte_command(0x280030u);
-        v53 = (uint16)word_80089E00;
-        if (v51 <= 0)
+        uint32 first_vertex = r_u16(mesh + 42);
+        uint32 vertex_base = r_u32(0x80089CB0);
+        vertices = vertex_base + 8u * first_vertex;
+        uint8 vertex_count = r_u8(mesh + 40);
+        vertex_cursor = vertices;
+        projected_output = 528482304;
+        depth_output = 528482608;
+        flags_output = 528482912;
+        draft_gte_write_data(0u, r_u32(vertex_cursor + 0u));
+        draft_gte_write_data(1u, r_u32(vertex_cursor + 4u));
+        draft_gte_write_data(2u, r_u32(vertex_cursor + 8u));
+        draft_gte_write_data(3u, r_u32(vertex_cursor + 12u));
+        draft_gte_write_data(4u, r_u32(vertex_cursor + 16u));
+        draft_gte_write_data(5u, r_u32(vertex_cursor + 20u));
+        vertices_left = vertex_count - 3;
+        vertex_cursor = vertices + 24;
+        draft_gte_command(0x280030u);
+        projection_limit = r_u16(0x80089E00);
+        if (vertices_left <= 0)
             goto LABEL_24;
-        /* TODO GTE adapters */
-        TM3_DRAFT_U32(v48 + 0u) = tm3_draft_gte_read_data(12u);
-        TM3_DRAFT_U32(v48 + 4u) = tm3_draft_gte_read_data(13u);
-        TM3_DRAFT_U32(v48 + 8u) = tm3_draft_gte_read_data(14u);
-        TM3_DRAFT_U32(v49 + 0u) = tm3_draft_gte_read_data(17u);
-        TM3_DRAFT_U32(v49 + 4u) = tm3_draft_gte_read_data(18u);
-        TM3_DRAFT_U32(v49 + 8u) = tm3_draft_gte_read_data(19u);
+        w_u32(projected_output + 0u, draft_gte_read_data(12u));
+        w_u32(projected_output + 4u, draft_gte_read_data(13u));
+        w_u32(projected_output + 8u, draft_gte_read_data(14u));
+        w_u32(depth_output + 0u, draft_gte_read_data(17u));
+        w_u32(depth_output + 4u, draft_gte_read_data(18u));
+        w_u32(depth_output + 8u, draft_gte_read_data(19u));
         do
         {
-            /* TODO GTE adapters */
-            tm3_draft_gte_write_data(0u, TM3_DRAFT_U32(ida_T1 + 0u));
-            tm3_draft_gte_write_data(1u, TM3_DRAFT_U32(ida_T1 + 4u));
-            tm3_draft_gte_write_data(2u, TM3_DRAFT_U32(ida_T1 + 8u));
-            tm3_draft_gte_write_data(3u, TM3_DRAFT_U32(ida_T1 + 12u));
-            tm3_draft_gte_write_data(4u, TM3_DRAFT_U32(ida_T1 + 16u));
-            tm3_draft_gte_write_data(5u, TM3_DRAFT_U32(ida_T1 + 20u));
-            v51 -= 3;
-            ida_T1 += 24;
-            /* TODO GTE adapters */
-            tm3_draft_gte_command(0x280030u);
-            v54 = v53 < TM3_DRAFT_U16(v48 + 4);
-            v55 = v53 < TM3_DRAFT_U16(v48 + 8);
-            TM3_DRAFT_U8(v50) = v53 < TM3_DRAFT_U16(v48);
-            TM3_DRAFT_U8(v50 + 1) = v54;
-            TM3_DRAFT_U8(v50 + 2) = v55;
-            v50 += 3;
-            v48 += 12;
-            v49 += 12;
+            draft_gte_write_data(0u, r_u32(vertex_cursor + 0u));
+            draft_gte_write_data(1u, r_u32(vertex_cursor + 4u));
+            draft_gte_write_data(2u, r_u32(vertex_cursor + 8u));
+            draft_gte_write_data(3u, r_u32(vertex_cursor + 12u));
+            draft_gte_write_data(4u, r_u32(vertex_cursor + 16u));
+            draft_gte_write_data(5u, r_u32(vertex_cursor + 20u));
+            vertices_left -= 3;
+            vertex_cursor += 24;
+            draft_gte_command(0x280030u);
+            uint16 first_x = r_u16(projected_output);
+            uint16 second_x = r_u16(projected_output + 4);
+            uint16 third_x = r_u16(projected_output + 8);
+            second_outside = projection_limit < second_x;
+            third_outside = projection_limit < third_x;
+            w_u8(flags_output, projection_limit < first_x);
+            w_u8(flags_output + 1, second_outside);
+            w_u8(flags_output + 2, third_outside);
+            flags_output += 3;
+            projected_output += 12;
+            depth_output += 12;
         LABEL_24:
-            /* TODO GTE adapters */
-            TM3_DRAFT_U32(v48 + 0u) = tm3_draft_gte_read_data(12u);
-            TM3_DRAFT_U32(v48 + 4u) = tm3_draft_gte_read_data(13u);
-            TM3_DRAFT_U32(v48 + 8u) = tm3_draft_gte_read_data(14u);
-            TM3_DRAFT_U32(v49 + 0u) = tm3_draft_gte_read_data(17u);
-            TM3_DRAFT_U32(v49 + 4u) = tm3_draft_gte_read_data(18u);
-            TM3_DRAFT_U32(v49 + 8u) = tm3_draft_gte_read_data(19u);
-        } while (v51 > 0);
-        v56 = v53 < TM3_DRAFT_U16(v48 + 4);
-        v57 = v53 < TM3_DRAFT_U16(v48 + 8);
-        TM3_DRAFT_U8(v50) = v53 < TM3_DRAFT_U16(v48);
-        TM3_DRAFT_U8(v50 + 1) = v56;
-        TM3_DRAFT_U8(v50 + 2) = v57;
-        v58 = 528482304;
-        v59 = 528482608;
-        v60 = 528482912;
-        v61 = dword_80089CC0 + TM3_DRAFT_U32(v43 + 44);
+            w_u32(projected_output + 0u, draft_gte_read_data(12u));
+            w_u32(projected_output + 4u, draft_gte_read_data(13u));
+            w_u32(projected_output + 8u, draft_gte_read_data(14u));
+            w_u32(depth_output + 0u, draft_gte_read_data(17u));
+            w_u32(depth_output + 4u, draft_gte_read_data(18u));
+            w_u32(depth_output + 8u, draft_gte_read_data(19u));
+        } while (vertices_left > 0);
+        uint16 first_x = r_u16(projected_output);
+        uint16 second_x = r_u16(projected_output + 4);
+        uint16 third_x = r_u16(projected_output + 8);
+        last_second_outside = projection_limit < second_x;
+        last_third_outside = projection_limit < third_x;
+        w_u8(flags_output, projection_limit < first_x);
+        w_u8(flags_output + 1, last_second_outside);
+        w_u8(flags_output + 2, last_third_outside);
+        projected_base = 528482304;
+        depth_base = 528482608;
+        flags_base = 528482912;
+        uint32 face_offset = r_u32(mesh + 44);
+        uint32 face_base = r_u32(0x80089CC0);
+        face = face_base + face_offset;
         while (1)
         {
-            v62 = TM3_DRAFT_U8(v61 + 3);
-            v63 = 24;
-            if (v62 != 60)
+            primitive_code = r_u8(face + 3);
+            face_stride = 24;
+            if (primitive_code != 60)
                 break;
-            v64 = TM3_DRAFT_I8(v61 + 4);
-            v65 = TM3_DRAFT_I8(v61 + 5);
-            v66 = TM3_DRAFT_I8(v61 + 6);
-            v67 = TM3_DRAFT_I8(v61 + 7);
-            if (TM3_DRAFT_U8(v60 + v64) && TM3_DRAFT_U8(v60 + v65) && TM3_DRAFT_U8(v60 + v66) && TM3_DRAFT_U8(v60 + v67))
-                goto LABEL_41;
-            v68 = 4 * v64;
-            v69 = 4 * v65;
-            v70 = 4 * v66;
-            v71 = 4 * v67;
-            ida_AT = v58 + v68;
-            /* TODO GTE adapters */
-            tm3_draft_gte_write_data(12u, TM3_DRAFT_U32(ida_AT + 0u));
-            ida_AT = v58 + v69;
-            /* TODO GTE adapters */
-            tm3_draft_gte_write_data(13u, TM3_DRAFT_U32(ida_AT + 0u));
-            ida_AT = v58 + v70;
-            /* TODO GTE adapters */
-            tm3_draft_gte_write_data(14u, TM3_DRAFT_U32(ida_AT + 0u));
-            tm3_draft_gte_command(0x1400006u);
-            v75 = TM3_DRAFT_U32(v61 + 20) + v34;
-            if (!TM3_DRAFT_U8(v61 + 19))
-                goto LABEL_41;
-            v76 = TM3_DRAFT_U32(v75 + 4);
-            TM3_DRAFT_U32(v20 + 12) = TM3_DRAFT_U32(v75);
-            TM3_DRAFT_U32(v20 + 24) = v76;
-            /* TODO GTE adapters */
-            TM3_DRAFT_U32(v20 + 8u) = tm3_draft_gte_read_data(12u);
-            TM3_DRAFT_U32(v20 + 20u) = tm3_draft_gte_read_data(13u);
-            TM3_DRAFT_U32(v20 + 32u) = tm3_draft_gte_read_data(14u);
-            ida_V1 = tm3_draft_gte_read_data(24u);
-            ida_AT = v58 + v71;
-            /* TODO GTE adapters */
-            tm3_draft_gte_write_data(12u, TM3_DRAFT_U32(ida_AT + 0u));
-            LOWORD(v76) = TM3_DRAFT_U16(v75 + 10);
-            TM3_DRAFT_U16(v20 + 36) = TM3_DRAFT_U16(v75 + 8);
-            TM3_DRAFT_U16(v20 + 48) = v76;
-            /* TODO GTE adapters */
-            tm3_draft_gte_command(0x1400006u);
-            v79 = (sint32)((TM3_DRAFT_U32(v59 + v68) + TM3_DRAFT_U32(v59 + v69) + TM3_DRAFT_U32(v59 + v70) + TM3_DRAFT_U32(v59 + v71))) >> 4;
-            /* TODO GTE adapters */
-            ida_V0 = tm3_draft_gte_read_data(24u);
-            if (v79 <= 0 || ida_V0 > 0 && ida_V1 <= 0 && !TM3_DRAFT_U8(v61 + 15))
-                goto LABEL_41;
-            v81 = v79 + TM3_DRAFT_U8(v61 + 11) - v21;
-            v82 = (v81 & (v81 >> 31)) + v21;
-            if (v79 >= 320 || (sint32)((uint32)v20 + 368u) >= (sint32)a4)
+            gouraud_quad_index0 = r_s8(face + 4);
+            gouraud_quad_index1 = r_s8(face + 5);
+            gouraud_quad_index2 = r_s8(face + 6);
+            gouraud_quad_index3 = r_s8(face + 7);
             {
-                /* TODO GTE adapters */
-                TM3_DRAFT_U32(v20 + 44u) = tm3_draft_gte_read_data(12u);
-                v83 = TM3_DRAFT_U32(v61 + 8);
-                v84 = TM3_DRAFT_U32(v61 + 12);
-                v85 = TM3_DRAFT_U32(v61 + 16);
-                TM3_DRAFT_U32(v20 + 4) = TM3_DRAFT_U32(v61);
-                TM3_DRAFT_U32(v20 + 16) = v83;
-                TM3_DRAFT_U32(v20 + 28) = v84;
-                TM3_DRAFT_U32(v20 + 40) = v85;
-                v86 = 52;
+                sint8 first = r_s8(flags_base + gouraud_quad_index0);
+                sint8 second = r_s8(flags_base + gouraud_quad_index1);
+                if (first)
+                {
+                    sint8 third = r_s8(flags_base + gouraud_quad_index2);
+                    if (second)
+                    {
+                        sint8 fourth = r_s8(flags_base + gouraud_quad_index3);
+                        if (third && fourth)
+                            goto LABEL_41;
+                    }
+                }
+            }
+            gouraud_quad_offset0 = 4 * gouraud_quad_index0;
+            gouraud_quad_offset1 = 4 * gouraud_quad_index1;
+            gouraud_quad_offset2 = 4 * gouraud_quad_index2;
+            gouraud_quad_offset3 = 4 * gouraud_quad_index3;
+            projected_address = projected_base + gouraud_quad_offset0;
+            draft_gte_write_data(12u, r_u32(projected_address + 0u));
+            projected_address = projected_base + gouraud_quad_offset1;
+            draft_gte_write_data(13u, r_u32(projected_address + 0u));
+            projected_address = projected_base + gouraud_quad_offset2;
+            draft_gte_write_data(14u, r_u32(projected_address + 0u));
+            sint8 enabled = r_s8(face + 19);
+            gouraud_quad_uv = r_u32(face + 20) + uv_variant_offset;
+            draft_gte_command(0x1400006u);
+            if (!enabled)
+                goto LABEL_41;
+            uint32 first_uv = r_u32(gouraud_quad_uv);
+            gouraud_quad_uv_word1 = r_u32(gouraud_quad_uv + 4);
+            w_u32(packet + 12, first_uv);
+            w_u32(packet + 24, gouraud_quad_uv_word1);
+            w_u32(packet + 8u, draft_gte_read_data(12u));
+            w_u32(packet + 20u, draft_gte_read_data(13u));
+            w_u32(packet + 32u, draft_gte_read_data(14u));
+            first_winding = (sint32)draft_gte_read_data(24u);
+            projected_address = projected_base + gouraud_quad_offset3;
+            draft_gte_write_data(12u, r_u32(projected_address + 0u));
+            sint16 third_uv = r_s16(gouraud_quad_uv + 8);
+            sint16 fourth_uv = r_s16(gouraud_quad_uv + 10);
+            w_u16(packet + 36, third_uv);
+            w_u16(packet + 48, fourth_uv);
+            draft_gte_command(0x1400006u);
+            sint32 first_depth = r_s32(depth_base + gouraud_quad_offset0);
+            sint32 second_depth = r_s32(depth_base + gouraud_quad_offset1);
+            sint32 third_depth = r_s32(depth_base + gouraud_quad_offset2);
+            sint32 fourth_depth = r_s32(depth_base + gouraud_quad_offset3);
+            gouraud_quad_depth = (first_depth + second_depth + third_depth + fourth_depth) >> 4;
+            second_winding = (sint32)draft_gte_read_data(24u);
+            sint8 two_sided = r_s8(face + 15);
+            if (gouraud_quad_depth <= 0 || second_winding > 0 && first_winding <= 0 && !two_sided)
+                goto LABEL_41;
+            gouraud_quad_bucket_delta = gouraud_quad_depth + r_u8(face + 11) - last_bucket;
+            bucket_index = (gouraud_quad_bucket_delta & (gouraud_quad_bucket_delta >> 31)) + last_bucket;
+            if (gouraud_quad_depth >= 320 || (sint32)(packet + 368u) >= (sint32)packet_end)
+            {
+                w_u32(packet + 44u, draft_gte_read_data(12u));
+                uint32 first_color = r_u32(face);
+                gouraud_quad_color1 = r_u32(face + 8);
+                gouraud_quad_color2 = r_u32(face + 12);
+                gouraud_quad_color3 = r_u32(face + 16);
+                w_u32(packet + 4, first_color);
+                w_u32(packet + 16, gouraud_quad_color1);
+                w_u32(packet + 28, gouraud_quad_color2);
+                w_u32(packet + 40, gouraud_quad_color3);
+                packet_bytes = 52;
             LABEL_40:
-                v87 = (uint32)(4 * v82 + v19);
-                --a5;
-                TM3_DRAFT_U32(v20) = ((v86 - 4) << 22) | TM3_DRAFT_I32(v87) & 0xFFFFFF;
-                TM3_DRAFT_I32(v87) = v20 & 0xFFFFFF;
-                v20 += v86;
+                ordering_slot = 4 * bucket_index + ordering_base;
+                --face_budget;
+                w_u32(packet, ((packet_bytes - 4u) << 22) | (r_u32(ordering_slot) & 0xFFFFFFu));
+                w_u32(ordering_slot, packet & 0xFFFFFF);
+                packet += packet_bytes;
                 goto LABEL_41;
             }
-            v143 = v19;
-            v144 = v21;
-            v145 = v45;
-            v146 = v46;
-            v147 = v58;
-            v148 = v59;
-            v149 = v60;
-            v150 = v61;
-            v20 = (int)sub_800115C4(v61, v46, (uint32)v20, (uint32)(4 * v82 + v19));
-            v63 = 24;
-            v19 = v143;
-            v21 = v144;
-            v46 = v146;
-            v58 = v147;
-            v59 = v148;
-            v60 = v149;
-            v61 = v150;
-            v45 = (sint32)(a4 - (uint32)v20) >> 6;
-            if (v45 > v145)
-                v45 = v145;
-            --a5;
+            packet = sub_800115C4(face, vertices, packet, 4 * bucket_index + ordering_base);
+            face_stride = 24;
+            sint32 packet_capacity = (sint32)(packet_end - packet) >> 6;
+            if (faces_left > packet_capacity)
+                faces_left = packet_capacity;
+            --face_budget;
         LABEL_41:
-            --v45;
-            v61 += v63;
-            if (v45 <= 0)
+            --faces_left;
+            face += face_stride;
+            if (faces_left <= 0)
                 goto LABEL_42;
         }
-        v63 = 16;
-        if (v62 == 44)
+        face_stride = 16;
+        if (primitive_code == 44)
         {
-            v90 = TM3_DRAFT_I8(v61 + 4);
-            v91 = TM3_DRAFT_I8(v61 + 5);
-            v92 = TM3_DRAFT_I8(v61 + 6);
-            v93 = TM3_DRAFT_I8(v61 + 7);
-            if (TM3_DRAFT_U8(v60 + v90) && TM3_DRAFT_U8(v60 + v91) && TM3_DRAFT_U8(v60 + v92) && TM3_DRAFT_U8(v60 + v93))
-                goto LABEL_41;
-            v94 = 4 * v90;
-            v95 = 4 * v91;
-            v96 = 4 * v92;
-            v97 = 4 * v93;
-            ida_AT = v58 + v94;
-            /* TODO GTE adapters */
-            tm3_draft_gte_write_data(12u, TM3_DRAFT_U32(ida_AT + 0u));
-            ida_AT = v58 + v95;
-            /* TODO GTE adapters */
-            tm3_draft_gte_write_data(13u, TM3_DRAFT_U32(ida_AT + 0u));
-            ida_AT = v58 + v96;
-            /* TODO GTE adapters */
-            tm3_draft_gte_write_data(14u, TM3_DRAFT_U32(ida_AT + 0u));
-            tm3_draft_gte_command(0x1400006u);
-            v101 = TM3_DRAFT_U32(v61 + 12) + v34;
-            if (!TM3_DRAFT_U8(v61 + 10))
-                goto LABEL_41;
-            v102 = TM3_DRAFT_U32(v101 + 4);
-            TM3_DRAFT_U32(v20 + 12) = TM3_DRAFT_U32(v101);
-            TM3_DRAFT_U32(v20 + 20) = v102;
-            /* TODO GTE adapters */
-            TM3_DRAFT_U32(v20 + 8u) = tm3_draft_gte_read_data(12u);
-            TM3_DRAFT_U32(v20 + 16u) = tm3_draft_gte_read_data(13u);
-            TM3_DRAFT_U32(v20 + 24u) = tm3_draft_gte_read_data(14u);
-            ida_V1 = tm3_draft_gte_read_data(24u);
-            ida_AT = v58 + v97;
-            /* TODO GTE adapters */
-            tm3_draft_gte_write_data(12u, TM3_DRAFT_U32(ida_AT + 0u));
-            LOWORD(v102) = TM3_DRAFT_U16(v101 + 10);
-            TM3_DRAFT_U16(v20 + 28) = TM3_DRAFT_U16(v101 + 8);
-            TM3_DRAFT_U16(v20 + 36) = v102;
-            /* TODO GTE adapters */
-            tm3_draft_gte_command(0x1400006u);
-            v105 = (sint32)((TM3_DRAFT_U32(v59 + v94) + TM3_DRAFT_U32(v59 + v95) + TM3_DRAFT_U32(v59 + v96) + TM3_DRAFT_U32(v59 + v97))) >> 4;
-            /* TODO GTE adapters */
-            ida_V0 = tm3_draft_gte_read_data(24u);
-            if (v105 <= 0 || ida_V0 > 0 && ida_V1 <= 0 && !TM3_DRAFT_U8(v61 + 9))
-                goto LABEL_41;
-            v107 = v105 + TM3_DRAFT_U8(v61 + 8) - v21;
-            v82 = (v107 & (v107 >> 31)) + v21;
-            if (v105 < 320 && (sint32)((uint32)v20 + 288u) < (sint32)a4)
+            flat_quad_index0 = r_s8(face + 4);
+            flat_quad_index1 = r_s8(face + 5);
+            flat_quad_index2 = r_s8(face + 6);
+            flat_quad_index3 = r_s8(face + 7);
             {
-                v143 = v19;
-                v144 = v21;
-                v145 = v45;
-                v146 = v46;
-                v147 = v58;
-                v148 = v59;
-                v149 = v60;
-                v150 = v61;
-                v20 = (int)sub_80011D5C((uint32)v61, v46, (uint32)v20, (uint32)(4 * v82 + v19));
-                v63 = 16;
-                v19 = v143;
-                v21 = v144;
-                v46 = v146;
-                v58 = v147;
-                v59 = v148;
-                v60 = v149;
-                v61 = v150;
-                v45 = (sint32)(a4 - (uint32)v20) >> 6;
-                if (v45 > v145)
-                    v45 = v145;
-                --a5;
+                sint8 first = r_s8(flags_base + flat_quad_index0);
+                sint8 second = r_s8(flags_base + flat_quad_index1);
+                if (first)
+                {
+                    sint8 third = r_s8(flags_base + flat_quad_index2);
+                    if (second)
+                    {
+                        sint8 fourth = r_s8(flags_base + flat_quad_index3);
+                        if (third && fourth)
+                            goto LABEL_41;
+                    }
+                }
+            }
+            flat_quad_offset0 = 4 * flat_quad_index0;
+            flat_quad_offset1 = 4 * flat_quad_index1;
+            flat_quad_offset2 = 4 * flat_quad_index2;
+            flat_quad_offset3 = 4 * flat_quad_index3;
+            projected_address = projected_base + flat_quad_offset0;
+            draft_gte_write_data(12u, r_u32(projected_address + 0u));
+            projected_address = projected_base + flat_quad_offset1;
+            draft_gte_write_data(13u, r_u32(projected_address + 0u));
+            projected_address = projected_base + flat_quad_offset2;
+            draft_gte_write_data(14u, r_u32(projected_address + 0u));
+            sint8 enabled = r_s8(face + 10);
+            flat_quad_uv = r_u32(face + 12) + uv_variant_offset;
+            draft_gte_command(0x1400006u);
+            if (!enabled)
+                goto LABEL_41;
+            uint32 first_uv = r_u32(flat_quad_uv);
+            flat_quad_uv_word1 = r_u32(flat_quad_uv + 4);
+            w_u32(packet + 12, first_uv);
+            w_u32(packet + 20, flat_quad_uv_word1);
+            w_u32(packet + 8u, draft_gte_read_data(12u));
+            w_u32(packet + 16u, draft_gte_read_data(13u));
+            w_u32(packet + 24u, draft_gte_read_data(14u));
+            first_winding = (sint32)draft_gte_read_data(24u);
+            projected_address = projected_base + flat_quad_offset3;
+            draft_gte_write_data(12u, r_u32(projected_address + 0u));
+            sint16 third_uv = r_s16(flat_quad_uv + 8);
+            sint16 fourth_uv = r_s16(flat_quad_uv + 10);
+            w_u16(packet + 28, third_uv);
+            w_u16(packet + 36, fourth_uv);
+            draft_gte_command(0x1400006u);
+            sint32 first_depth = r_s32(depth_base + flat_quad_offset0);
+            sint32 second_depth = r_s32(depth_base + flat_quad_offset1);
+            sint32 third_depth = r_s32(depth_base + flat_quad_offset2);
+            sint32 fourth_depth = r_s32(depth_base + flat_quad_offset3);
+            flat_quad_depth = (first_depth + second_depth + third_depth + fourth_depth) >> 4;
+            second_winding = (sint32)draft_gte_read_data(24u);
+            sint8 two_sided = r_s8(face + 9);
+            if (flat_quad_depth <= 0 || second_winding > 0 && first_winding <= 0 && !two_sided)
+                goto LABEL_41;
+            flat_quad_bucket_delta = flat_quad_depth + r_u8(face + 8) - last_bucket;
+            bucket_index = (flat_quad_bucket_delta & (flat_quad_bucket_delta >> 31)) + last_bucket;
+            if (flat_quad_depth < 320 && (sint32)(packet + 288u) < (sint32)packet_end)
+            {
+                packet = sub_80011D5C(face, vertices, packet, 4 * bucket_index + ordering_base);
+                face_stride = 16;
+                sint32 packet_capacity = (sint32)(packet_end - packet) >> 6;
+                if (faces_left > packet_capacity)
+                    faces_left = packet_capacity;
+                --face_budget;
                 goto LABEL_41;
             }
-            /* TODO GTE adapters */
-            TM3_DRAFT_U32(v20 + 32u) = tm3_draft_gte_read_data(12u);
-            TM3_DRAFT_U32(v20 + 4) = TM3_DRAFT_U32(v61);
-            v86 = 40;
+            w_u32(packet + 32u, draft_gte_read_data(12u));
+            w_u32(packet + 4, r_u32(face));
+            packet_bytes = 40;
         }
         else
         {
-            v63 = 24;
-            if (v62 == 52)
+            face_stride = 24;
+            if (primitive_code == 52)
             {
-                v108 = TM3_DRAFT_I8(v61 + 4);
-                v109 = TM3_DRAFT_I8(v61 + 5);
-                v110 = TM3_DRAFT_I8(v61 + 6);
-                if (TM3_DRAFT_U8(v60 + v108) && TM3_DRAFT_U8(v60 + v109) && TM3_DRAFT_U8(v60 + v110))
+                gouraud_triangle_index0 = r_s8(face + 4);
+                gouraud_triangle_index1 = r_s8(face + 5);
+                gouraud_triangle_index2 = r_s8(face + 6);
+                {
+                    sint8 first = r_s8(flags_base + gouraud_triangle_index0);
+                    sint8 second = r_s8(flags_base + gouraud_triangle_index1);
+                    if (first)
+                    {
+                        sint8 third = r_s8(flags_base + gouraud_triangle_index2);
+                        if (second && third)
+                            goto LABEL_41;
+                    }
+                }
+                gouraud_triangle_offset0 = 4 * gouraud_triangle_index0;
+                gouraud_triangle_offset1 = 4 * gouraud_triangle_index1;
+                gouraud_triangle_offset2 = 4 * gouraud_triangle_index2;
+                projected_address = projected_base + gouraud_triangle_offset0;
+                draft_gte_write_data(12u, r_u32(projected_address + 0u));
+                projected_address = projected_base + gouraud_triangle_offset1;
+                draft_gte_write_data(13u, r_u32(projected_address + 0u));
+                projected_address = projected_base + gouraud_triangle_offset2;
+                draft_gte_write_data(14u, r_u32(projected_address + 0u));
+                sint8 enabled = r_s8(face + 19);
+                gouraud_triangle_uv = r_u32(face + 20) + uv_variant_offset;
+                draft_gte_command(0x1400006u);
+                if (!enabled)
                     goto LABEL_41;
-                v111 = 4 * v108;
-                v112 = 4 * v109;
-                v113 = 4 * v110;
-                ida_AT = v58 + v111;
-                /* TODO GTE adapters */
-                tm3_draft_gte_write_data(12u, TM3_DRAFT_U32(ida_AT + 0u));
-                ida_AT = v58 + v112;
-                /* TODO GTE adapters */
-                tm3_draft_gte_write_data(13u, TM3_DRAFT_U32(ida_AT + 0u));
-                ida_AT = v58 + v113;
-                /* TODO GTE adapters */
-                tm3_draft_gte_write_data(14u, TM3_DRAFT_U32(ida_AT + 0u));
-                tm3_draft_gte_command(0x1400006u);
-                v117 = TM3_DRAFT_U32(v61 + 20) + v34;
-                if (!TM3_DRAFT_U8(v61 + 19))
+                uint32 first_uv = r_u32(gouraud_triangle_uv);
+                gouraud_triangle_uv_word1 = r_u32(gouraud_triangle_uv + 4);
+                w_u32(packet + 12, first_uv);
+                w_u32(packet + 24, gouraud_triangle_uv_word1);
+                w_u32(packet + 8u, draft_gte_read_data(12u));
+                w_u32(packet + 20u, draft_gte_read_data(13u));
+                w_u32(packet + 32u, draft_gte_read_data(14u));
+                first_winding = (sint32)draft_gte_read_data(24u);
+                w_u16(packet + 36, r_s16(gouraud_triangle_uv + 8));
+                sint32 first_depth = r_s32(depth_base + gouraud_triangle_offset0);
+                sint32 second_depth = r_s32(depth_base + gouraud_triangle_offset1);
+                sint32 third_depth = r_s32(depth_base + gouraud_triangle_offset2);
+                gouraud_triangle_depth = (2 * first_depth + second_depth + third_depth) >> 4;
+                sint8 two_sided = r_s8(face + 15);
+                if (gouraud_triangle_depth <= 0 || first_winding <= 0 && !two_sided)
                     goto LABEL_41;
-                v118 = TM3_DRAFT_U32(v117 + 4);
-                TM3_DRAFT_U32(v20 + 12) = TM3_DRAFT_U32(v117);
-                TM3_DRAFT_U32(v20 + 24) = v118;
-                /* TODO GTE adapters */
-                TM3_DRAFT_U32(v20 + 8u) = tm3_draft_gte_read_data(12u);
-                TM3_DRAFT_U32(v20 + 20u) = tm3_draft_gte_read_data(13u);
-                TM3_DRAFT_U32(v20 + 32u) = tm3_draft_gte_read_data(14u);
-                ida_V1 = tm3_draft_gte_read_data(24u);
-                TM3_DRAFT_U16(v20 + 36) = TM3_DRAFT_U16(v117 + 8);
-                v120 = (sint32)((2 * TM3_DRAFT_U32(v59 + v111) + TM3_DRAFT_U32(v59 + v112) + TM3_DRAFT_U32(v59 + v113))) >> 4;
-                if (v120 <= 0 || ida_V1 <= 0 && !TM3_DRAFT_U8(v61 + 15))
-                    goto LABEL_41;
-                v121 = v120 + TM3_DRAFT_U8(v61 + 11) - v21;
-                v82 = (v121 & (v121 >> 31)) + v21;
-                v122 = TM3_DRAFT_U32(v61 + 8);
-                v123 = TM3_DRAFT_U32(v61 + 12);
-                TM3_DRAFT_U32(v20 + 4) = TM3_DRAFT_U32(v61);
-                TM3_DRAFT_U32(v20 + 16) = v122;
-                TM3_DRAFT_U32(v20 + 28) = v123;
-                v86 = 40;
+                gouraud_triangle_bucket_delta = gouraud_triangle_depth + r_u8(face + 11) - last_bucket;
+                bucket_index = (gouraud_triangle_bucket_delta & (gouraud_triangle_bucket_delta >> 31)) + last_bucket;
+                uint32 first_color = r_u32(face);
+                gouraud_triangle_color1 = r_u32(face + 8);
+                gouraud_triangle_color2 = r_u32(face + 12);
+                w_u32(packet + 4, first_color);
+                w_u32(packet + 16, gouraud_triangle_color1);
+                w_u32(packet + 28, gouraud_triangle_color2);
+                packet_bytes = 40;
             }
             else
             {
-                v63 = 16;
-                v124 = TM3_DRAFT_I8(v61 + 4);
-                v125 = TM3_DRAFT_I8(v61 + 5);
-                v126 = TM3_DRAFT_I8(v61 + 6);
-                if (TM3_DRAFT_U8(v60 + v124) && TM3_DRAFT_U8(v60 + v125) && TM3_DRAFT_U8(v60 + v126))
+                face_stride = 16;
+                flat_triangle_index0 = r_s8(face + 4);
+                flat_triangle_index1 = r_s8(face + 5);
+                flat_triangle_index2 = r_s8(face + 6);
+                {
+                    sint8 first = r_s8(flags_base + flat_triangle_index0);
+                    sint8 second = r_s8(flags_base + flat_triangle_index1);
+                    if (first)
+                    {
+                        sint8 third = r_s8(flags_base + flat_triangle_index2);
+                        if (second && third)
+                            goto LABEL_41;
+                    }
+                }
+                flat_triangle_offset0 = 4 * flat_triangle_index0;
+                flat_triangle_offset1 = 4 * flat_triangle_index1;
+                flat_triangle_offset2 = 4 * flat_triangle_index2;
+                projected_address = projected_base + flat_triangle_offset0;
+                draft_gte_write_data(12u, r_u32(projected_address + 0u));
+                projected_address = projected_base + flat_triangle_offset1;
+                draft_gte_write_data(13u, r_u32(projected_address + 0u));
+                projected_address = projected_base + flat_triangle_offset2;
+                draft_gte_write_data(14u, r_u32(projected_address + 0u));
+                sint8 enabled = r_s8(face + 10);
+                flat_triangle_uv = r_u32(face + 12) + uv_variant_offset;
+                draft_gte_command(0x1400006u);
+                if (!enabled)
                     goto LABEL_41;
-                v127 = 4 * v124;
-                v128 = 4 * v125;
-                v129 = 4 * v126;
-                ida_AT = v58 + v127;
-                /* TODO GTE adapters */
-                tm3_draft_gte_write_data(12u, TM3_DRAFT_U32(ida_AT + 0u));
-                ida_AT = v58 + v128;
-                /* TODO GTE adapters */
-                tm3_draft_gte_write_data(13u, TM3_DRAFT_U32(ida_AT + 0u));
-                ida_AT = v58 + v129;
-                /* TODO GTE adapters */
-                tm3_draft_gte_write_data(14u, TM3_DRAFT_U32(ida_AT + 0u));
-                tm3_draft_gte_command(0x1400006u);
-                v133 = TM3_DRAFT_U32(v61 + 12) + v34;
-                if (!TM3_DRAFT_U8(v61 + 10))
+                uint32 first_uv = r_u32(flat_triangle_uv);
+                flat_triangle_uv_word1 = r_u32(flat_triangle_uv + 4);
+                w_u32(packet + 12, first_uv);
+                w_u32(packet + 20, flat_triangle_uv_word1);
+                w_u32(packet + 8u, draft_gte_read_data(12u));
+                w_u32(packet + 16u, draft_gte_read_data(13u));
+                w_u32(packet + 24u, draft_gte_read_data(14u));
+                first_winding = (sint32)draft_gte_read_data(24u);
+                w_u16(packet + 28, r_s16(flat_triangle_uv + 8));
+                sint32 first_depth = r_s32(depth_base + flat_triangle_offset0);
+                sint32 second_depth = r_s32(depth_base + flat_triangle_offset1);
+                sint32 third_depth = r_s32(depth_base + flat_triangle_offset2);
+                flat_triangle_depth = (2 * first_depth + second_depth + third_depth) >> 4;
+                sint8 two_sided = r_s8(face + 9);
+                if (flat_triangle_depth <= 0 || first_winding <= 0 && !two_sided)
                     goto LABEL_41;
-                v134 = TM3_DRAFT_U32(v133 + 4);
-                TM3_DRAFT_U32(v20 + 12) = TM3_DRAFT_U32(v133);
-                TM3_DRAFT_U32(v20 + 20) = v134;
-                /* TODO GTE adapters */
-                TM3_DRAFT_U32(v20 + 8u) = tm3_draft_gte_read_data(12u);
-                TM3_DRAFT_U32(v20 + 16u) = tm3_draft_gte_read_data(13u);
-                TM3_DRAFT_U32(v20 + 24u) = tm3_draft_gte_read_data(14u);
-                ida_V1 = tm3_draft_gte_read_data(24u);
-                TM3_DRAFT_U16(v20 + 28) = TM3_DRAFT_U16(v133 + 8);
-                v136 = (sint32)((2 * TM3_DRAFT_U32(v59 + v127) + TM3_DRAFT_U32(v59 + v128) + TM3_DRAFT_U32(v59 + v129))) >> 4;
-                if (v136 <= 0 || ida_V1 <= 0 && !TM3_DRAFT_U8(v61 + 9))
-                    goto LABEL_41;
-                v137 = v136 + TM3_DRAFT_U8(v61 + 8) - v21;
-                v82 = (v137 & (v137 >> 31)) + v21;
-                TM3_DRAFT_U32(v20 + 4) = TM3_DRAFT_U32(v61);
-                v86 = 32;
+                flat_triangle_bucket_delta = flat_triangle_depth + r_u8(face + 8) - last_bucket;
+                bucket_index = (flat_triangle_bucket_delta & (flat_triangle_bucket_delta >> 31)) + last_bucket;
+                w_u32(packet + 4, r_u32(face));
+                packet_bytes = 32;
             }
         }
         goto LABEL_40;
     }
-    return a5;
+    return (uint32)face_budget;
 }
 
 /* Unverified decompiler-derived draft */
-uint32 sub_800115C4(uint32 a1, uint32 a2, uint32 a3, uint32 a4)
+uint32 sub_800115C4(uint32 face, uint32 vertices, uint32 packet, uint32 ordering_slot)
 {
-    uint32 indices[4], points[4], i, j, uv, record, table, packet;
-    const uint32 midpoints[5] = {0x1F8002ACu, 0x1F8002B4u, 0x1F8002BCu, 0x1F8002C4u, 0x1F8002CCu};
-    const uint32 pairs[5][2] = {{0u, 1u}, {2u, 3u}, {4u, 5u}, {0u, 2u}, {1u, 3u}};
-    const uint32 scratch = 0x1F8002D4u;
-    FUNCTION_MARKER(0x800115C4u, "SCUS_942.49");
-    for (i = 0u; i < 4u; ++i)
+    FUNCTION_MARKER(0x800115C4, "SCUS_942.49");
+    uint32 indices[4];
+    for (uint32 index = 0; index < 4; ++index)
+        indices[index] = r_u8(face + 4 + index);
+    uint32 first = vertices + 8 * indices[0];
+    uint32 second = vertices + 8 * indices[1];
+    uint32 third = vertices + 8 * indices[2];
+    uint32 fourth = vertices + 8 * indices[3];
+    sint32 first_x = r_s16(first);
+    sint32 second_x = r_s16(second);
+    sint32 first_y = r_s16(first + 2);
+    sint32 first_z = r_s16(first + 4);
+    sint32 second_z = r_s16(second + 4);
+    sint32 ab_x = (first_x + second_x) / 2;
+    sint32 second_y = r_s16(second + 2);
+    w_u16(0x1F8002AC, ab_x);
+    sint32 ab_y = (first_y + second_y) / 2;
+    sint32 ab_z = (first_z + second_z) / 2;
+    w_u16(0x1F8002AE, ab_y);
+    w_u16(0x1F8002B0, ab_z);
+    sint32 third_x = r_s16(third);
+    sint32 fourth_x = r_s16(fourth);
+    sint32 fourth_y = r_s16(fourth + 2);
+    sint32 third_z = r_s16(third + 4);
+    sint32 fourth_z = r_s16(fourth + 4);
+    sint32 third_y = r_s16(third + 2);
+    w_u16(0x1F8002B4, (third_x + fourth_x) / 2);
+    w_u16(0x1F8002B6, (third_y + fourth_y) / 2);
+    w_u16(0x1F8002B8, (third_z + fourth_z) / 2);
+    sint32 opposite_x = r_s16(0x1F8002B4);
+    w_u16(0x1F8002BC, (ab_x + opposite_x) / 2);
+    sint32 opposite_y = r_s16(0x1F8002B6);
+    w_u16(0x1F8002BE, (ab_y + opposite_y) / 2);
+    sint32 opposite_z = r_s16(0x1F8002B8);
+    w_u16(0x1F8002C0, (ab_z + opposite_z) / 2);
+    for (uint32 index = 0; index < 6; ++index)
+        draft_gte_write_data(index, r_u32(0x1F8002AC + 4 * index));
+    draft_gte_command(0x280030);
+    first_x = r_s16(first);
+    third_x = r_s16(third);
+    third_y = r_s16(third + 2);
+    first_z = r_s16(first + 4);
+    third_z = r_s16(third + 4);
+    first_y = r_s16(first + 2);
+    w_u16(0x1F8002C4, (first_x + third_x) / 2);
+    w_u16(0x1F8002C6, (first_y + third_y) / 2);
+    w_u16(0x1F8002C8, (first_z + third_z) / 2);
+    second_x = r_s16(second);
+    fourth_x = r_s16(fourth);
+    fourth_y = r_s16(fourth + 2);
+    second_z = r_s16(second + 4);
+    fourth_z = r_s16(fourth + 4);
+    second_y = r_s16(second + 2);
+    w_u16(0x1F8002CC, (second_x + fourth_x) / 2);
+    w_u16(0x1F8002CE, (second_y + fourth_y) / 2);
+    w_u16(0x1F8002D0, (second_z + fourth_z) / 2);
+    w_u32(0x1F800304, draft_gte_read_data(12));
+    w_u32(0x1F800310, draft_gte_read_data(13));
+    w_u32(0x1F80031C, draft_gte_read_data(14));
+    /* Retain the center vector in GTE inputs 4 and 5 for the second RTPT */
+    for (uint32 index = 0; index < 4; ++index)
+        draft_gte_write_data(index, r_u32(0x1F8002C4 + 4 * index));
+    draft_gte_command(0x280030);
+    uint32 first_screen = r_u32(0x1F800000 + 4 * indices[0]);
+    uint32 uv = r_u32(face + 20);
+    w_u32(0x1F8002D4, first_screen);
+    for (uint32 index = 1; index < 4; ++index)
+        w_u32(0x1F8002D4 + 12 * index, r_u32(0x1F800000 + 4 * indices[index]));
+    w_u32(0x1F800328, draft_gte_read_data(12));
+    w_u32(0x1F800334, draft_gte_read_data(13));
+    w_u16(0x1F8002D8, r_u16(uv));
+    w_u16(0x1F8002E4, r_u16(uv + 4));
+    uint32 u0 = r_u8(0x1F8002D8);
+    uint32 u1 = r_u8(0x1F8002E4);
+    uint32 third_uv = r_u16(uv + 8);
+    w_u16(0x1F8002F0, third_uv);
+    uint32 fourth_uv = r_u16(uv + 10);
+    uint32 v0 = r_u8(0x1F8002D9);
+    uint32 v1 = r_u8(0x1F8002E5);
+    w_u8(0x1F800308, (u0 + u1) >> 1);
+    uint32 u2 = r_u8(0x1F8002F0);
+    u0 = r_u8(0x1F8002D8);
+    w_u8(0x1F800309, (v0 + v1) >> 1);
+    uint32 v2 = r_u8(0x1F8002F1);
+    w_u16(0x1F8002FC, fourth_uv);
+    v0 = r_u8(0x1F8002D9);
+    w_u8(0x1F80032C, (u0 + u2) >> 1);
+    uint32 u3 = r_u8(0x1F8002FC);
+    u2 = r_u8(0x1F8002F0);
+    w_u8(0x1F80032D, (v0 + v2) >> 1);
+    v2 = r_u8(0x1F8002F1);
+    uint32 v3 = r_u8(0x1F8002FD);
+    w_u8(0x1F800314, (u2 + u3) >> 1);
+    uint32 ab_u = r_u8(0x1F800308);
+    uint32 cd_v = (v2 + v3) >> 1;
+    uint32 cd_u = r_u8(0x1F800314);
+    w_u8(0x1F800315, cd_v);
+    uint32 ab_v = r_u8(0x1F800309);
+    w_u8(0x1F800320, (ab_u + cd_u) >> 1);
+    u3 = r_u8(0x1F8002FC);
+    u1 = r_u8(0x1F8002E4);
+    w_u8(0x1F800321, (ab_v + cd_v) >> 1);
+    w_u8(0x1F800338, (u1 + u3) >> 1);
+    v1 = r_u8(0x1F8002E5);
+    v3 = r_u8(0x1F8002FD);
+    w_u8(0x1F800339, (v1 + v3) >> 1);
+    w_u32(0x1F8002DC, r_u32(face));
+    uint32 second_color = r_u32(face + 8);
+    uint32 red0 = r_u8(0x1F8002DC);
+    w_u32(0x1F8002E8, second_color);
+    uint32 red1 = r_u8(0x1F8002E8);
+    uint32 third_color = r_u32(face + 12);
+    w_u32(0x1F8002F4, third_color);
+    uint32 fourth_color = r_u32(face + 16);
+    uint32 green0 = r_u8(0x1F8002DD);
+    uint32 green1 = r_u8(0x1F8002E9);
+    w_u8(0x1F80030C, (red0 + red1) >> 1);
+    uint32 blue0 = r_u8(0x1F8002DE);
+    uint32 blue1 = r_u8(0x1F8002EA);
+    w_u8(0x1F80030D, (green0 + green1) >> 1);
+    uint32 red2 = r_u8(0x1F8002F4);
+    w_u32(0x1F800300, fourth_color);
+    uint32 red3 = r_u8(0x1F800300);
+    w_u8(0x1F80030E, (blue0 + blue1) >> 1);
+    uint32 green2 = r_u8(0x1F8002F5);
+    uint32 green3 = r_u8(0x1F800301);
+    w_u8(0x1F800318, (red2 + red3) >> 1);
+    uint32 blue2 = r_u8(0x1F8002F6);
+    uint32 blue3 = r_u8(0x1F800302);
+    w_u8(0x1F800319, (green2 + green3) >> 1);
+    uint32 ab_red = r_u8(0x1F80030C);
+    uint32 cd_red = r_u8(0x1F800318);
+    w_u8(0x1F80031A, (blue2 + blue3) >> 1);
+    uint32 ab_green = r_u8(0x1F80030D);
+    uint32 cd_green = r_u8(0x1F800319);
+    w_u8(0x1F800324, (ab_red + cd_red) >> 1);
+    w_u8(0x1F800325, (ab_green + cd_green) >> 1);
+    uint32 ab_blue = r_u8(0x1F80030E);
+    uint32 cd_blue = r_u8(0x1F80031A);
+    red2 = r_u8(0x1F8002F4);
+    red0 = r_u8(0x1F8002DC);
+    w_u8(0x1F800326, (ab_blue + cd_blue) >> 1);
+    green0 = r_u8(0x1F8002DD);
+    green2 = r_u8(0x1F8002F5);
+    w_u8(0x1F800330, (red0 + red2) >> 1);
+    blue0 = r_u8(0x1F8002DE);
+    blue2 = r_u8(0x1F8002F6);
+    w_u8(0x1F800331, (green0 + green2) >> 1);
+    red1 = r_u8(0x1F8002E8);
+    red3 = r_u8(0x1F800300);
+    w_u8(0x1F800332, (blue0 + blue2) >> 1);
+    green1 = r_u8(0x1F8002E9);
+    green3 = r_u8(0x1F800301);
+    w_u8(0x1F80033C, (red1 + red3) >> 1);
+    blue1 = r_u8(0x1F8002EA);
+    blue3 = r_u8(0x1F800302);
+    w_u8(0x1F80033D, (green1 + green3) >> 1);
+    w_u8(0x1F80033E, (blue1 + blue3) >> 1);
+    for (uint32 index = 0; index < 4; ++index)
     {
-        indices[i] = TM3_DRAFT_U8(a1 + 4u + i);
-        points[i] = a2 + 8u * indices[i];
+        uint32 table = 0x8007BC04 + 16 * index;
+        uint32 indices0 = r_u32(table);
+        uint32 indices2 = r_u32(table + 8);
+        uint32 indices3 = r_u32(table + 12);
+        uint32 indices1 = r_u32(table + 4);
+        uint32 records[4] = {0x1F8002D4 + 12 * indices0, 0x1F8002D4 + 12 * indices1, 0x1F8002D4 + 12 * indices2, 0x1F8002D4 + 12 * indices3};
+        for (uint32 vertex = 0; vertex < 4; ++vertex)
+            w_u16(packet + 12 + 12 * vertex, r_u16(records[vertex] + 4));
+        for (uint32 vertex = 0; vertex < 4; ++vertex)
+            w_u32(packet + 8 + 12 * vertex, r_u32(records[vertex]));
+        for (uint32 vertex = 0; vertex < 3; ++vertex)
+            w_u32(packet + 4 + 12 * vertex, r_u32(records[vertex] + 8));
+        uint32 last_color = r_u32(records[3] + 8);
+        w_u8(packet + 7, 0x3C);
+        w_u32(packet + 40, last_color);
+        w_u16(packet + 26, r_u16(uv + 6));
+        w_u16(packet + 14, r_u16(uv + 2));
+        uint32 previous = r_u32(ordering_slot);
+        w_u32(packet, (previous & 0xFFFFFF) | 0x0C000000);
+        w_u32(ordering_slot, packet & 0xFFFFFF);
+        packet += 52;
     }
-    for (i = 0u; i < 3u; ++i)
+    for (uint32 index = 0; index < 4; ++index)
     {
-        uint32 left = i == 2u ? midpoints[0] : points[pairs[i][0]];
-        uint32 right = i == 2u ? midpoints[1] : points[pairs[i][1]];
-        for (j = 0u; j < 3u; ++j)
-            TM3_DRAFT_U16(midpoints[i] + 2u * j) = (TM3_DRAFT_I16(left + 2u * j) + TM3_DRAFT_I16(right + 2u * j)) / 2;
-    }
-    for (i = 0u; i < 6u; ++i)
-        tm3_draft_gte_write_data(i, TM3_DRAFT_U32(midpoints[0] + 4u * i));
-    tm3_draft_gte_command(0x280030u);
-    for (i = 3u; i < 5u; ++i)
-        for (j = 0u; j < 3u; ++j)
-            TM3_DRAFT_U16(midpoints[i] + 2u * j) = (TM3_DRAFT_I16(points[pairs[i][0]] + 2u * j) + TM3_DRAFT_I16(points[pairs[i][1]] + 2u * j)) / 2;
-    for (i = 0u; i < 3u; ++i)
-        TM3_DRAFT_U32(scratch + 12u * (i + 4u)) = tm3_draft_gte_read_data(12u + i);
-    /* The original second RTPT keeps the third input vector from the first command */
-    for (i = 0u; i < 4u; ++i)
-        tm3_draft_gte_write_data(i, TM3_DRAFT_U32(midpoints[3] + 4u * i));
-    tm3_draft_gte_command(0x280030u);
-    for (i = 0u; i < 4u; ++i)
-        TM3_DRAFT_U32(scratch + 12u * i) = TM3_DRAFT_U32(0x1F800000u + 4u * indices[i]);
-    TM3_DRAFT_U32(scratch + 12u * 7u) = tm3_draft_gte_read_data(12u);
-    TM3_DRAFT_U32(scratch + 12u * 8u) = tm3_draft_gte_read_data(13u);
-    uv = TM3_DRAFT_U32(a1 + 20u);
-    TM3_DRAFT_U16(scratch + 4u) = TM3_DRAFT_U16(uv);
-    TM3_DRAFT_U16(scratch + 16u) = TM3_DRAFT_U16(uv + 4u);
-    TM3_DRAFT_U16(scratch + 28u) = TM3_DRAFT_U16(uv + 8u);
-    TM3_DRAFT_U16(scratch + 40u) = TM3_DRAFT_U16(uv + 10u);
-    TM3_DRAFT_U32(scratch + 8u) = TM3_DRAFT_U32(a1);
-    TM3_DRAFT_U32(scratch + 20u) = TM3_DRAFT_U32(a1 + 8u);
-    TM3_DRAFT_U32(scratch + 32u) = TM3_DRAFT_U32(a1 + 12u);
-    TM3_DRAFT_U32(scratch + 44u) = TM3_DRAFT_U32(a1 + 16u);
-    for (i = 0u; i < 5u; ++i)
-    {
-        uint32 left = scratch + 12u * pairs[i][0];
-        uint32 right = scratch + 12u * pairs[i][1];
-        record = scratch + 12u * (i + 4u);
-        for (j = 0u; j < 2u; ++j)
-            TM3_DRAFT_U8(record + 4u + j) = (TM3_DRAFT_U8(left + 4u + j) + TM3_DRAFT_U8(right + 4u + j)) >> 1;
-        for (j = 0u; j < 3u; ++j)
-            TM3_DRAFT_U8(record + 8u + j) = (TM3_DRAFT_U8(left + 8u + j) + TM3_DRAFT_U8(right + 8u + j)) >> 1;
-    }
-    packet = a3;
-    for (i = 0u; i < 8u; ++i)
-    {
-        uint32 vertices = i < 4u ? 4u : 3u;
-        table = i < 4u ? 0x8007BC04u + i * 16u : 0x8007BC44u + (i - 4u) * 12u;
-        for (j = 0u; j < vertices; ++j)
-        {
-            record = scratch + 12u * TM3_DRAFT_U32(table + 4u * j);
-            TM3_DRAFT_U16(packet + 12u + 12u * j) = TM3_DRAFT_U16(record + 4u);
-            TM3_DRAFT_U32(packet + 8u + 12u * j) = TM3_DRAFT_U32(record);
-            TM3_DRAFT_U32(packet + 4u + 12u * j) = TM3_DRAFT_U32(record + 8u);
-        }
-        TM3_DRAFT_U8(packet + 7u) = i < 4u ? 0x3Cu : 0x34u;
-        TM3_DRAFT_U16(packet + 26u) = TM3_DRAFT_U16(uv + 6u);
-        TM3_DRAFT_U16(packet + 14u) = TM3_DRAFT_U16(uv + 2u);
-        TM3_DRAFT_U32(packet) = (TM3_DRAFT_U32(a4) & 0xFFFFFFu) | (i < 4u ? 0x0C000000u : 0x09000000u);
-        TM3_DRAFT_U32(a4) = packet & 0xFFFFFFu;
-        packet += i < 4u ? 52u : 40u;
+        uint32 table = 0x8007BC44 + 12 * index;
+        uint32 indices0 = r_u32(table);
+        uint32 indices2 = r_u32(table + 8);
+        uint32 indices1 = r_u32(table + 4);
+        uint32 records[3] = {0x1F8002D4 + 12 * indices0, 0x1F8002D4 + 12 * indices1, 0x1F8002D4 + 12 * indices2};
+        for (uint32 vertex = 0; vertex < 3; ++vertex)
+            w_u16(packet + 12 + 12 * vertex, r_u16(records[vertex] + 4));
+        for (uint32 vertex = 0; vertex < 3; ++vertex)
+            w_u32(packet + 8 + 12 * vertex, r_u32(records[vertex]));
+        for (uint32 vertex = 0; vertex < 2; ++vertex)
+            w_u32(packet + 4 + 12 * vertex, r_u32(records[vertex] + 8));
+        uint32 last_color = r_u32(records[2] + 8);
+        w_u8(packet + 7, 0x34);
+        w_u32(packet + 28, last_color);
+        w_u16(packet + 26, r_u16(uv + 6));
+        w_u16(packet + 14, r_u16(uv + 2));
+        uint32 previous = r_u32(ordering_slot);
+        w_u32(packet, (previous & 0xFFFFFF) | 0x09000000);
+        w_u32(ordering_slot, packet & 0xFFFFFF);
+        packet += 40;
     }
     return packet;
 }
 
 /* Unverified decompiler-derived draft */
-uint32 sub_800254A0(uint32 a1, uint32 a2, uint32 a3, uint32 a4, uint32 a5)
+void sub_800254A0(uint32 object, uint32 ordering_table, uint32 *cursor, uint32 end, uint32 view)
 {
-    FUNCTION_MARKER(0x800254A0u, "SCUS_942.49");
-    /* TODO Original signed wrap, guest pointers and unresolved ABI effects remain unverified */
-
-    sint32 ida_A0, ida_A1, ida_A2, ida_S0, ida_T0, ida_V0, ida_V1; /* TODO Explicit adapter values */
-    int v16;
-    int result;
-    int v19;
-    int v20;
-    sint32 v22;
-    int v23;
-    int v24;
-    int v27;
-    sint16 v28;
-    int v29;
-    int v31;
-    uint32 v32;
-    uint32 v33;
-    int v34;
-    int v35;
-    int v36;
-    int v37;
-    uint32 v38;
-    int v39;
-    int v40;
-    int v41;
-    int v42;
-    int v43;
-    int v44;
-    int v45;
-    int v46;
-    int v47;
-    unsigned int v48;
-    unsigned int v49;
-    unsigned int v50;
-    unsigned int v51;
-    int v52;
-    uint32 v53;
-    int v54;
-    int v63;
-    uint8 v64;
-    int v65;
-    int v66;
-    uint32 v67;
-    uint32 v68;
-    sint32 scale_vector[4];
-    uint32 scalar_result;
-    v16 = (sint32)(0x800D1DC0u + 108u * (uint32)dword_80089828);
-    if (TM3_DRAFT_U32(v16 + 100) || (result = TM3_DRAFT_U32(v16 + 104), result != a1))
+    FUNCTION_MARKER(0x800254A0, "SCUS_942.49");
+    uint32 viewer = r_u32(0x80089828);
+    uint32 camera = 0x800D1DC0 + 108 * viewer;
+    if (r_u32(camera + 100) == 0 && r_u32(camera + 104) == object)
+        return;
+    if (r_u32(object + 64) != 0 && r_u32(object + 4100) == 0 && r_u32(camera + 104) != object)
+        return;
+    uint32 x = r_u32(object + 1556);
+    uint32 y = r_u32(object + 1560);
+    uint32 z = r_u32(object + 1564);
+    w_u16(0x1F800000, x);
+    w_u16(0x1F800002, y);
+    w_u16(0x1F800004, z);
+    xport_gte_write_data(0, r_u32(0x1F800000));
+    xport_gte_write_data(1, r_u32(0x1F800004));
+    xport_gte_execute(0x480012);
+    sint32 camera_depth = (sint32)xport_gte_read_data(27);
+    if (camera_depth <= 0)
+        return;
+    uint32 bucket_word = 4 * (camera_depth >> 4) - 96;
+    if ((sint32)bucket_word < 0)
+        bucket_word = 0;
+    else
     {
-        result = a1 + 1556;
-        if (!TM3_DRAFT_U32(a1 + 64) || (result = a1 + 1556, TM3_DRAFT_U32(a1 + 4100)) || (result = a1 + 1556, TM3_DRAFT_U32(v16 + 104) == a1))
+        sint32 limit = r_s32(0x80089DD0);
+        if ((sint32)bucket_word >= limit)
+            bucket_word = (uint32)limit - 1;
+    }
+    if (r_s16(object + 4118) != 0)
+    {
+        xport_gte_write_data(0, r_u32(object + 4112));
+        xport_gte_write_data(1, r_u32(object + 4116));
+        xport_gte_execute(0x480012);
+        sint32 first_depth = (sint32)xport_gte_read_data(27);
+        sint32 offset_x = r_s16(object + 1540);
+        sint32 point_x = r_s16(object + 4112);
+        sint32 offset_y = r_s16(object + 1546);
+        sint32 point_y = r_s16(object + 4114);
+        sint32 offset_z = r_s16(object + 1552);
+        sint32 point_z = r_s16(object + 4116);
+        w_u16(0x1F800002, point_y + offset_y / 64);
+        w_u16(0x1F800004, point_z + offset_z / 64);
+        w_u16(0x1F800000, point_x + offset_x / 64);
+        xport_gte_write_data(0, r_u32(0x1F800000));
+        xport_gte_write_data(1, r_u32(0x1F800004));
+        xport_gte_execute(0x480012);
+        sint32 second_depth = (sint32)xport_gte_read_data(27);
+        uint32 sprite_bucket = bucket_word;
+        if (first_depth < second_depth)
         {
-            v19 = TM3_DRAFT_U32(result + 4);
-            v20 = TM3_DRAFT_U32(result + 8);
-            result = 528482304;
-            TM3_DRAFT_U16(0x1f800000u) = TM3_DRAFT_U32(a1 + 1556);
-            TM3_DRAFT_U16(0x1f800002u) = v19;
-            TM3_DRAFT_U16(0x1f800004u) = v20;
-            /* TODO GTE adapters */
-            tm3_draft_gte_write_data(0u, TM3_DRAFT_U32(0x1f800000u));
-            tm3_draft_gte_write_data(1u, TM3_DRAFT_U32(0x1f800004u));
-            tm3_draft_gte_command(0x480012u);
-            ida_S0 = tm3_draft_gte_read_data(27u);
-            v22 = ida_S0 <= 0;
-            v23 = ida_S0 >> 4;
-            if (!v22)
-            {
-                v24 = 4 * v23 - 96;
-                if (v24 >= 0)
-                {
-                    if (v24 >= dword_80089DD0)
-                        v24 = dword_80089DD0 - 1;
-                }
-                else
-                {
-                    v24 = 0;
-                }
-                ida_V0 = a1 + 4112;
-                if (TM3_DRAFT_U16(a1 + 4118))
-                {
-                    /* TODO GTE adapters */
-                    tm3_draft_gte_write_data(0u, TM3_DRAFT_U32(a1 + 4112u));
-                    tm3_draft_gte_write_data(1u, TM3_DRAFT_U32(a1 + 4116u));
-                    tm3_draft_gte_command(0x480012u);
-                    ida_T0 = tm3_draft_gte_read_data(27u);
-                    v27 = TM3_DRAFT_I16(a1 + 4112) + TM3_DRAFT_I16(a1 + 1540) / 64;
-                    v28 = TM3_DRAFT_U16(a1 + 4116);
-                    v29 = TM3_DRAFT_I16(a1 + 1552);
-                    TM3_DRAFT_U16(0x1f800002u) = TM3_DRAFT_U16(a1 + 4114) + TM3_DRAFT_I16(a1 + 1546) / 64;
-                    TM3_DRAFT_U16(0x1f800004u) = v28 + v29 / 64;
-                    TM3_DRAFT_U16(0x1f800000u) = v27;
-                    /* TODO GTE adapters */
-                    tm3_draft_gte_write_data(0u, TM3_DRAFT_U32(0x1f800000u));
-                    tm3_draft_gte_write_data(1u, TM3_DRAFT_U32(0x1f800004u));
-                    tm3_draft_gte_command(0x480012u);
-                    ida_V1 = tm3_draft_gte_read_data(27u);
-                    v22 = ida_T0 >= ida_V1;
-                    v31 = v24;
-                    if (!v22)
-                    {
-                        v31 = v24 + 1;
-                        if (v24 + 1 >= dword_80089DD0)
-                            v31 = dword_80089DD0 - 1;
-                    }
-                    sub_8002A47C(a1 + 4112, TM3_DRAFT_I16(dword_80089D14 + 698) / 4, TM3_DRAFT_I16(dword_80089D14 + 700) / 4, 4210752, TM3_DRAFT_U32(dword_80089D14 + 704), a2 + 4 * v31, (int)a3, 1, a4);
-                }
-                v32 = (uint32)(a2 + 4 * v24);
-                v33 = 0x800D1DF0u + 108u * (uint32)dword_80089828;
-                v34 = TM3_DRAFT_U32(a1 + 1560) - TM3_DRAFT_U32(v33 + (1) * 4u);
-                v35 = TM3_DRAFT_U32(a1 + 1564) - TM3_DRAFT_U32(v33 + (2) * 4u);
-                TM3_DRAFT_U32(0x1f800000u) = TM3_DRAFT_U32(a1 + 1556) - TM3_DRAFT_U32(v33);
-                TM3_DRAFT_U32(0x1f800004u) = v34;
-                TM3_DRAFT_U32(0x1f800008u) = v35;
-                v36 = sub_80015764(TM3_DRAFT_U32(0x1f800000u), v34, v35);
-                v37 = 0;
-                if (v36 >= 2048)
-                {
-                    v37 = 2;
-                    if (v36 < 0x2000)
-                        v37 = 1;
-                }
-                sub_8005B8D4();
-                if (TM3_DRAFT_U32(a1 + 4072))
-                {
-                    v40 = TM3_DRAFT_U32(a1 + 1540);
-                    v41 = TM3_DRAFT_U32(a1 + 1544);
-                    TM3_DRAFT_U32(0x1f800080u) = TM3_DRAFT_U32(a1 + 1536);
-                    TM3_DRAFT_U32(0x1f800084u) = v40;
-                    TM3_DRAFT_U32(0x1f800088u) = v41;
-                    v42 = TM3_DRAFT_U32(a1 + 1552);
-                    v43 = TM3_DRAFT_U32(a1 + 1556);
-                    TM3_DRAFT_U32(0x1f80008cu) = TM3_DRAFT_U32(a1 + 1548);
-                    TM3_DRAFT_U32(0x1f800090u) = v42;
-                    TM3_DRAFT_U32(0x1f800094u) = v43;
-                    v44 = TM3_DRAFT_U32(a1 + 1564);
-                    TM3_DRAFT_U32(0x1f800098u) = TM3_DRAFT_U32(a1 + 1560);
-                    TM3_DRAFT_U32(0x1f80009cu) = v44;
-                    uint32 phase = TM3_DRAFT_U32(a1 + 4072u) - 6u;
-                    uint32 magnitude = (sint32)phase < 0 ? 0u - phase : phase;
-                    sint32 scaled_phase = (sint32)(magnitude << 12);
-                    sint64 division_product = (sint64)scaled_phase * 0x2AAAAAAB;
-                    scale_vector[0] = (sint32)(division_product >> 32) - (scaled_phase >> 31);
-                    scale_vector[1] = scale_vector[0];
-                    scale_vector[2] = scale_vector[0];
-                    sub_8005BBE4((uint32)0x1F800080, TM3_DRAFT_LOCAL_ADDRESS(scale_vector, sizeof(scale_vector)));
-                    v38 = (uint32)a5;
-                    v39 = 528482432;
-                }
-                else
-                {
-                    v38 = (uint32)a5;
-                    v39 = a1 + 1536;
-                }
-                sub_8005B614(v38, (uint32)v39, (uint32)0x1F800080);
-                v45 = 0;
-                v46 = 3;
-                v47 = a1 + 336;
-                do
-                {
-                    v48 = TM3_DRAFT_I16(v47 + 1604);
-                    v49 = TM3_DRAFT_I16(v47 + 1608);
-                    v47 -= 112;
-                    --v46;
-                    v45 += sub_80012388(v48, v49);
-                } while (v46 >= 0);
-                v50 = (uint32)(((uint64)((uint32)v45 * 255u) * 0x88888889u) >> 32) >> 5;
-                v50 = ((v50 << 11) + 2048u) >> 12;
-                v51 = v50 + ((TM3_DRAFT_U32(a1 + 60) * v50 + 2048) >> 12);
-                if (v51 >= 0x20)
-                {
-                    if (v51 >= 0x8D)
-                        v51 = 140;
-                }
-                else
-                {
-                    v51 = 32;
-                }
-                v52 = TM3_DRAFT_U32(a1 + 4100);
-                TM3_DRAFT_U32(a1 + 56) = v51;
-                if (v52)
-                {
-                    if (TM3_DRAFT_U32(a1 + 64) && TM3_DRAFT_U32(0x800D1DC0u + 108u * (uint32)dword_80089828 + 104u) != a1)
-                        v53 = 0x80024DF0u;
-                    else
-                        v53 = 0x80024648u;
-                }
-                else
-                {
-                    v53 = 0x80023F94u;
-                }
-                if (v37 == 2)
-                {
-                    scalar_result = tm3_draft_indirect(v53, 6u, TM3_DRAFT_U32(a1 + 44), v32, a3, a4, a1, (uint32)v37);
-                }
-                else
-                {
-                    sub_8005B240(0x1F800000u, 0x1F800000u);
-                    sub_8005C5B4((uint32)(a1 + 1536), 528482312);
-                    ida_V1 = TM3_DRAFT_U32(0x1f800008u);
-                    ida_A0 = TM3_DRAFT_U32(0x1f80000cu);
-                    ida_A1 = TM3_DRAFT_U32(0x1f800010u);
-                    ida_A2 = TM3_DRAFT_U32(0x1f800014u);
-                    ida_V0 = TM3_DRAFT_U32(0x1f800018u);
-                    /* TODO GTE adapters */
-                    tm3_draft_gte_write_control(0u, ida_V1);
-                    tm3_draft_gte_write_control(1u, ida_A0);
-                    tm3_draft_gte_write_control(2u, ida_A1);
-                    tm3_draft_gte_write_control(3u, ida_A2);
-                    tm3_draft_gte_write_control(4u, ida_V0);
-                    tm3_draft_gte_write_data(0u, TM3_DRAFT_U32(0x1f800000u));
-                    tm3_draft_gte_write_data(1u, TM3_DRAFT_U32(0x1f800004u));
-                    tm3_draft_gte_command(0x486012u);
-                    ida_A2 = tm3_draft_gte_read_data(25u);
-                    ida_V0 = tm3_draft_gte_read_data(26u);
-                    ida_A1 = tm3_draft_gte_read_data(27u);
-                    v63 = ((sint32) ~(uint32)ida_V0 >> 31) & 8;
-                    v64 = v63;
-                    if (ida_A1 < 2049)
-                    {
-                        if (ida_A1 >= -2047)
-                        {
-                            if (ida_A1 < 0)
-                                v64 = v63 | 4;
-                        }
-                        else
-                        {
-                            v64 = v63 | 6;
-                        }
-                    }
-                    else
-                    {
-                        v64 = v63 | 2;
-                    }
-                    if (ida_A2 < 0)
-                        v64 |= 1u;
-                    scalar_result = tm3_draft_indirect(v53, 6u, TM3_DRAFT_U32(a1 + 4 * v37 + 36) + v64 * (TM3_DRAFT_U32(TM3_DRAFT_U32(a1 + 4 * v37)) + 1), v32, a3, a4, a1, (uint32)v37);
-                    v54 = a1;
-                    if (!v37)
-                        scalar_result = sub_80025AC0(a1, v32, a3, a4, a5);
-                }
-                /* Normal PopMatrix preserves the preceding scalar return */
-                sub_8005B978();
-                return scalar_result;
-            }
+            sprite_bucket = bucket_word + 1;
+            sint32 limit = r_s32(0x80089DD0);
+            if ((sint32)sprite_bucket >= limit)
+                sprite_bucket = (uint32)limit - 1;
+        }
+        uint32 resources = r_u32(0x80089D14);
+        sint32 width = r_s16(resources + 698) / 4;
+        sint32 height = r_s16(resources + 700) / 4;
+        uint32 texture = r_u32(resources + 704);
+        sub_8002A47C(object + 4112, width, height, 0x404040, texture, ordering_table + (sprite_bucket << 2), cursor, 1, end);
+    }
+    uint32 ordering_entry = ordering_table + (bucket_word << 2);
+    x = r_u32(object + 1556);
+    viewer = r_u32(0x80089828);
+    y = r_u32(object + 1560);
+    uint32 camera_position = 0x800D1DF0 + 108 * viewer;
+    uint32 camera_x = r_u32(camera_position);
+    z = r_u32(object + 1564);
+    uint32 camera_y = r_u32(camera_position + 4);
+    uint32 camera_z = r_u32(camera_position + 8);
+    uint32 dx = x - camera_x;
+    uint32 dy = y - camera_y;
+    uint32 dz = z - camera_z;
+    w_u32(0x1F800000, dx);
+    w_u32(0x1F800004, dy);
+    w_u32(0x1F800008, dz);
+    sint32 distance = (sint32)sub_80015764(dx, dy, dz);
+    uint32 lod = distance < 2048 ? 0 : distance < 8192 ? 1 : 2;
+    sub_8005B8D4();
+    uint32 phase = r_u32(object + 4072);
+    uint32 model_matrix = object + 1536;
+    if (phase != 0)
+    {
+        uint32 first = r_u32(object + 1536);
+        uint32 second = r_u32(object + 1540);
+        uint32 third = r_u32(object + 1544);
+        w_u32(0x1F800080, first);
+        w_u32(0x1F800084, second);
+        w_u32(0x1F800088, third);
+        first = r_u32(object + 1548);
+        second = r_u32(object + 1552);
+        third = r_u32(object + 1556);
+        w_u32(0x1F80008C, first);
+        w_u32(0x1F800090, second);
+        w_u32(0x1F800094, third);
+        first = r_u32(object + 1560);
+        second = r_u32(object + 1564);
+        w_u32(0x1F800098, first);
+        w_u32(0x1F80009C, second);
+        phase = r_u32(object + 4072) - 6;
+        uint32 magnitude = (sint32)phase < 0 ? 0 - phase : phase;
+        sint32 scaled_phase = (sint32)(magnitude << 12);
+        sint64 product = (sint64)scaled_phase * 0x2AAAAAAB;
+        sint32 scale = (product >> 32) - (scaled_phase >> 31);
+        VECTOR scale_vector = {scale, scale, scale, 0};
+        ScaleMatrixL((MATRIX *)psx_addr(0x1F800080, sizeof(MATRIX)), &scale_vector);
+        model_matrix = 0x1F800080;
+    }
+    sub_8005B614(view, model_matrix, 0x1F800080);
+    uint32 sample_sum = 0;
+    uint32 point = object + 336;
+    for (uint32 index = 0; index < 4; ++index)
+    {
+        sint32 sample_x = r_s16(point + 1604);
+        sint32 sample_z = r_s16(point + 1608);
+        point -= 112;
+        sample_sum += sub_80012388(sample_x, sample_z);
+    }
+    uint32 scaled_sum = sample_sum * 255;
+    uint32 light_adjustment = r_u32(object + 60);
+    uint32 average = ((uint64)scaled_sum * 0x88888889) >> 37;
+    uint32 base_light = ((average << 11) + 2048) >> 12;
+    uint32 brightness = base_light + ((light_adjustment * base_light + 2048) >> 12);
+    if (brightness < 32)
+        brightness = 32;
+    else if (brightness > 140)
+        brightness = 140;
+    uint32 state_1004 = r_u32(object + 4100);
+    w_u32(object + 56, brightness);
+    uint32 renderer = 0x80023F94;
+    if (state_1004 != 0)
+    {
+        renderer = 0x80024648;
+        if (r_u32(object + 64) != 0)
+        {
+            viewer = r_u32(0x80089828);
+            camera = 0x800D1DC0 + 108 * viewer;
+            if (r_u32(camera + 104) != object)
+                renderer = 0x80024DF0;
         }
     }
-    return result;
-}
-
-/* Unverified decompiler-derived draft */
-uint32 sub_8001590C(uint32 a1)
-{
-    FUNCTION_MARKER(0x8001590Cu, "SCUS_942.49");
-    /* TODO Original signed wrap, guest pointers and unresolved ABI effects remain unverified */
-
-    uint32 v2;
-    int v3;
-    int v4;
-    int v5;
-    int v6;
-    sint32 v7;
-    int result;
-    int v9;
-    int v10;
-    uint32 v11;
-    uint32 v12;
-    uint32 v13;
-    int v14;
-    int v15;
-    int v16;
-    int v17;
-    int v18;
-    int v19;
-    int v20;
-    int v21;
-    int v22;
-    int v23;
-    int v24;
-    uint32 v25;
-    int v26;
-    int v27;
-    int v28;
-    int v29;
-    int v30;
-    int v31;
-    int v32;
-    int v33;
-    int v34;
-    int v35;
-    int v36;
-    int v37;
-    int v38;
-    int v39;
-    int v40;
-    int v42;
-    int v44;
-    int v45;
-    int v46;
-    int v47;
-    int v48;
-    int v49;
-    int v50;
-    int v51;
-    int v52;
-    int v53;
-    int v54;
-
-    v2 = (a1 + (7) * 4u);
-    v3 = TM3_DRAFT_I32(a1 + (1) * 4u);
-    v4 = TM3_DRAFT_I32(a1 + (2) * 4u);
-    dword_80089EF0 = TM3_DRAFT_I32(a1);
-    dword_80089EF4 = v3;
-    dword_80089EF8 = v4;
-    v5 = TM3_DRAFT_I32(a1 + (4) * 4u);
-    v6 = TM3_DRAFT_I32(a1 + (5) * 4u);
-    dword_80089EFC = TM3_DRAFT_I32(a1 + (3) * 4u);
-    dword_80089F00 = v5;
-    dword_80089F04 = v6;
-    dword_80089F08 = TM3_DRAFT_I32(a1 + (6) * 4u);
-    v7 = sub_80056784((uint32)0x80089EF0u, 0x800896ACu) == 0;
-    result = 0;
-    if (v7)
+    if (lod == 2)
     {
-        v9 = 0;
-        if ((_WORD)dword_80089EF8)
-        {
-            v10 = 0;
-            v11 = (a1 + (15) * 4u);
-            do
-            {
-                v12 = (uint32)(v10 - 2146918384);
-                v13 = v2;
-                if ((((uint8)v2 | (uint8)(v10 + 16)) & 3) != 0)
-                {
-                    do
-                    {
-                        v14 = TM3_DRAFT_I32(v13 + (1) * 4u);
-                        v15 = TM3_DRAFT_I32(v13 + (2) * 4u);
-                        v16 = TM3_DRAFT_I32(v13 + (3) * 4u);
-                        TM3_DRAFT_I32(v12) = TM3_DRAFT_I32(v13);
-                        TM3_DRAFT_I32(v12 + (1) * 4u) = v14;
-                        TM3_DRAFT_I32(v12 + (2) * 4u) = v15;
-                        TM3_DRAFT_I32(v12 + (3) * 4u) = v16;
-                        v13 += (4) * 4u;
-                        v12 += (4) * 4u;
-                    } while (v13 != v11);
-                    v11 += (10) * 4u;
-                }
-                else
-                {
-                    do
-                    {
-                        v17 = TM3_DRAFT_I32(v13 + (1) * 4u);
-                        v18 = TM3_DRAFT_I32(v13 + (2) * 4u);
-                        v19 = TM3_DRAFT_I32(v13 + (3) * 4u);
-                        TM3_DRAFT_I32(v12) = TM3_DRAFT_I32(v13);
-                        TM3_DRAFT_I32(v12 + (1) * 4u) = v17;
-                        TM3_DRAFT_I32(v12 + (2) * 4u) = v18;
-                        TM3_DRAFT_I32(v12 + (3) * 4u) = v19;
-                        v13 += (4) * 4u;
-                        v12 += (4) * 4u;
-                    } while (v13 != v11);
-                    v11 += (10) * 4u;
-                }
-                v2 += (10) * 4u;
-                v20 = TM3_DRAFT_I32(v13 + (1) * 4u);
-                TM3_DRAFT_I32(v12) = TM3_DRAFT_I32(v13);
-                TM3_DRAFT_I32(v12 + (1) * 4u) = v20;
-                ++v9;
-                v10 += 40;
-            } while (v9 < (uint16)dword_80089EF8);
-        }
-        v21 = 0;
-        if ((_WORD)dword_80089EF8)
-        {
-            v22 = -2146918384;
-            do
-            {
-                v23 = TM3_DRAFT_U16(v22 + 22);
-                v24 = TM3_DRAFT_U16(v22 + 24);
-                ++v21;
-                TM3_DRAFT_U32(v22 + 28) = v2;
-                v25 = v2 + (uint32)v23 * 4u;
-                TM3_DRAFT_U32(v22 + 32) = v25;
-                v2 = v25 + (uint32)v24 * 8u;
-                v22 += 40;
-            } while (v21 < (uint16)dword_80089EF8);
-        }
-        v26 = 0;
-        dword_80089F00 = (int)v2;
-        v27 = (int)(v2 + (uint32)HIWORD(dword_80089EF8) * 28u);
-        dword_80089F04 = v27;
-        if (HIWORD(dword_80089EF8))
-        {
-            v28 = 0;
-            do
-            {
-                TM3_DRAFT_U32(v28 + dword_80089F00 + 4) = v27;
-                ++v26;
-                v29 = v28 + dword_80089F00;
-                v28 += 28;
-                v27 += 4 * TM3_DRAFT_U8(v29 + 8);
-            } while (v26 < HIWORD(dword_80089EF8));
-        }
-        v30 = 0;
-        dword_80089F08 = v27;
-        v31 = v27 + 36 * HIWORD(dword_80089EFC);
-        if (HIWORD(dword_80089EFC))
-        {
-            v32 = 0;
-            do
-            {
-                TM3_DRAFT_U32(v32 + dword_80089F08 + 32) = v31;
-                ++v30;
-                v33 = v32 + dword_80089F08;
-                v32 += 36;
-                v31 += 8 * TM3_DRAFT_I16(v33 + 18);
-            } while (v30 < HIWORD(dword_80089EFC));
-        }
-        v34 = 0;
-        if (HIWORD(dword_80089EFC))
-        {
-            v35 = 0;
-            do
-            {
-                TM3_DRAFT_U32(v35 + dword_80089F08 + 24) = v31;
-                v36 = v31 + 4 * TM3_DRAFT_I16(v35 + dword_80089F08 + 20);
-                TM3_DRAFT_U32(v35 + dword_80089F08 + 28) = v36;
-                v37 = 0;
-                v31 = v36 + 2 * (TM3_DRAFT_I16(v35 + dword_80089F08 + 22) + TM3_DRAFT_I16(v35 + dword_80089F08 + 22) % 2);
-                if (TM3_DRAFT_I16(v35 + dword_80089F08 + 18) > 0)
-                {
-                    v38 = 0;
-                    do
-                    {
-                        TM3_DRAFT_U32(v38 + TM3_DRAFT_U32(v35 + dword_80089F08 + 32)) = v31;
-                        v39 = v31 + TM3_DRAFT_I16(v35 + dword_80089F08 + 20);
-                        if ((TM3_DRAFT_U16(v35 + dword_80089F08 + 20) & 3) != 0)
-                        {
-                            v40 = 0;
-                            while (v40++ < 4 - TM3_DRAFT_I16(v35 + dword_80089F08 + 20) % 4)
-                                ++v39;
-                        }
-                        TM3_DRAFT_U32(v38 + TM3_DRAFT_U32(v35 + dword_80089F08 + 32) + 4) = v39;
-                        v31 = v39 + TM3_DRAFT_I16(v35 + dword_80089F08 + 22);
-                        if ((TM3_DRAFT_U16(v35 + dword_80089F08 + 22) & 3) != 0)
-                        {
-                            v42 = 0;
-                            while (v42++ < 4 - TM3_DRAFT_I16(v35 + dword_80089F08 + 22) % 4)
-                                ++v31;
-                        }
-                        ++v37;
-                        v38 += 8;
-                    } while (v37 < TM3_DRAFT_I16(v35 + dword_80089F08 + 18));
-                }
-                ++v34;
-                v35 += 36;
-            } while (v34 < HIWORD(dword_80089EFC));
-        }
-        v44 = 0;
-        if ((_WORD)dword_80089EF8)
-        {
-            v45 = -2146918384;
-            do
-            {
-                v46 = TM3_DRAFT_U16(v45 + 26);
-                v47 = 0;
-                TM3_DRAFT_U32(v45 + 36) = v31;
-                v31 += 28 * v46;
-                if (v46)
-                {
-                    v48 = 0;
-                    do
-                    {
-                        v49 = v48 + TM3_DRAFT_U32(v45 + 36);
-                        if (TM3_DRAFT_U8(v49))
-                        {
-                            TM3_DRAFT_U32(v49 + 20) = v31;
-                            v50 = TM3_DRAFT_U8(v48 + TM3_DRAFT_U32(v45 + 36));
-                            v31 += 2 * (v50 + (v50 & 1));
-                        }
-                        else
-                        {
-                            TM3_DRAFT_U32(v49 + 20) = 0;
-                        }
-                        ++v47;
-                        v48 += 28;
-                    } while (v47 < TM3_DRAFT_U16(v45 + 26));
-                }
-                v51 = 0;
-                if (TM3_DRAFT_U16(v45 + 26))
-                {
-                    v52 = 0;
-                    do
-                    {
-                        v53 = v52 + TM3_DRAFT_U32(v45 + 36);
-                        if (TM3_DRAFT_U8(v53 + 1))
-                        {
-                            TM3_DRAFT_U32(v53 + 24) = v31;
-                            v54 = TM3_DRAFT_U8(v52 + TM3_DRAFT_U32(v45 + 36) + 1);
-                            v31 += 2 * (v54 + (v54 & 1));
-                        }
-                        else
-                        {
-                            TM3_DRAFT_U32(v53 + 24) = 0;
-                        }
-                        ++v51;
-                        v52 += 28;
-                    } while (v51 < TM3_DRAFT_U16(v45 + 26));
-                }
-                ++v44;
-                v45 += 40;
-            } while (v44 < (uint16)dword_80089EF8);
-        }
-        result = 1;
-        dword_800896A0 = 1;
+        uint32 groups = r_u32(object + 44);
+        draft_indirect(renderer, 6, groups, ordering_entry, cursor, end, object, lod);
     }
     else
     {
-        dword_800896A0 = 0;
+        VectorNormalS((VECTOR *)psx_addr(0x1F800000, 12), (SVECTOR *)psx_addr(0x1F800000, sizeof(SVECTOR)));
+        sub_8005C5B4(object + 1536, 0x1F800008);
+        uint32 rotation[5];
+        for (uint32 index = 0; index < 5; ++index)
+            rotation[index] = r_u32(0x1F800008 + 4 * index);
+        for (uint32 index = 0; index < 5; ++index)
+            xport_gte_write_control(index, rotation[index]);
+        xport_gte_write_data(0, r_u32(0x1F800000));
+        xport_gte_write_data(1, r_u32(0x1F800004));
+        xport_gte_execute(0x486012);
+        sint32 direction_x = (sint32)xport_gte_read_data(25);
+        sint32 direction_y = (sint32)xport_gte_read_data(26);
+        sint32 direction_z = (sint32)xport_gte_read_data(27);
+        uint32 orientation = direction_y >= 0 ? 8 : 0;
+        if (direction_z > 2048)
+            orientation |= 2;
+        else if (direction_z < -2047)
+            orientation |= 6;
+        else if (direction_z < 0)
+            orientation |= 4;
+        if (direction_x < 0)
+            orientation |= 1;
+        uint32 geometry = r_u32(object + 4 * lod);
+        uint32 group_size = r_u32(geometry) + 1;
+        uint32 groups = r_u32(object + 4 * lod + 36);
+        groups += orientation * group_size;
+        draft_indirect(renderer, 6, groups, ordering_entry, cursor, end, object, lod);
+        if (lod == 0)
+            sub_80025AC0(object, ordering_entry, cursor, end, view);
     }
-    return result;
+    sub_8005B978();
+}
+
+/* Original SCUS_942.49 0x8001590C, complete MIPS and pseudocode reviewed */
+uint32 sub_8001590C(uint32 data)
+{
+    FUNCTION_MARKER(0x8001590C, "SCUS_942.49");
+    uint32 cursor = data + 28;
+    uint32 group;
+    uint32 words[4];
+    uint32 word;
+
+    /* Capture the original three-word header groups before their stores */
+    for (group = 0; group < 28; group += 12)
+    {
+        uint32 word_count = group < 24 ? 3 : 1;
+        for (word = 0; word < word_count; ++word)
+        {
+            uint32 source = data + group + word * 4;
+            uint32 upper = r_u32((source + 3) & ~3);
+            uint32 lower = r_u32(source & ~3);
+            uint32 shift = (source & 3) * 8;
+            words[word] = shift ? (upper << (32 - shift)) | (lower >> shift) : lower;
+        }
+        for (word = 0; word < word_count; ++word)
+        {
+            uint32 destination = 0x80089EF0 + group + word * 4;
+            w_u32(destination, words[word]);
+            w_u32(destination, words[word]);
+        }
+    }
+    if (sub_80056784(0x80089EF0, 0x800896AC))
+    {
+        w_u32(0x800896A0, 0);
+        return 0;
+    }
+
+    uint32 count = r_u16(0x80089EF8);
+    uint32 index = 0;
+    uint32 offset = 0;
+    if (count)
+    {
+        do
+        {
+            uint32 destination = 0x8008A010 + offset;
+            uint32 unaligned = (cursor | destination) & 3;
+            /* The final two words always use the paired transfer path */
+            for (group = 0; group < 40; group += 16)
+            {
+                uint32 word_count = group < 32 ? 4 : 2;
+                uint32 paired = unaligned || group == 32;
+                for (word = 0; word < word_count; ++word)
+                {
+                    uint32 source = cursor + group + word * 4;
+                    if (paired)
+                    {
+                        uint32 upper = r_u32((source + 3) & ~3);
+                        uint32 lower = r_u32(source & ~3);
+                        uint32 shift = (source & 3) * 8;
+                        words[word] = shift ? (upper << (32 - shift)) | (lower >> shift) : lower;
+                    }
+                    else
+                        words[word] = r_u32(source);
+                }
+                for (word = 0; word < word_count; ++word)
+                {
+                    uint32 target = destination + group + word * 4;
+                    w_u32(target, words[word]);
+                    if (paired)
+                        w_u32(target, words[word]);
+                }
+            }
+            cursor += 40;
+            count = r_u16(0x80089EF8);
+            ++index;
+            offset += 40;
+        } while (index < count);
+    }
+
+    count = r_u16(0x80089EF8);
+    index = 0;
+    uint32 model = 0x8008A010;
+    if (count)
+    {
+        do
+        {
+            uint32 first_count = r_u16(model + 22);
+            uint32 second_count = r_u16(model + 24);
+            w_u32(model + 28, cursor);
+            cursor += first_count * 4;
+            w_u32(model + 32, cursor);
+            cursor += second_count * 8;
+            count = r_u16(0x80089EF8);
+            ++index;
+            model += 40;
+        } while (index < count);
+    }
+
+    count = r_u16(0x80089EFA);
+    w_u32(0x80089F00, cursor);
+    cursor += count * 28;
+    w_u32(0x80089F04, cursor);
+    index = 0;
+    offset = 0;
+    if (count)
+    {
+        do
+        {
+            uint32 point = r_u32(0x80089F00) + offset;
+            w_u32(point + 4, cursor);
+            point = r_u32(0x80089F00) + offset;
+            uint32 elements = r_u8(point + 8);
+            count = r_u16(0x80089EFA);
+            cursor += elements * 4;
+            ++index;
+            offset += 28;
+        } while (index < count);
+    }
+
+    count = r_u16(0x80089EFE);
+    w_u32(0x80089F08, cursor);
+    cursor += count * 36;
+    index = 0;
+    offset = 0;
+    if (count)
+    {
+        do
+        {
+            uint32 resource = r_u32(0x80089F08) + offset;
+            w_u32(resource + 32, cursor);
+            resource = r_u32(0x80089F08) + offset;
+            sint32 frames = r_s16(resource + 18);
+            count = r_u16(0x80089EFE);
+            cursor += (uint32)frames << 3;
+            ++index;
+            offset += 36;
+        } while (index < count);
+    }
+
+    count = r_u16(0x80089EFE);
+    index = 0;
+    offset = 0;
+    if (count)
+    {
+        do
+        {
+            uint32 resource = r_u32(0x80089F08) + offset;
+            w_u32(resource + 24, cursor);
+            resource = r_u32(0x80089F08) + offset;
+            sint32 width = r_s16(resource + 20);
+            cursor += (uint32)width << 2;
+            w_u32(resource + 28, cursor);
+            resource = r_u32(0x80089F08) + offset;
+            sint32 height = (sint16)r_u16(resource + 22);
+            sint32 frames = r_s16(resource + 18);
+            cursor += (height + height % 2) * 2;
+            sint32 frame = 0;
+            uint32 frame_offset = 0;
+            if (frames > 0)
+            {
+                do
+                {
+                    resource = r_u32(0x80089F08) + offset;
+                    uint32 frame_table = r_u32(resource + 32);
+                    w_u32(frame_table + frame_offset, cursor);
+                    uint32 resource_base = r_u32(0x80089F08);
+                    resource = resource_base + offset;
+                    width = r_s16(resource + 20);
+                    uint32 width_bits = r_u16(resource + 20);
+                    cursor += width;
+                    if (width_bits & 3)
+                    {
+                        width = r_s16(resource_base + offset + 20);
+                        cursor += 4 - width % 4;
+                    }
+                    resource = r_u32(0x80089F08) + offset;
+                    frame_table = r_u32(resource + 32);
+                    w_u32(frame_table + frame_offset + 4, cursor);
+                    resource = r_u32(0x80089F08) + offset;
+                    height = r_s16(resource + 22);
+                    uint32 height_bits = r_u16(resource + 22);
+                    cursor += height;
+                    if (height_bits & 3)
+                        cursor += 4 - height % 4;
+                    resource = r_u32(0x80089F08) + offset;
+                    frames = r_s16(resource + 18);
+                    ++frame;
+                    frame_offset += 8;
+                } while (frame < frames);
+            }
+            count = r_u16(0x80089EFE);
+            ++index;
+            offset += 36;
+        } while (index < count);
+    }
+
+    count = r_u16(0x80089EF8);
+    index = 0;
+    model = 0x8008A010;
+    if (count)
+    {
+        do
+        {
+            uint32 channel_count = r_u16(model + 26);
+            w_u32(model + 36, cursor);
+            cursor += channel_count * 28;
+            uint32 channel = 0;
+            uint32 channel_offset = 0;
+            if (channel_count)
+            {
+                do
+                {
+                    uint32 entry = r_u32(model + 36) + channel_offset;
+                    uint32 elements = r_u8(entry);
+                    if (elements)
+                    {
+                        w_u32(entry + 20, cursor);
+                        entry = r_u32(model + 36) + channel_offset;
+                        elements = r_u8(entry);
+                        cursor += (elements + (elements & 1)) * 2;
+                    }
+                    else
+                        w_u32(entry + 20, 0);
+                    channel_count = r_u16(model + 26);
+                    ++channel;
+                    channel_offset += 28;
+                } while (channel < channel_count);
+            }
+            channel_count = r_u16(model + 26);
+            channel = 0;
+            channel_offset = 0;
+            if (channel_count)
+            {
+                do
+                {
+                    uint32 entry = r_u32(model + 36) + channel_offset;
+                    uint32 elements = r_u8(entry + 1);
+                    if (elements)
+                    {
+                        w_u32(entry + 24, cursor);
+                        entry = r_u32(model + 36) + channel_offset;
+                        elements = r_u8(entry + 1);
+                        cursor += (elements + (elements & 1)) * 2;
+                    }
+                    else
+                        w_u32(entry + 24, 0);
+                    channel_count = r_u16(model + 26);
+                    ++channel;
+                    channel_offset += 28;
+                } while (channel < channel_count);
+            }
+            count = r_u16(0x80089EF8);
+            ++index;
+            model += 40;
+        } while (index < count);
+    }
+    w_u32(0x800896A0, 1);
+    return 1;
 }
 
 /* Unverified decompiler-derived draft */
 uint32 sub_80040F1C(void)
 {
-    union
-    {
-        uint64 align;
-        uint8 bytes[0x340u];
-    } native_local_storage;
+    FUNCTION_MARKER(0x80040F1C, "SCUS_942.49");
 
-    uint8 *native_locals = native_local_storage.bytes;
-    uint32 local_base = TM3_DRAFT_LOCAL_ADDRESS(native_locals, sizeof(native_local_storage.bytes));
-    /* Original adjacent local buffers share one native storage area */
-#define v54 TM3_DRAFT_I32(local_base + 0x18u)
-#define v55 TM3_DRAFT_I32(local_base + 0x1Cu)
-#define v56 TM3_DRAFT_I32(local_base + 0x20u)
-#define v57 TM3_DRAFT_I32(local_base + 0x24u)
-#define v58 TM3_DRAFT_I32(local_base + 0x28u)
-#define v59 TM3_DRAFT_I32(local_base + 0x2Cu)
-#define v60 TM3_DRAFT_I32(local_base + 0x30u)
-#define v61 TM3_DRAFT_I32(local_base + 0x34u)
-#define v62 ((char *)(native_locals + 0x38u))
-#define v63 (*((char *)(native_locals + 0x2D4u)))
-#define v64 ((char *)(native_locals + 0x2D8u))
-#define v65 ((int *)(native_locals + 0x2F0u))
-#define v66 TM3_DRAFT_I32(local_base + 0x2F8u)
-#define v67 (*((sint16 *)(native_locals + 0x300u)))
-#define v68 (*((sint16 *)(native_locals + 0x302u)))
-#define v69 TM3_DRAFT_I32(local_base + 0x304u)
-#define v70 TM3_DRAFT_I32(local_base + 0x308u)
-#define v71 TM3_DRAFT_I32(local_base + 0x30Cu)
-#define v72 TM3_DRAFT_I32(local_base + 0x310u)
-    uint32 a4; /* Local selected listener state */
-    FUNCTION_MARKER(0x80040F1Cu, "SCUS_942.49");
-    /* TODO Original signed wrap, guest pointers and unresolved ABI effects remain unverified */
-
-    int v4;
-    int v5;
-    uint32 v6;
-    int v7;
-    uint32 v8;
-    uint32 v9;
-    int v10;
-    sint32 v11;
-    int v12;
-    int v13;
-    int v14;
-    int v15;
-    int v16;
-    int v17;
-    int v18;
-    uint32 v19;
-    int v20;
-    int v21;
-    int v22;
-    uint32 v23;
-    int v24;
-    int v25;
-    uint32 v26;
-    uint32 v27;
-    int v28;
-    uint32 v29;
-    int v30;
-    int v31;
-    int v32;
-    int v33;
-    int v34;
-    uint32 v35;
-    int v36;
-    int v37;
-    int v38;
-    uint32 v39;
-    uint16 v40;
-    int v41;
-    uint32 v42;
-    int v43;
-    int v44;
-    int v45;
-    int v47;
-    int v48;
-    uint32 v49;
-    sint16 v50;
-    int v51;
-    int v52;
-
-    v5 = 23;
-    v6 = TM3_DRAFT_LOCAL_ADDRESS(&v63, sizeof(v63));
-    do
+    typedef struct
     {
-        TM3_DRAFT_U32(v6) = 0;
-        --v5;
-        v6 -= (4) * 1u;
-    } while (v5 >= 0);
-    v69 = 0;
-    v7 = dword_80089898 + 48;
-    if (dword_80089898)
+        uint32 sound;
+        sint32 distance;
+        VECTOR relative;
+        uint32 listener;
+    } SOUND_CANDIDATE;
+
+    SOUND_CANDIDATE selected[24];
+    uint32 previous_owners[24] = {0};
+    uint8 key_status[24];
+    VECTOR nearest_relative;
+    VECTOR transformed;
+    sint16 volumes[2];
+    uint32 node = r_u32(0x80089898);
+    uint32 count = 0;
+    uint32 used = 0;
+    uint32 index;
+
+    /* todo: reconcile shared ApplyMatrixLV state at final integration */
+    while (node)
     {
-        v8 = local_base + 0x38u;
-        v9 = local_base + 0x38u;
-        do
+        uint32 sound = node + 48;
+        sint32 voice = r_s32(sound + 8);
+        sint32 nearest_distance;
+        uint32 nearest_listener = 0;
+        uint32 slot;
+        /* omit invalid voices instead of indexing outside the 24 voice arrays */
+        if (voice >= 24)
         {
-            v10 = TM3_DRAFT_U32(v7 + 8);
-            v11 = v10 < 0;
-            v12 = 4 * v10;
-            if (!v11)
-                *(_DWORD *)&v62[v12 + 576] = v7;
-            if ((TM3_DRAFT_U32(v7 + 12) & 3) != 0)
+            node = r_u32(sound - 40);
+            continue;
+        }
+        if (voice >= 0)
+            previous_owners[voice] = sound;
+        if (r_u32(sound + 12) & 3)
+        {
+            sint32 player = 0;
+            nearest_distance = 0x7FFFFFFF;
+            if (r_s32(0x800D2E88) > 0)
             {
-                v13 = 0x7FFFFFFF;
-                v14 = 0;
-                if (TM3_DRAFT_I32(0x800d2e88u) > 0)
-                {
-                    v15 = -2146624064;
-                    v16 = -2146624016;
-                    do
-                    {
-                        v17 = TM3_DRAFT_I16(v7 + 26);
-                        v18 = TM3_DRAFT_U32(v16 + 4);
-                        v19 = (uint32)(TM3_DRAFT_I16(v7 + 28) - TM3_DRAFT_U32(v16 + 8));
-                        v58 = TM3_DRAFT_I16(v7 + 24) - TM3_DRAFT_U32(v16);
-                        v60 = v19;
-                        v59 = v17 - v18;
-
-                        v20 = sub_80015764(v58, v17 - v18, (int)v19);
-
-                        if (v20 < v13)
-                        {
-                            v13 = v20;
-                            a4 = v15;
-                            v54 = v58;
-                            v55 = v59;
-                            v56 = v60;
-                        }
-                        v15 += 108;
-                        ++v14;
-                        v16 += 108;
-                    } while (v14 < TM3_DRAFT_U32(0x800d2e88u));
-                }
-            }
-            else
-            {
-                v13 = 0;
-                a4 = 0;
-            }
-            if (v69 >= 24)
-            {
-                v24 = -1;
-                v25 = 0;
-                v26 = v8;
+                uint32 listener = 0x800D1DC0;
                 do
                 {
-                    if (v24 < TM3_DRAFT_I32(v26 + 4u))
+                    uint32 x = r_s16(sound + 24);
+                    uint32 y = r_s16(sound + 26);
+                    uint32 listener_x = r_u32(listener + 48);
+                    uint32 z = r_s16(sound + 28);
+                    uint32 listener_z = r_u32(listener + 56);
+                    uint32 listener_y = r_u32(listener + 52);
+                    uint32 dx = x - listener_x;
+                    uint32 dz = z - listener_z;
+                    uint32 dy = y - listener_y;
+                    sint32 distance = sub_80015764(dx, dy, dz);
+                    if (distance < nearest_distance)
                     {
-                        v24 = TM3_DRAFT_I32(v26 + 4u);
-                        v4 = v25;
+                        nearest_distance = distance;
+                        nearest_listener = listener;
+                        nearest_relative.vx = dx;
+                        nearest_relative.vy = dy;
+                        nearest_relative.vz = dz;
+                        nearest_relative.pad = 0;
                     }
-                    ++v25;
-                    v26 += (24) * 1u;
-                } while (v25 < v69);
-                if (v13 < v24)
-                {
-                    v27 = v8 + 24u * (uint32)v4;
-                    TM3_DRAFT_I32(v27) = v7;
-                    TM3_DRAFT_I32(v27 + (1) * 4u) = v13;
-                    v28 = v55;
-                    v29 = v56;
-                    TM3_DRAFT_I32(v27 + (2) * 4u) = v54;
-                    TM3_DRAFT_I32(v27 + (3) * 4u) = v28;
-                    TM3_DRAFT_I32(v27 + (4) * 4u) = (int)v29;
-                    TM3_DRAFT_I32(v27 + (5) * 4u) = a4;
-                }
+                    listener += 108;
+                    ++player;
+                } while (player < r_s32(0x800D2E88));
             }
-            else
+            /* a positional candidate needs its own listener and relative position */
+            if (!nearest_listener)
             {
-                v21 = v69 + 1;
-                TM3_DRAFT_U32(v9) = v7;
-                TM3_DRAFT_U32(v9 + 4u) = v13;
-                v22 = v55;
-                v23 = v56;
-                v69 = v21;
-                TM3_DRAFT_U32(v9 + 8u) = v54;
-                TM3_DRAFT_U32(v9 + 12u) = v22;
-                TM3_DRAFT_U32(v9 + 16u) = v23;
-                TM3_DRAFT_U32(v9 + 20u) = a4;
-                v9 += (24) * 1u;
+                node = r_u32(sound - 40);
+                continue;
             }
-            v30 = TM3_DRAFT_U32(v7 - 40);
-            v7 = v30 + 48;
-        } while (v30);
-    }
-    sub_800619E8(v64);
-    v31 = 0;
-    v32 = v69;
-    v33 = 0;
-    if (v69 > 0)
-    {
-        v34 = 0;
-        while (1)
-        {
-            v35 = local_base + 0x38u + v34;
-            v36 = *(_DWORD *)&v62[v34];
-            v37 = TM3_DRAFT_U32(v36 + 8);
-            if (v37 < 0)
-                goto LABEL_40;
-            if (v64[v37] != 3 && v64[v37])
-                break;
-            sub_80061574(0, 1u << ((uint32)(v37) & 31u));
-            if (sub_800403A4(TM3_DRAFT_U32(v36)))
-            {
-                TM3_DRAFT_U32(v36 + 8) = -1;
-            LABEL_40:
-                v34 += 24;
-                goto LABEL_41;
-            }
-            sub_8004A570(v36);
-            v34 += 24;
-        LABEL_41:
-            if (++v31 >= v69)
-            {
-                v32 = v69;
-                goto LABEL_43;
-            }
-        }
-        v38 = TM3_DRAFT_I32(v35 + (5) * 4u);
-        v11 = v38 == 0;
-        v39 = (uint32)(v38 + 60);
-        if (v11)
-        {
-            sub_80040710(TM3_DRAFT_U32(v36 + 8), 0x3FFF, 0x3FFF);
         }
         else
         {
-            sub_8005B774(v39, (v35 + (2) * 4u), v65);
-            sub_80040C04(TM3_DRAFT_I32(v35 + (1) * 4u), TM3_DRAFT_U16(v36 + 42), v65[0], v66, (int)&v67, (int)&v68);
-            sub_80040710(TM3_DRAFT_U32(v36 + 8), v67, v68);
-            if ((TM3_DRAFT_U32(v36 + 12) & 3) != 0)
-                v40 = sub_80040DC8((uint32)TM3_DRAFT_I32(v35 + (5) * 4u), (uint32)v36);
-            else
-                v40 = TM3_DRAFT_U16(v36 + 40);
-            sub_800406F0(TM3_DRAFT_U32(v36 + 8), v40);
+            nearest_distance = 0;
+            nearest_listener = 0;
         }
-        v33 |= 1u << ((uint32)(TM3_DRAFT_U32(v36 + 8)) & 31u);
-        goto LABEL_40;
-    }
-LABEL_43:
-    v41 = 0;
-    if (v32 > 0)
-    {
-        v42 = local_base + 0x38u;
-        do
+        if (count < 24)
+            slot = count++;
+        else
         {
-            v43 = TM3_DRAFT_I32(v42);
-            if (TM3_DRAFT_I32(TM3_DRAFT_I32(v42) + 8) < 0)
+            sint32 farthest_distance = -1;
+            uint32 farthest = 24;
+            for (index = 0; index < count; ++index)
             {
-                v44 = 0;
-                if ((v33 & 1) != 0)
+                if (farthest_distance < selected[index].distance)
                 {
-                    v45 = 1;
-                    while (v33 & (1u << ((uint32)(v45++) & 31u)))
-                        ;
-                    v44 = v45 - 1;
+                    farthest_distance = selected[index].distance;
+                    farthest = index;
                 }
-                TM3_DRAFT_U32(v43 + 8) = v44;
-                v47 = *(_DWORD *)&v62[4 * v44 + 576];
-                if (v47)
-                    TM3_DRAFT_U32(v47 + 8) = -1;
-                v48 = TM3_DRAFT_I32(v42 + (5) * 4u);
-                v11 = v48 == 0;
-                v49 = (uint32)(v48 + 60);
-                if (v11)
-                {
-                    v68 = 0x3FFF;
-                    v67 = 0x3FFF;
-                }
-                else
-                {
-                    sub_8005B774(v49, (v42 + (2) * 4u), v65);
-                    sub_80040C04(TM3_DRAFT_I32(v42 + (1) * 4u), TM3_DRAFT_U16(v43 + 42), v65[0], v66, (int)&v67, (int)&v68);
-                }
-                if ((TM3_DRAFT_U32(v43 + 12) & 3) != 0)
-                    v50 = sub_80040DC8((uint32)TM3_DRAFT_I32(v42 + (5) * 4u), (uint32)v43);
-                else
-                    v50 = TM3_DRAFT_U16(v43 + 40);
-                v51 = TM3_DRAFT_U32(v43 + 36);
-                if (v51 <= 0)
-                    v52 = 0;
-                else
-                    v52 = (sint32)(TM3_DRAFT_U32(v43 + 32) << 12) / v51;
-                sub_800403DC(TM3_DRAFT_U32(v43), v52, TM3_DRAFT_U32(v43 + 8), v50, v67, v68);
-                v33 |= 1u << ((uint32)(TM3_DRAFT_U32(v43 + 8)) & 31u);
             }
-            ++v41;
-            v42 += (6) * 4u;
-        } while (v41 < v69);
+            if (nearest_distance >= farthest_distance || farthest == 24)
+            {
+                node = r_u32(sound - 40);
+                continue;
+            }
+            slot = farthest;
+        }
+        selected[slot].sound = sound;
+        selected[slot].distance = nearest_distance;
+        selected[slot].listener = nearest_listener;
+        /* nonspatial relative coordinates are never consumed */
+        if (nearest_listener)
+            selected[slot].relative = nearest_relative;
+        node = r_u32(sound - 40);
     }
-    sub_80061574(0, ~v33);
-    /* Final original iteration comparison leaves V0 equal to zero */
-    return 0u;
+    /* include pending starts before the native mixer raises their envelope */
+    spu_bind_key_status_guest(0, 0);
+    SpuGetAllKeysStatus(key_status);
+    for (index = 0; index < count; ++index)
+    {
+        SOUND_CANDIDATE *candidate = &selected[index];
+        uint32 sound = candidate->sound;
+        sint32 voice = r_s32(sound + 8);
+        if (voice < 0 || voice >= 24)
+            continue;
+        if (key_status[voice] == 3 || !key_status[voice])
+        {
+            sub_80061574(0, 1 << voice);
+            if (!sub_800403A4(r_u32(sound)))
+                sub_8004A570(sound);
+            else
+                w_u32(sound + 8, 0xFFFFFFFF);
+            continue;
+        }
+        if (candidate->listener)
+        {
+            uint32 pitch;
+            uint16 scale;
+            ApplyMatrixLV((MATRIX *)psx_addr(candidate->listener + 60, sizeof(MATRIX)), &candidate->relative, &transformed);
+            scale = r_u16(sound + 42);
+            sub_80040C04(candidate->distance, scale, transformed.vx, transformed.vz, &volumes[0], &volumes[1]);
+            sub_80040710(r_u32(sound + 8), volumes[0], volumes[1]);
+            if (r_u32(sound + 12) & 3)
+                pitch = sub_80040DC8(candidate->listener, sound);
+            else
+                pitch = r_s16(sound + 40);
+            sub_800406F0(r_u32(sound + 8), pitch);
+        }
+        else
+            sub_80040710(voice, 0x3FFF, 0x3FFF);
+        used |= 1u << (r_u32(sound + 8) & 31);
+    }
+    for (index = 0; index < count; ++index)
+    {
+        SOUND_CANDIDATE *candidate = &selected[index];
+        uint32 sound = candidate->sound;
+        if (r_s32(sound + 8) < 0)
+        {
+            uint32 voice = 0;
+            uint32 displaced;
+            uint32 pitch;
+            uint32 position;
+            sint32 length;
+            uint32 sample;
+            while (voice < 24 && (used & (1 << voice)))
+                ++voice;
+            if (voice == 24)
+                continue;
+            w_u32(sound + 8, voice);
+            displaced = previous_owners[voice];
+            if (displaced)
+                w_u32(displaced + 8, 0xFFFFFFFF);
+            if (candidate->listener)
+            {
+                uint16 scale;
+                ApplyMatrixLV((MATRIX *)psx_addr(candidate->listener + 60, sizeof(MATRIX)), &candidate->relative, &transformed);
+                scale = r_u16(sound + 42);
+                sub_80040C04(candidate->distance, scale, transformed.vx, transformed.vz, &volumes[0], &volumes[1]);
+            }
+            else
+            {
+                volumes[1] = 0x3FFF;
+                volumes[0] = 0x3FFF;
+            }
+            if (r_u32(sound + 12) & 3)
+                pitch = sub_80040DC8(candidate->listener, sound);
+            else
+                pitch = r_s16(sound + 40);
+            length = r_s32(sound + 36);
+            if (length > 0)
+                position = (sint32)(r_u32(sound + 32) << 12) / length;
+            else
+                position = 0;
+            sample = r_u32(sound);
+            voice = r_u32(sound + 8);
+            sub_800403DC(sample, position, voice, pitch, volumes[0], volumes[1]);
+            used |= 1u << (r_u32(sound + 8) & 31);
+        }
+    }
+    return sub_80061574(0, ~used);
 }
 
-#undef v54
-#undef v55
-#undef v56
-#undef v57
-#undef v58
-#undef v59
-#undef v60
-#undef v61
-#undef v62
-#undef v63
-#undef v64
-#undef v65
-#undef v66
-#undef v67
-#undef v68
-#undef v69
-#undef v70
-#undef v71
-#undef v72
-
 /* Unverified decompiler-derived draft */
-uint32 sub_8004E4B8(uint32 a1, uint32 a2, uint32 a3, uint32 a4, uint32 a5, uint32 a6, uint32 a7, uint32 a8)
+uint32 sub_8004E4B8(uint32 frame, uint32 ordering, uint32 font, uint32 y, uint32 count, uint32 strings, uint32 selected, uint32 flags)
 {
-    FUNCTION_MARKER(0x8004E4B8u, "SCUS_942.49");
-    /* TODO Original signed wrap, guest pointers and unresolved ABI effects remain unverified */
+    FUNCTION_MARKER(0x8004E4B8, "SCUS_942.49");
+    uint32 packets = frame + 0x20000;
+    uint32 width = 0;
+    uint32 head_link;
 
-    int v20;
-    int v21;
-    uint32 v22;
-    int v23;
-    sint16 v24;
-    sint16 v25;
-    sint16 v26;
-    sint16 v27;
-    sint16 v28;
-    sint16 v29;
-    sint16 v30;
-    sint16 v31;
-    sint16 v32;
-    sint16 v33;
-    sint16 v34;
-    sint16 v35;
-    sint16 v36;
-    sint16 v37;
-    sint16 v38;
-    sint16 v39;
-    sint16 v40;
-    sint16 v41;
-    sint16 v42;
-    sint16 v43;
-    sint16 v44;
-    sint16 v45;
-    int v46;
-    int v47;
-    int v48;
-    int v49;
-    int v50;
-    uint32 v51;
-    int v52;
-    int v53;
-    int v54;
-    int v55;
-    int v56;
-    int v57;
-    int v58;
-    uint32 v59;
-    unsigned int v60;
-    unsigned int v61;
-    unsigned int result;
-    int v63;
-    uint32 v64;
-    char vars0;
-    char vars4;
-    char vars8;
-    char varsC;
-    char vars10;
-
-    v20 = 0;
-    v21 = 0;
-    if ((sint32)a5 > 0)
+    for (uint32 index = 0; (sint32)index < (sint32)count; ++index)
     {
-        v22 = (uint32)a6;
-        do
-        {
-            v23 = sub_80049130(a3, TM3_DRAFT_U32(v22));
-            if ((a8 & 1) != 0)
-            {
-                v20 += v23;
-            }
-            else if (v20 < v23)
-            {
-                v20 = v23;
-            }
-            ++v21;
-            (v22 += 4u);
-        } while (v21 < (sint32)a5);
+        uint32 measured = sub_80049130(font, r_u32(strings + 4 * index));
+        if (flags & 1)
+            width += measured;
+        else if ((sint32)width < (sint32)measured)
+            width = measured;
     }
-    TM3_DRAFT_U16(a1 + 134448) = 8;
-    TM3_DRAFT_U16(a1 + 134450) = 4;
-    if ((a8 & 1) != 0)
+    w_u16(packets + 0xD30, 8);
+    w_u16(packets + 0xD32, 4);
+    if (flags & 1)
     {
-        TM3_DRAFT_U16(a1 + 134448) = TM3_DRAFT_U16(a1 + 134448) - 7 + v20 + 7 * a5;
-        v24 = TM3_DRAFT_U16(a1 + 134450) + TM3_DRAFT_U8(a3 + 20);
+        uint32 previous_width = r_u16(packets + 0xD30);
+        w_u16(packets + 0xD30, previous_width - 7 + width + 7 * count);
+        uint32 font_height = r_u8(font + 20);
+        uint32 previous_height = r_u16(packets + 0xD32);
+        w_u16(packets + 0xD32, previous_height + font_height);
     }
     else
     {
-        TM3_DRAFT_U16(a1 + 134448) += v20;
-        v24 = TM3_DRAFT_U16(a1 + 134450) - 5 + a5 * (TM3_DRAFT_U8(a3 + 20) + 5);
+        w_u16(packets + 0xD30, r_u16(packets + 0xD30) + width);
+        uint32 font_height = r_u8(font + 20);
+        uint32 previous_height = r_u16(packets + 0xD32);
+        w_u16(packets + 0xD32, previous_height - 5 + count * (font_height + 5));
     }
-    TM3_DRAFT_U16(a1 + 134450) = v24;
-    v25 = TM3_DRAFT_U16(a1 + 134450) + 4;
-    TM3_DRAFT_U16(a1 + 134448) += 8;
-    TM3_DRAFT_U16(a1 + 134450) = v25;
-    if ((a8 & 2) != 0)
-        a4 -= (v25 + 2) / 2;
-    v26 = TM3_DRAFT_U16(a1 + 134448);
-    v27 = -20 - v26;
-    if (-20 - v26 < 0)
-        v27 = word_80089E00 - 20 - v26;
-    TM3_DRAFT_U16(a1 + 134444) = v27;
-    v28 = a4 + 1;
-    if ((sint32)(a4 + (uint32)(sint32)TM3_DRAFT_I16(a1 + 134450) + 1u) >= 202)
-        v28 = 200 - TM3_DRAFT_U16(a1 + 134450);
-    TM3_DRAFT_U16(a1 + 134446) = v28;
-    v29 = TM3_DRAFT_U16(a1 + 134444);
-    v30 = TM3_DRAFT_U16(a1 + 134446);
-    TM3_DRAFT_U16(a1 + 134386) = 1;
-    TM3_DRAFT_U16(a1 + 134400) = 1;
-    TM3_DRAFT_U16(a1 + 134418) = 1;
-    TM3_DRAFT_U16(a1 + 134460) = v29 + 5;
-    v31 = TM3_DRAFT_U16(a1 + 134448);
-    TM3_DRAFT_U16(a1 + 134462) = v30 + 5;
-    v32 = TM3_DRAFT_U16(a1 + 134450);
-    TM3_DRAFT_U16(a1 + 134464) = v31 + 2;
-    v33 = TM3_DRAFT_U16(a1 + 134444);
-    TM3_DRAFT_U16(a1 + 134466) = v32 + 2;
-    v34 = TM3_DRAFT_U16(a1 + 134446);
-    TM3_DRAFT_U16(a1 + 134380) = v33 - 1;
-    v35 = TM3_DRAFT_U16(a1 + 134448);
-    TM3_DRAFT_U16(a1 + 134382) = v34 - 1;
-    v36 = TM3_DRAFT_U16(a1 + 134444);
-    v37 = v35;
-    TM3_DRAFT_U16(a1 + 134384) = v35 + 2;
-    v38 = TM3_DRAFT_U16(a1 + 134446);
-    TM3_DRAFT_U16(a1 + 134396) = v36 + v37;
-    v39 = TM3_DRAFT_U16(a1 + 134450);
-    v40 = v39;
-    TM3_DRAFT_U16(a1 + 134398) = v38 - 1;
-    v41 = TM3_DRAFT_U16(a1 + 134444);
-    TM3_DRAFT_U16(a1 + 134402) = v39 + 2;
-    v42 = TM3_DRAFT_U16(a1 + 134446);
-    TM3_DRAFT_U16(a1 + 134412) = v41 - 1;
-    v43 = TM3_DRAFT_U16(a1 + 134448);
-    TM3_DRAFT_U16(a1 + 134414) = v42 + v40;
-    v44 = TM3_DRAFT_U16(a1 + 134444) - 1;
-    TM3_DRAFT_U16(a1 + 134416) = v43 + 2;
-    TM3_DRAFT_U16(a1 + 134428) = v44;
-    TM3_DRAFT_U16(a1 + 134432) = 1;
-    v45 = TM3_DRAFT_U16(a1 + 134446);
-    TM3_DRAFT_U16(a1 + 134434) = v40 + 2;
-    TM3_DRAFT_U16(a1 + 134430) = v45 - 1;
-    if (TM3_DRAFT_U32(0x800d2f20u) == 2)
-        v46 = TM3_DRAFT_U32(0x80089C00u + (5) * 4u) + 409;
-    else
-        v46 = TM3_DRAFT_U32(0x80089C00u + (5) * 4u) + 273;
-    TM3_DRAFT_U32(0x80089C00u + (5) * 4u) = v46;
-    v48 = 0;
-    v47 = sub_8005AF24(v46);
-    v49 = 0;
-    v50 = 0;
-    if ((sint32)a5 > 0)
     {
-        v63 = 127 * (v47 / 2 + 4096);
-        v51 = (uint32)a6;
-        do
+        uint32 box_width = r_u16(packets + 0xD30);
+        uint32 box_height = r_u16(packets + 0xD32) + 4;
+        w_u16(packets + 0xD30, box_width + 8);
+        w_u16(packets + 0xD32, box_height);
+        if (flags & 2)
         {
-            v52 = 40;
-            if (v50 == a7)
-            {
-                v52 = v63 >> 12;
-                v53 = v63 >> 12;
-                v54 = v63 >> 12;
-            }
-            else
-            {
-                v53 = 35;
-                v54 = 45;
-            }
-            sub_80049284(TM3_DRAFT_U32(v51), a3, TM3_DRAFT_I16(a1 + 134444) + v49 + 8, TM3_DRAFT_I16(a1 + 134446) + v48 + 4, a1, (int)a2, 2, v53, v52, v54, 0u, 0u);
-            if ((a8 & 1) != 0)
-                v49 += 7 + sub_80049130(a3, TM3_DRAFT_U32(v51));
-            else
-                v48 += 5 + TM3_DRAFT_U8(a3 + 20);
-            ++v50;
-            (v51 += 4u);
-        } while (v50 < (sint32)a5);
+            sint32 centered_height = (sint16)box_height;
+            y -= (centered_height + 2) / 2;
+        }
     }
-    v55 = 0;
-    v56 = 134372;
-    v57 = a1;
-    do
     {
-        v58 = a1 + v56;
-        v56 += 16;
-        v59 = (uint32)(v57 + 134372);
-        v57 += 16;
-        ++v55;
-        TM3_DRAFT_U32(v59) = TM3_DRAFT_U32(v59) & 0xFF000000 | TM3_DRAFT_U32(a2) & 0xFFFFFF;
-        v60 = TM3_DRAFT_U32(a2) & 0xFF000000 | v58 & 0xFFFFFF;
-        TM3_DRAFT_U32(a2) = v60;
-    } while (v55 < 4);
-    TM3_DRAFT_U32(a1 + 134436) = TM3_DRAFT_U32(a1 + 134436) & 0xFF000000 | v60 & 0xFFFFFF;
-    v61 = TM3_DRAFT_U32(a2) & 0xFF000000 | (a1 + 134436) & 0xFFFFFF;
-    TM3_DRAFT_U32(a2) = v61;
-    TM3_DRAFT_U32(a1 + 134452) = TM3_DRAFT_U32(a1 + 134452) & 0xFF000000 | v61 & 0xFFFFFF;
-    result = TM3_DRAFT_U32(a2) & 0xFF000000 | (a1 + 134452) & 0xFFFFFF;
-    TM3_DRAFT_U32(a2) = result;
-    return result;
+        sint32 signed_width = r_s16(packets + 0xD30);
+        uint32 box_width = r_u16(packets + 0xD30);
+        uint32 left = -20 - box_width;
+        if (-20 - signed_width < 0)
+            left = r_u16(0x80089E00) - 20 - box_width;
+        w_u16(packets + 0xD2C, left);
+        sint32 signed_height = r_s16(packets + 0xD32);
+        uint32 box_height = r_u16(packets + 0xD32);
+        uint32 bottom = y + signed_height + 1;
+        uint32 top = y + 1;
+        if ((sint32)bottom >= 202)
+            top = 200 - box_height;
+        w_u16(packets + 0xD2E, top);
+    }
+    {
+        uint32 left = r_u16(packets + 0xD2C);
+        uint32 top = r_u16(packets + 0xD2E);
+        w_u16(packets + 0xCF2, 1);
+        w_u16(packets + 0xD00, 1);
+        w_u16(packets + 0xD12, 1);
+        w_u16(packets + 0xD3C, left + 5);
+        uint32 box_width = r_u16(packets + 0xD30);
+        w_u16(packets + 0xD3E, top + 5);
+        uint32 box_height = r_u16(packets + 0xD32);
+        w_u16(packets + 0xD40, box_width + 2);
+        left = r_u16(packets + 0xD2C);
+        w_u16(packets + 0xD42, box_height + 2);
+        top = r_u16(packets + 0xD2E);
+        w_u16(packets + 0xCEC, left - 1);
+        box_width = r_u16(packets + 0xD30);
+        w_u16(packets + 0xCEE, top - 1);
+        left = r_u16(packets + 0xD2C);
+        w_u16(packets + 0xCF0, box_width + 2);
+        top = r_u16(packets + 0xD2E);
+        w_u16(packets + 0xCFC, left + box_width);
+        box_height = r_u16(packets + 0xD32);
+        uint32 lower_height = r_u16(packets + 0xD32);
+        w_u16(packets + 0xCFE, top - 1);
+        left = r_u16(packets + 0xD2C);
+        w_u16(packets + 0xD02, box_height + 2);
+        top = r_u16(packets + 0xD2E);
+        w_u16(packets + 0xD0C, left - 1);
+        box_width = r_u16(packets + 0xD30);
+        w_u16(packets + 0xD0E, top + lower_height);
+        left = r_u16(packets + 0xD2C);
+        w_u16(packets + 0xD10, box_width + 2);
+        w_u16(packets + 0xD1C, left - 1);
+        w_u16(packets + 0xD20, 1);
+        top = r_u16(packets + 0xD2E);
+        w_u16(packets + 0xD22, lower_height + 2);
+        w_u16(packets + 0xD1E, top - 1);
+    }
+    {
+        uint32 mode = r_u32(0x800D2F20);
+        uint32 phase = r_u32(0x80089C14);
+        phase += mode == 2 ? 409 : 273;
+        w_u32(0x80089C14, phase);
+        uint32 sine = sub_8005AF24(phase);
+        uint32 factor = (sint32)sine / 2 + 4096;
+        uint32 pulse = 127 * factor;
+        uint32 offset_x = 0;
+        uint32 offset_y = 0;
+        for (uint32 index = 0; (sint32)index < (sint32)count; ++index)
+        {
+            uint32 green = 40;
+            uint32 red = 35;
+            uint32 blue = 45;
+            if (index == selected)
+            {
+                green = (sint32)pulse >> 12;
+                red = green;
+                blue = green;
+            }
+            sint32 left = r_s16(packets + 0xD2C);
+            sint32 top = r_s16(packets + 0xD2E);
+            uint32 text = r_u32(strings + 4 * index);
+            sub_80049284(text, font, left + offset_x + 8, top + offset_y + 4, frame, ordering, 2, red, green, blue, 0, 0);
+            if (flags & 1)
+            {
+                uint32 measured = sub_80049130(font, r_u32(strings + 4 * index));
+                offset_x += 7 + measured;
+            }
+            else
+                offset_y += 5 + r_u8(font + 20);
+        }
+    }
+    for (uint32 index = 0; index < 4; ++index)
+    {
+        uint32 tile = packets + 0xCE4 + 16 * index;
+        uint32 tag = r_u32(tile);
+        uint32 head = r_u32(ordering);
+        w_u32(tile, (tag & 0xFF000000) | (head & 0xFFFFFF));
+        head = r_u32(ordering);
+        head_link = (head & 0xFF000000) | (tile & 0xFFFFFF);
+        w_u32(ordering, head_link);
+    }
+    {
+        uint32 tag = r_u32(packets + 0xD24);
+        w_u32(packets + 0xD24, (tag & 0xFF000000) | (head_link & 0xFFFFFF));
+        uint32 head = r_u32(ordering);
+        head_link = (head & 0xFF000000) | ((packets + 0xD24) & 0xFFFFFF);
+        w_u32(ordering, head_link);
+        tag = r_u32(packets + 0xD34);
+        w_u32(packets + 0xD34, (tag & 0xFF000000) | (head_link & 0xFFFFFF));
+        head = r_u32(ordering);
+        head_link = (head & 0xFF000000) | ((packets + 0xD34) & 0xFFFFFF);
+        w_u32(ordering, head_link);
+    }
+    return head_link;
 }

@@ -1,1474 +1,1160 @@
 #include "game_draft_signatures.h"
+#include <string.h>
 
 /* Unverified drafts, pending guest buffers and original ABI integration */
-extern void tm3_draft_gte_write_control(uint32 index, uint32 value);
-extern void tm3_draft_gte_write_data(uint32 index, uint32 value);
-extern uint32 tm3_draft_gte_read_control(uint32 index);
-extern uint32 tm3_draft_gte_read_data(uint32 index);
-extern void tm3_draft_gte_command(uint32 instruction);
+extern void draft_gte_write_control(uint32 index, uint32 value);
+extern void draft_gte_write_data(uint32 index, uint32 value);
+extern uint32 draft_gte_read_control(uint32 index);
+extern uint32 draft_gte_read_data(uint32 index);
+extern void draft_gte_command(uint32 instruction);
 
-extern uint32 tm3_draft_local_address(const void *pointer, uint32 bytes);
-#define TM3_DRAFT_LOCAL_ADDRESS(pointer, bytes) tm3_draft_local_address((pointer), (bytes))
-#define dword_8007EA14 TM3_DRAFT_U32(0x8007EA14u)
-#define dword_8007EA10 TM3_DRAFT_U32(0x8007EA10u)
-#define byte_8007F270 TM3_DRAFT_U8(0x8007F270u)
-#define off_8007E894 TM3_DRAFT_U32(0x8007E894u)
-#define word_80089E00 TM3_DRAFT_U16(0x80089E00u)
-#define word_80089E02 TM3_DRAFT_U16(0x80089E02u)
-#define dword_80089788 TM3_DRAFT_U32(0x80089788u)
-#define off_8007E588 TM3_DRAFT_U32(0x8007E588u)
-#define byte_8007F018 TM3_DRAFT_U8(0x8007F018u)
-#define byte_8007F004 TM3_DRAFT_U8(0x8007F004u)
-#define off_800897E4 TM3_DRAFT_U32(0x800897E4u)
-#define off_8007E570 TM3_DRAFT_U32(0x8007E570u)
-#define byte_8007F264 TM3_DRAFT_U8(0x8007F264u)
-#define dword_8007E598 TM3_DRAFT_U32(0x8007E598u)
-#define dword_8007E9E0 TM3_DRAFT_U32(0x8007E9E0u)
-#define dword_8007E9D4 TM3_DRAFT_U32(0x8007E9D4u)
+#define dword_8007EA14 DRAFT_U32(0x8007EA14u)
+#define dword_8007EA10 DRAFT_U32(0x8007EA10u)
+#define byte_8007F270 DRAFT_U8(0x8007F270u)
+#define off_8007E894 DRAFT_U32(0x8007E894u)
+#define word_80089E00 DRAFT_U16(0x80089E00u)
+#define word_80089E02 DRAFT_U16(0x80089E02u)
+#define dword_80089788 DRAFT_U32(0x80089788u)
+#define off_8007E588 DRAFT_U32(0x8007E588u)
+#define byte_8007F018 DRAFT_U8(0x8007F018u)
+#define byte_8007F004 DRAFT_U8(0x8007F004u)
+#define off_800897E4 DRAFT_U32(0x800897E4u)
+#define off_8007E570 DRAFT_U32(0x8007E570u)
+#define byte_8007F264 DRAFT_U8(0x8007F264u)
+#define dword_8007E598 DRAFT_U32(0x8007E598u)
+#define dword_8007E9E0 DRAFT_U32(0x8007E9E0u)
+#define dword_8007E9D4 DRAFT_U32(0x8007E9D4u)
 
 /* Unverified decompiler-derived draft */
-uint32 sub_8003B2A0(uint32 a1, uint32 a2, uint32 a3)
+uint32 sub_8003B2A0(uint32 output, uint32 player, uint32 remote_pause)
 {
-    FUNCTION_MARKER(0x8003B2A0u, "SCUS_942.49");
-    /* TODO Original signed wrap, guest pointers and unresolved ABI effects remain unverified */
+    FUNCTION_MARKER(0x8003B2A0, "SCUS_942.49");
+    uint32 saved_input_packets[8][6];
+    uint16 hint_buttons[16];
+    char hint_text[16];
+    sint8 local_choice;
+    sint8 remote_choice[3];
+    uint32 renderer = r_u32(output);
+    uint32 phase = 0;
+    uint32 selected = 0;
+    uint32 submenu = 0;
+    uint32 confirmation = 0;
+    uint32 previous_selection = 0;
+    uint32 result;
+    uint32 i;
 
-    int v4;
-    uint32 v5;
-    int v6;
-    int v7;
-    int v8;
-    int v9;
-    int v10;
-    int v11;
-    int v12;
-    int v13;
-    int v14;
-    int v15;
-    uint32 v16;
-    int v17;
-    int v19;
-    int v20;
-    int v21;
-    int v22;
-    int v23;
-    int v24;
-    int v25;
-    int v26;
-    int v27;
-    int v28;
-    int v29;
-    int v30;
-    int v31;
-    int v32;
-    int v33;
-    int v34;
-    int v35;
-    int v36;
-    int v37;
-    sint16 v38;
-    int v39;
-    int v40;
-    int v41;
-    uint32 v42;
-    uint32 v43;
-    uint32 v44;
-    int v45;
-    sint16 v46;
-    uint32 v47;
-    int v48;
-    uint32 v49;
-    int v50;
-    sint16 v51;
-    sint16 v52;
-    int v53;
-    unsigned int v54;
-    int v55;
-    unsigned int v56;
-    uint32 v57;
-    int v58;
-    uint32 v59;
-    sint16 v60;
-    int v61;
-    sint16 v62;
-    int v63;
-    uint32 v64;
-    int v65;
-    sint16 v66;
-    int v67;
-    int v68;
-    int v69;
-    sint16 v70;
-    int v71;
-    unsigned int v72;
-    uint32 v73;
-    int v74;
-    int v75;
-    sint16 v76;
-    sint16 v77;
-    sint16 v78;
-    sint16 v79;
-    int v80;
-    unsigned int v81;
-    sint16 v82;
-    sint16 v83;
-    sint16 v84;
-    sint16 v85;
-    sint16 v86;
-    int v87;
-    int v88;
-    int v89;
-    int v90;
-    int v91;
-    int v92;
-    uint32 v93;
-    int v94;
-    int v95;
-    int v96;
-    int v97;
-    int v98;
-    int v99;
-    char v100;
-    int v101;
-    uint32 v102;
-    int v103;
-    int v104;
-    int v105;
-    int v106;
-    int v107;
-    int v108;
-    sint32 v109;
-    int v111;
-    int v112;
-    uint32 v113;
-    char v114;
-    char v115;
-    char v116;
-    char v117;
-    char v118;
-    char v119;
-    char v120;
-    char v121;
-    char v122;
-    char v123;
-    char v124;
-    sint16 v125[16];
-    char v126[16];
-    char v127;
-    char v128[3];
-    int v129;
-    int v130;
-    int v131;
-    int v132;
-    unsigned int v133;
-    int v134;
-    int v135;
-    int v136;
-    int v137;
-    int v138;
-    int v139;
-
-    v4 = 0;
-    v129 = 0;
-    v131 = 0;
-    v132 = 0;
-    v134 = 0;
-    v138 = 0;
-    v5 = TM3_DRAFT_LOCAL_ADDRESS(&v122, sizeof(v122));
-    v6 = -2146624256;
-    do
+    for (i = 0; i < 8; ++i)
     {
-        v7 = TM3_DRAFT_U32(v6 + 4);
-        v8 = TM3_DRAFT_U32(v6 + 8);
-        v9 = TM3_DRAFT_U32(v6 + 12);
-        TM3_DRAFT_U32(v5) = TM3_DRAFT_U32(v6);
-        TM3_DRAFT_U32(v5 + 1) = v7;
-        TM3_DRAFT_U32(v5 + 2) = v8;
-        TM3_DRAFT_U32(v5 + 3) = v9;
-        v10 = TM3_DRAFT_U32(v6 + 20);
-        TM3_DRAFT_U32(v5 + 4) = TM3_DRAFT_U32(v6 + 16);
-        TM3_DRAFT_U32(v5 + 5) = v10;
-        v5 += (24) * 1u;
-        ++v4;
-        v6 += 24;
-    } while (v4 < 8);
+        uint32 packet = 0x800D1D00 + 24 * i;
+        uint32 first = r_u32(packet);
+        uint32 second = r_u32(packet + 4);
+        uint32 third = r_u32(packet + 8);
+        uint32 fourth = r_u32(packet + 12);
+        saved_input_packets[i][0] = first;
+        saved_input_packets[i][1] = second;
+        saved_input_packets[i][2] = third;
+        saved_input_packets[i][3] = fourth;
+        first = r_u32(packet + 16);
+        second = r_u32(packet + 20);
+        saved_input_packets[i][4] = first;
+        saved_input_packets[i][5] = second;
+    }
     sub_8003E7D4();
     sub_800407B0();
     sub_800438D4();
-    v133 = -1;
-    if (a3)
-        v133 = -2;
+    result = remote_pause ? 0xFFFFFFFE : 0xFFFFFFFF;
     do
     {
+        sint32 texture_height;
+        sint32 width;
+        sint32 menu_height;
+        uint32 extra_hint = 0;
+        uint32 state;
+        uint32 count;
+        uint32 table_slot;
+        uint32 config;
+        uint32 layout;
+        uint32 window_x;
+        uint32 window_y;
+        uint32 input;
+        sint32 saved_id;
+        sint32 current_id;
+
         sub_8003DCCC();
-        sub_80057750(0);
-        sub_8005FA24(2);
-        dword_8007EA14 = 1;
-        dword_8007EA10 = 2;
+        DrawSync(0);
+        VSync(2);
+        w_u32(0x8007EA14, 1);
+        w_u32(0x8007EA10, 2);
         sub_8003DF8C();
-        v11 = sub_8003DB80(-2146915128);
-        v12 = TM3_DRAFT_I16(v11 + 133880);
-        v13 = 0;
-        if (!TM3_DRAFT_U32(0x800d2f2cu) && (TM3_DRAFT_U32(0x800d2e9cu) || TM3_DRAFT_U32(0x800d2f44u)) && TM3_DRAFT_U32(0x800d2e90u) + TM3_DRAFT_U32(0x800d2f38u) < 2)
+        renderer = sub_8003DB80(0x8008ACC8);
+        texture_height = r_s16(renderer + 133882);
+        state = r_u32(0x800D2F2C);
+        width = r_s16(renderer + 133880);
+        if (!state)
         {
-            v13 = 1;
-        }
-        v14 = TM3_DRAFT_I16(v11 + 133882) + 4 + v13 * ((uint8)byte_8007F270 + 4);
-        if (TM3_DRAFT_I32(TM3_DRAFT_U32(TM3_DRAFT_U32(0x8007E894u + (TM3_DRAFT_U32(0x800d2e88u) - 1u) * 4u)) + (0) * 4u) == 1)
-            v15 = v14 + 57;
-        else
-            v15 = v14 + 68;
-        v16 = (TM3_DRAFT_U32(TM3_DRAFT_U32(0x8007E894u + (TM3_DRAFT_U32(0x800d2e88u) - 1u) * 4u)) + (18 * TM3_DRAFT_U32(4 * (TM3_DRAFT_U32(0x800d2e88u) - 1) - 2146619768 + 116) + 4 * a2) * 4u);
-        v136 = ((uint16)word_80089E00 - v12) / 2 + TM3_DRAFT_U16((v16 + (6) * 4u));
-        if (v136 < 8)
-            v136 = 8;
-        if (312 - v12 < v136)
-            v136 = 312 - v12;
-        v137 = ((uint16)word_80089E02 - v15) / 2 + TM3_DRAFT_U16((v16 + (7) * 4u));
-        if (v137 < 8)
-            v137 = 8;
-        if (232 - v15 < v137)
-            v137 = 232 - v15;
-        sub_8003EDC0((uint32)0x800D1D00, 8);
-        if (TM3_DRAFT_I8(24 * (TM3_DRAFT_U32(0x800d2e88u) - 1) - 2146624256 + 14) != -1 && TM3_DRAFT_U32(0x800d2e88u) > 0)
-        {
-            v17 = 1;
-            while (v17++ < TM3_DRAFT_U32(0x800d2e88u))
-                ;
-        }
-        v19 = TM3_DRAFT_I8(0x80089788u + a2);
-        v20 = TM3_DRAFT_I8(24 * a2 - 2146624256 + 14);
-        v139 = 24 * a2 - 2146624256;
-        if (v19 != v20)
-        {
-            v139 = 0;
-            v21 = 0;
-            if (a2 > 0)
+            state = r_u32(0x800D2E9C);
+            if (state || r_u32(0x800D2F44))
             {
-                v22 = -2146624256;
-                do
-                {
-                    if (v19 == TM3_DRAFT_I8(v22 + 14))
-                        v139 = v22;
-                    ++v21;
-                    v22 += 24;
-                } while (v21 < a2);
+                uint32 first = r_u32(0x800D2E90);
+                uint32 second = r_u32(0x800D2F38);
+                if ((sint32)(first + second) < 2)
+                    extra_hint = 1;
             }
         }
-        if (v133 != -2)
+        menu_height = texture_height + 4 + extra_hint * (r_u8(0x8007F270) + 4);
+        count = r_u32(0x800D2E88);
+        config = r_u32(0x8007E894 + (count - 1) * 4);
+        menu_height += r_u32(config) == 1 ? 57 : 68;
+        window_x = r_u16(0x80089E00);
+        count = r_u32(0x800D2E88);
+        table_slot = (count - 1) * 4;
+        window_x = (sint32)(window_x - width) / 2;
+        layout = r_u32(0x800D2E88 + table_slot + 116);
+        config = r_u32(0x8007E894 + table_slot);
+        layout = config + layout * 72 + player * 16;
+        window_x += r_u16(layout + 12);
+        if ((sint32)window_x < 8)
+            window_x = 8;
+        if (312 - width < (sint32)window_x)
+            window_x = 312 - width;
+        window_y = (r_u16(0x80089E02) - menu_height) / 2;
+        window_y += r_u16(layout + 14);
+        if ((sint32)window_y < 8)
+            window_y = 8;
+        if (232 - menu_height < (sint32)window_y)
+            window_y = 232 - menu_height;
+
+        sub_8003EDC0(0x800D1D00, 8);
+        count = r_u32(0x800D2E88);
+        current_id = r_s8(0x800D1D00 + (count - 1) * 24 + 14);
+        if (current_id != -1 && (sint32)count > 0)
         {
-            if (TM3_DRAFT_U32(0x800d2f20u) == 2)
-                v129 += 409;
-            else
-                v129 += 273;
-            v25 = sub_8005AF24(v129);
-            v26 = v137 + TM3_DRAFT_I16(v11 + 133882) + 4;
-            v130 = v25 / 2 + 4096;
-            v135 = v136 + 20;
-            if (v132 == 1)
+            /* The original polling loop has one count load and no further effects */
+            (void)r_u32(0x800D2E88);
+        }
+        input = 0x800D1D00 + player * 24;
+        saved_id = r_s8(0x80089788 + player);
+        current_id = r_s8(input + 14);
+        if (saved_id != current_id)
+        {
+            input = 0;
+            for (i = 0; (sint32)i < (sint32)player; ++i)
             {
-                if (v139)
-                {
-                    if ((TM3_DRAFT_U16(v139 + 8) & 0x40) != 0)
-                    {
-                        sub_80040508(17, 0, 0x3FFF, 0x3FFFu);
-                        v132 = 0;
-                    }
-                    if ((TM3_DRAFT_U16(v139 + 8) & 0x4000) != 0)
-                    {
-                        sub_80040508(18, 0, 0x3FFF, 0x3FFFu);
-                        v53 = 108 * a2 - 2146624064;
-                        v54 = TM3_DRAFT_U32(v53 + 100) + 1;
-                        TM3_DRAFT_U32(v53 + 100) = v54;
-                        if (v54 >= 4)
-                            TM3_DRAFT_U32(v53 + 100) = 0;
-                    }
-                    if ((TM3_DRAFT_U16(v139 + 8) & 0x1000) != 0)
-                    {
-                        sub_80040508(18, 0, 0x3FFF, 0x3FFFu);
-                        v55 = 108 * a2 - 2146624064;
-                        v56 = TM3_DRAFT_U32(v55 + 100) - 1;
-                        TM3_DRAFT_U32(v55 + 100) = v56;
-                        if (v56 >= 4)
-                            TM3_DRAFT_U32(v55 + 100) = 3;
-                    }
-                    TM3_DRAFT_U32(144 * a2 - 2146619768 + 384) = TM3_DRAFT_U32(108 * a2 - 2146624064 + 100);
-                }
-                v57 = (uint32)(108 * a2 - 2146624064);
-                TM3_DRAFT_U32(v57 + (24) * 4u) = 1;
-                sub_8003F24C(v57, 24 * a2 - 2146624256);
-                v58 = 0;
-                v59 = off_8007E588;
-                v60 = TM3_DRAFT_U16(v11 + 133882) + v137 + 50;
-                TM3_DRAFT_U16(v11 + 133962) = v60;
-                TM3_DRAFT_U16(v11 + 133954) = v60;
+                uint32 packet = 0x800D1D00 + i * 24;
+                if (saved_id == r_s8(packet + 14))
+                    input = packet;
+            }
+        }
+        if (result == 0xFFFFFFFE)
+        {
+            sub_80049284(0x800881DC, 0x8007F004, 160, 120, renderer, renderer + 88, 20, 3, 2);
+            count = r_u32(0x800D2E88);
+            if ((sint32)count > 0)
+            {
+                count = r_u32(0x800D2E88);
+                i = 0;
                 do
                 {
-                    if (v58 == TM3_DRAFT_U32(v57 + (25) * 4u))
+                    uint32 packet = 0x800D1D00 + i * 24;
+                    uint32 interrupted = r_u16(packet + 8) & 0x800;
+                    if (!interrupted)
                     {
-                        v61 = v135;
-                        v62 = ((uint8)byte_8007F018 >> 1) + v26;
-                        TM3_DRAFT_U16(v11 + 133946) = v62;
-                        TM3_DRAFT_U16(v11 + 133938) = v62;
-                        TM3_DRAFT_U16(v11 + 133926) = v62;
-                        TM3_DRAFT_U16(v11 + 133918) = v62;
-                        sub_80049284(TM3_DRAFT_I8(v59), (int)0x8007F004u, v61, v26, v11, v11 + 88, 18, (170 * v130) >> 12, (170 * v130) >> 12, (uint32)((170 * v130) >> 12), 1, 1);
-                        sub_80049284(TM3_DRAFT_I8(v59), (int)0x8007F004u, v135 - 1, v26 - 1, v11, v11 + 88, 2, 0, 0, 0);
+                        saved_id = r_s8(0x80089788 + i);
+                        current_id = r_s8(packet + 14);
+                        interrupted = saved_id != current_id;
+                        if (!interrupted)
+                            interrupted = r_u32(packet + 20) >= 10;
                     }
-                    else
+                    if (interrupted)
                     {
-                        sub_80049284(TM3_DRAFT_I8(v59), (int)0x8007F004u, v135, v26, v11, v11 + 88, 0);
-                    }
-                    v26 += 11;
-                    ++v58;
-                    (v59 += 1u);
-                } while (v58 < 4);
-                goto LABEL_182;
-            }
-            if (v132 >= 2)
-            {
-                if (v132 == 2)
-                {
-                    if (v139)
-                    {
-                        if ((TM3_DRAFT_U16(v139 + 8) & 0x40) != 0)
-                        {
-                            sub_80040508(17, 0, 0x3FFF, 0x3FFFu);
-                            if (v134)
-                                v132 = 0;
-                            else
-                                v133 = v131;
-                        }
-                        else if ((TM3_DRAFT_U16(v139 + 8) & 0x5000) != 0)
-                        {
-                            sub_80040508(18, 0, 0x3FFF, 0x3FFFu);
-                            v134 ^= 1u;
-                        }
-                    }
-                    v63 = 0;
-                    v64 = (uint32)off_800897E4;
-                    v65 = v136 + TM3_DRAFT_I16(v11 + 133880) / 2;
-                    v66 = TM3_DRAFT_U16(v11 + 133882) + v137 + 61;
-                    TM3_DRAFT_U16(v11 + 133962) = v66;
-                    TM3_DRAFT_U16(v11 + 133954) = v66;
-                    sub_80049284(0x800897F4u, (int)0x8007F004u, v65, v26, v11, v11 + 88, 22, 96, 96, (uint32)0x80, 1, 1);
-                    v67 = v26 + 11;
-                    v68 = v26 + 33;
-                    sub_80049284(TM3_DRAFT_U32(0x8007E570u + (v131) * 4u), (int)0x8007F004u, v136 + TM3_DRAFT_I16(v11 + 133880) / 2, v67, v11, v11 + 88, 22, 96, 96, (uint32)0x80, 1, 1);
-                    do
-                    {
-                        if (v63 == v134)
-                        {
-                            v69 = v135;
-                            v70 = ((uint8)byte_8007F018 >> 1) + v68;
-                            TM3_DRAFT_U16(v11 + 133946) = v70;
-                            TM3_DRAFT_U16(v11 + 133938) = v70;
-                            TM3_DRAFT_U16(v11 + 133926) = v70;
-                            TM3_DRAFT_U16(v11 + 133918) = v70;
-                            sub_80049284(TM3_DRAFT_I8(v64), (int)0x8007F004u, v69, v68, v11, v11 + 88, 18, (170 * v130) >> 12, (170 * v130) >> 12, (uint32)((170 * v130) >> 12), 1, 1);
-                            sub_80049284(TM3_DRAFT_I8(v64), (int)0x8007F004u, v135 - 1, v68 - 1, v11, v11 + 88, 2, 0, 0, 0);
-                        }
-                        else
-                        {
-                            sub_80049284(TM3_DRAFT_I8(v64), (int)0x8007F004u, v135, v68, v11, v11 + 88, 0);
-                        }
-                        v68 += 11;
-                        ++v63;
-                        (v64 += 1u);
-                    } while (v63 < 2);
-                }
-                goto LABEL_182;
-            }
-            if (v132)
-            {
-            LABEL_182:
-                v71 = TM3_DRAFT_U32(v11 + 133864);
-                TM3_DRAFT_U16(v11 + 133872) = v136;
-                TM3_DRAFT_U16(v11 + 133874) = v137;
-                TM3_DRAFT_U32(v11 + 133864) = v71 & 0xFF000000 | TM3_DRAFT_U32(v11 + 88) & 0xFFFFFF;
-                v72 = TM3_DRAFT_U32(v11 + 88) & 0xFF000000 | (v11 + 133864) & 0xFFFFFF;
-                TM3_DRAFT_U32(v11 + 88) = v72;
-                TM3_DRAFT_U32(v11 + 133884) = TM3_DRAFT_U32(v11 + 133884) & 0xFF000000 | v72 & 0xFFFFFF;
-                TM3_DRAFT_U32(v11 + 88) = TM3_DRAFT_U32(v11 + 88) & 0xFF000000 | (v11 + 133884) & 0xFFFFFF;
-                if (v139)
-                {
-                    if (v132 || (unsigned int)(v131 - 2) >= 3)
-                    {
-                        if (TM3_DRAFT_U8(v139 + 13) == 1)
-                            v73 = 0x80089804u;
-                        else
-                            v73 = 0x80089808u;
-                    }
-                    else
-                    {
-                        v73 = 0x80089800u;
-                    }
-                    sub_80049284(v73, (int)0x8007F264u, v136 + 2, TM3_DRAFT_I16(v11 + 133918) - ((uint8)byte_8007F270 >> 1), v11, v11 + 88, 0);
-                }
-                else
-                {
-                    sub_80049284(0x800897FCu, (int)0x8007F004u, v136 + 5, TM3_DRAFT_I16(v11 + 133918) - ((uint8)byte_8007F018 >> 1), v11, v11 + 88, 18, 255, 255, 0, 1, 1);
-                }
-                v74 = 0;
-                v75 = 133964;
-                v76 = v136;
-                v77 = v136 + 1;
-                v78 = TM3_DRAFT_U16(v11 + 133880) + v136 - 1;
-                v79 = TM3_DRAFT_U16(v11 + 133874) + TM3_DRAFT_U16(v11 + 133882);
-                TM3_DRAFT_U16(v11 + 133910) = v79;
-                TM3_DRAFT_U16(v11 + 133902) = v79;
-                v80 = TM3_DRAFT_U32(v11 + 133892);
-                TM3_DRAFT_U16(v11 + 133952) = v77;
-                TM3_DRAFT_U16(v11 + 133936) = v77;
-                TM3_DRAFT_U16(v11 + 133916) = v77;
-                TM3_DRAFT_U16(v11 + 133900) = v77;
-                TM3_DRAFT_U16(v11 + 133960) = v78;
-                TM3_DRAFT_U16(v11 + 133944) = v78;
-                TM3_DRAFT_U16(v11 + 133924) = v78;
-                TM3_DRAFT_U16(v11 + 133908) = v78;
-                TM3_DRAFT_U32(v11 + 133892) = v80 & 0xFF000000 | TM3_DRAFT_U32(v11 + 88) & 0xFFFFFF;
-                v81 = TM3_DRAFT_U32(v11 + 88) & 0xFF000000 | (v11 + 133892) & 0xFFFFFF;
-                TM3_DRAFT_U32(v11 + 88) = v81;
-                TM3_DRAFT_U32(v11 + 133928) = TM3_DRAFT_U32(v11 + 133928) & 0xFF000000 | v81 & 0xFFFFFF;
-                TM3_DRAFT_U32(v11 + 88) = TM3_DRAFT_U32(v11 + 88) & 0xFF000000 | (v11 + 133928) & 0xFFFFFF;
-                LOWORD(v81) = TM3_DRAFT_U16(v11 + 133880);
-                v82 = TM3_DRAFT_U16(v11 + 133874) + TM3_DRAFT_U16(v11 + 133882);
-                TM3_DRAFT_U16(v11 + 133972) = v136;
-                TM3_DRAFT_U16(v11 + 133974) = v82;
-                v83 = TM3_DRAFT_U16(v11 + 133954);
-                v84 = TM3_DRAFT_U16(v11 + 133902);
-                TM3_DRAFT_U16(v11 + 133988) = v81 + v76 - 1;
-                LOWORD(v81) = TM3_DRAFT_U16(v11 + 133974);
-                v85 = v83 - v84 + 1;
-                TM3_DRAFT_U16(v11 + 133978) = v85;
-                TM3_DRAFT_U16(v11 + 133990) = v81;
-                TM3_DRAFT_U16(v11 + 133994) = v85;
-                v86 = TM3_DRAFT_U16(v11 + 133954);
-                v87 = v11;
-                TM3_DRAFT_U16(v11 + 134004) = v77;
-                TM3_DRAFT_U16(v11 + 134006) = v86;
-                do
-                {
-                    v88 = v11 + v75;
-                    v75 += 16;
-                    ++v74;
-                    TM3_DRAFT_U32(v87 + 133964) = TM3_DRAFT_U32(v87 + 133964) & 0xFF000000 | TM3_DRAFT_U32(v11 + 88) & 0xFFFFFF;
-                    TM3_DRAFT_U32(v11 + 88) = TM3_DRAFT_U32(v11 + 88) & 0xFF000000 | v88 & 0xFFFFFF;
-                    v87 += 16;
-                } while (v74 < 3);
-                goto LABEL_193;
-            }
-            if (!v139)
-                goto LABEL_113;
-            if ((TM3_DRAFT_U16(v139 + 8) & 0x40) == 0)
-            {
-                v28 = 0;
-                if ((TM3_DRAFT_U16(v139 + 8) & 0x4000) != 0)
-                {
-                    v28 = 1;
-                }
-                else if ((TM3_DRAFT_U16(v139 + 8) & 0x1000) != 0)
-                {
-                    v28 = -1;
-                }
-                while (1)
-                {
-                    v131 += v28;
-                    if (v131 >= 0)
-                    {
-                        if (v131 >= 6)
-                            v131 = 0;
-                    }
-                    else
-                    {
-                        v131 = 5;
-                    }
-                    v29 = v131;
-                    if (v131 != 2)
+                        player = i;
+                        result = 0xFFFFFFFF;
                         break;
-                    if (TM3_DRAFT_I32(TM3_DRAFT_U32(TM3_DRAFT_U32(0x8007E894u + (TM3_DRAFT_U32(0x800d2e88u) - 1u) * 4u)) + (0) * 4u) != 1)
-                        goto LABEL_72;
-                }
-            LABEL_85:
-                if (v29 == 3)
-                {
-                    if ((TM3_DRAFT_U16(v139) & 0x2000) != 0 && TM3_DRAFT_U32(0x800d2ee8u) < 16)
-                        ++TM3_DRAFT_U32(0x800d2ee8u);
-                    if ((TM3_DRAFT_U16(v139) & 0x8000) != 0 && TM3_DRAFT_U32(0x800d2ee8u) > 0)
-                        --TM3_DRAFT_U32(0x800d2ee8u);
-                }
-                if (v131 == 4)
-                {
-                    if ((TM3_DRAFT_U16(v139) & 0x2000) != 0 && TM3_DRAFT_U32(0x800d2eecu) < 16)
-                        ++TM3_DRAFT_U32(0x800d2eecu);
-                    if ((TM3_DRAFT_U16(v139) & 0x8000) != 0 && TM3_DRAFT_U32(0x800d2eecu) > 0)
-                        --TM3_DRAFT_U32(0x800d2eecu);
-                    if (v138 != 4)
-                        sub_800438B4();
-                    sub_800408A4(TM3_DRAFT_U32(0x800d2eecu));
-                }
-                else
-                {
-                    sub_800438D4();
-                }
-                sub_80040898(TM3_DRAFT_U32(0x800d2ee8u));
-                if (v131 == 3)
-                {
-                    v35 = 2;
-                    if (v138 == 3)
-                    {
-                        sub_80040710(0, 5119, 5119);
-                        goto LABEL_110;
                     }
-                    v36 = 5119;
-                }
-                else
+                    ++i;
+                } while ((sint32)i < (sint32)count);
+            }
+        }
+        else
+        {
+            uint32 text_x;
+            uint32 text_y;
+            sint32 sine;
+            uint32 pulse;
+            uint32 tag;
+            uint32 head;
+            uint32 hint;
+            uint32 right;
+            uint32 left;
+            uint32 bottom;
+
+            phase += r_u32(0x800D2F20) == 2 ? 409 : 273;
+            sine = rsin(phase);
+            text_y = window_y + r_s16(renderer + 133882) + 4;
+            pulse = sine / 2 + 4096;
+            text_x = window_x + 20;
+            if (submenu == 0)
+            {
+                if (input)
                 {
-                    v35 = 18;
-                    if (v138 == v131)
-                        goto LABEL_110;
-                    v36 = 0x3FFF;
-                }
-                sub_80040508(v35, 0, v36, 0x3FFFu);
-            LABEL_110:
-                if (v138 == 3)
-                {
-                    v37 = v11 + 0x20000;
-                    if (v131 == 3)
-                        goto LABEL_114;
-                    sub_80040804(0);
-                }
-            LABEL_113:
-                v37 = v11 + 0x20000;
-            LABEL_114:
-                v38 = v137 + v15;
-                TM3_DRAFT_U16(v37 + 2890) = v137 + v15;
-                TM3_DRAFT_U16(v37 + 2882) = v38;
-                v138 = v131;
-                if (!TM3_DRAFT_U32(0x800d2f2cu))
-                {
-                    v39 = TM3_DRAFT_U32(0x800d2e9cu);
-                    if (!TM3_DRAFT_U32(0x800d2e9cu))
+                    uint32 pressed = r_u16(input + 8);
+                    if (pressed & 0x40)
                     {
-                        v40 = 0;
-                        if (!TM3_DRAFT_U32(0x800d2f44u))
-                            goto LABEL_128;
+                        if (selected - 3 >= 2)
+                            sub_80040508(17, 0, 0x3FFF, 0x3FFF);
+                        if (selected == 1)
+                            submenu = 1;
+                        else if (selected == 5)
+                        {
+                            submenu = 2;
+                            confirmation = 1;
+                        }
+                        else if (selected == 0)
+                            result = 0;
                     }
-                    v40 = 0;
-                    if (TM3_DRAFT_U32(0x800d2e90u) + TM3_DRAFT_U32(0x800d2f38u) >= 2)
-                        goto LABEL_128;
-                    v41 = v11 + 88;
-                    if (!v139)
-                        goto LABEL_129;
-                    if (TM3_DRAFT_U32(0x800d2f44u))
-                        v39 = TM3_DRAFT_U32(0x800d2e9cu) + 1;
-                    sub_800512BC(TM3_DRAFT_U32(0x800d2f10u), v39, TM3_DRAFT_U32(0x800d2ea0u), v125);
-                    v126[0] = 0;
-                    if (v125[0])
+                    else
                     {
-                        v42 = (uint32)v125;
+                        uint32 step = pressed & 0x4000 ? 1 : pressed & 0x1000 ? 0xFFFFFFFF : 0;
+                        count = r_u32(0x800D2E88);
+                        table_slot = 0x8007E894 + (count - 1) * 4;
                         do
                         {
-                            v43 = (uint32)sub_8004F78C(TM3_DRAFT_U16(v42), TM3_DRAFT_U8(v139 + 13));
-                            if (v43)
-                                sub_800566D4(v126, v43);
-                            (v42 += 2u);
-                        } while (TM3_DRAFT_U16(v42));
+                            selected += step;
+                            if ((sint32)selected < 0)
+                                selected = 5;
+                            else if (selected >= 6)
+                                selected = 0;
+                            if (selected != 2)
+                                break;
+                            config = r_u32(table_slot);
+                        } while (r_u32(config) == 1);
                     }
-                    sub_80049284(v126, (int)0x8007F264u, v136 + v12 / 2 + 1, v26, v11, v11 + 88, 4);
-                    v26 += 4 + (uint8)byte_8007F270;
-                }
-                v40 = 0;
-            LABEL_128:
-                v41 = v11 + 88;
-            LABEL_129:
-                v44 = off_8007E570;
-                do
-                {
-                    if (v40 != 2 || TM3_DRAFT_I32(TM3_DRAFT_U32(TM3_DRAFT_U32(0x8007E894u + (TM3_DRAFT_U32(0x800d2e88u) - 1u) * 4u)) + (0) * 4u) != 1)
+                    if (selected == 2)
                     {
-                        if (v40 == v131)
+                        uint32 pressed = r_u16(input + 8);
+                        uint32 step = pressed & 0x8000 ? 0xFFFFFFFF : pressed & 0x2000 ? 1 : 0;
+                        if (step)
                         {
-                            if (v40 == 3)
-                            {
-                                TM3_DRAFT_U32(v11 + 134012) = TM3_DRAFT_U32(v11 + 134012) & 0xFF000000 | TM3_DRAFT_U32(v11 + 88) & 0xFFFFFF;
-                                TM3_DRAFT_U32(v11 + 88) = TM3_DRAFT_U32(v11 + 88) & 0xFF000000 | (v11 + 134012) & 0xFFFFFF;
-                            }
-                            if (v40 == 4)
-                            {
-                                TM3_DRAFT_U32(v11 + 134048) = TM3_DRAFT_U32(v11 + 134048) & 0xFF000000 | TM3_DRAFT_U32(v11 + 88) & 0xFFFFFF;
-                                TM3_DRAFT_U32(v11 + 88) = TM3_DRAFT_U32(v11 + 88) & 0xFF000000 | (v11 + 134048) & 0xFFFFFF;
-                            }
-                            v45 = v135;
-                            v46 = ((uint8)byte_8007F018 >> 1) + v26;
-                            TM3_DRAFT_U16(v11 + 133946) = v46;
-                            TM3_DRAFT_U16(v11 + 133938) = v46;
-                            TM3_DRAFT_U16(v11 + 133926) = v46;
-                            TM3_DRAFT_U16(v11 + 133918) = v46;
-                            sub_80049284(TM3_DRAFT_I8(v44), (int)0x8007F004u, v45, v26, v11, v41, 18, (170 * v130) >> 12, (170 * v130) >> 12, (uint32)((170 * v130) >> 12), 1, 1);
-                            sub_80049284(TM3_DRAFT_I8(v44), (int)0x8007F004u, v135 - 1, v26 - 1, v11, v41, 2, 0, 0, 0);
+                            uint32 slot;
+                            uint32 setting;
+                            sint32 maximum;
+                            sint32 current;
+                            count = r_u32(0x800D2E88);
+                            slot = 0x800D2E88 + (count - 1) * 4 + 116;
+                            setting = r_u32(slot);
+                            w_u32(slot, setting + step);
+                            count = r_u32(0x800D2E88);
+                            table_slot = (count - 1) * 4;
+                            config = r_u32(0x8007E894 + table_slot);
+                            uint32 layout_count = r_u32(config);
+                            slot = 0x800D2E88 + table_slot + 116;
+                            current = r_s32(slot);
+                            maximum = (sint32)(layout_count - 1);
+                            if (maximum < current)
+                                w_u32(slot, 0);
+                            else if (current < 0)
+                                w_u32(slot, maximum);
+                            count = r_u32(0x800D2E88);
+                            table_slot = (count - 1) * 4;
+                            setting = r_u32(0x800D2E88 + table_slot + 116);
+                            w_u32(0x800D28B8 + table_slot + 116, setting);
+                            DrawSync(0);
+                            sub_8003CD8C(0x8008ACC8);
+                            sub_8003D0A8(0x8008ACC8);
+                            sub_8003D0A8(0x800AE450);
                         }
+                    }
+                    if (selected == 3)
+                    {
+                        if (r_u16(input) & 0x2000)
+                        {
+                            sint32 volume = r_s32(0x800D2EE8);
+                            if (volume < 16)
+                                w_u32(0x800D2EE8, (uint32)volume + 1);
+                        }
+                        if (r_u16(input) & 0x8000)
+                        {
+                            sint32 volume = r_s32(0x800D2EE8);
+                            if (volume > 0)
+                                w_u32(0x800D2EE8, volume - 1);
+                        }
+                    }
+                    if (selected == 4)
+                    {
+                        if (r_u16(input) & 0x2000)
+                        {
+                            sint32 volume = r_s32(0x800D2EEC);
+                            if (volume < 16)
+                                w_u32(0x800D2EEC, (uint32)volume + 1);
+                        }
+                        if (r_u16(input) & 0x8000)
+                        {
+                            sint32 volume = r_s32(0x800D2EEC);
+                            if (volume > 0)
+                                w_u32(0x800D2EEC, volume - 1);
+                        }
+                        if (previous_selection != 4)
+                            sub_800438B4();
+                        sub_800408A4(r_u32(0x800D2EEC));
+                    }
+                    else
+                        sub_800438D4();
+                    sub_80040898(r_u32(0x800D2EE8));
+                    if (selected == 3)
+                    {
+                        if (previous_selection == 3)
+                            sub_80040710(0, 5119, 5119);
                         else
+                            sub_80040508(2, 0, 5119, 5119);
+                    }
+                    else if (previous_selection != selected)
+                        sub_80040508(18, 0, 0x3FFF, 0x3FFF);
+                    if (previous_selection == 3 && selected != 3)
+                        sub_80040804(0);
+                }
+                w_u16(renderer + 133962, window_y + menu_height);
+                w_u16(renderer + 133954, window_y + menu_height);
+                previous_selection = selected;
+                if (!r_u32(0x800D2F2C))
+                {
+                    uint32 hint_level = r_u32(0x800D2E9C);
+                    if (hint_level || r_u32(0x800D2F44))
+                    {
+                        uint32 first_mode = r_u32(0x800D2E90);
+                        uint32 second_mode = r_u32(0x800D2F38);
+                        if ((sint32)(first_mode + second_mode) < 2 && input)
                         {
-                            sub_80049284(TM3_DRAFT_I8(v44), (int)0x8007F004u, v135, v26, v11, v41, 0);
-                            if (v40 == 3)
+                            uint32 hint_seed;
+                            uint32 hint_vehicle;
+                            uint32 buttons_address;
+                            uint32 text_address;
+                            if (r_u32(0x800D2F44))
+                                ++hint_level;
+                            hint_seed = r_u32(0x800D2F10);
+                            hint_vehicle = r_u32(0x800D2EA0);
+                            buttons_address = draft_local_address(hint_buttons, sizeof(hint_buttons));
+                            text_address = draft_local_address(hint_text, sizeof(hint_text));
+                            sub_800512BC(hint_seed, hint_level, hint_vehicle, hint_buttons);
+                            uint32 button = hint_buttons[0];
+                            hint_text[0] = 0;
+                            for (i = 0; button; button = hint_buttons[++i])
                             {
-                                TM3_DRAFT_U32(v11 + 134012) = TM3_DRAFT_U32(v11 + 134012) & 0xFF000000 | TM3_DRAFT_U32(v11 + 88) & 0xFFFFFF;
-                                TM3_DRAFT_U32(v11 + 88) = TM3_DRAFT_U32(v11 + 88) & 0xFF000000 | (v11 + 134012) & 0xFFFFFF;
+                                uint32 button_type = r_u8(input + 13);
+                                uint32 label = sub_8004F78C(button, button_type);
+                                if (label)
+                                    strcat(hint_text, (const char *)psx_addr(label, 2));
                             }
-                            if (v40 == 4)
-                            {
-                                TM3_DRAFT_U32(v11 + 134048) = TM3_DRAFT_U32(v11 + 134048) & 0xFF000000 | TM3_DRAFT_U32(v11 + 88) & 0xFFFFFF;
-                                TM3_DRAFT_U32(v11 + 88) = TM3_DRAFT_U32(v11 + 88) & 0xFF000000 | (v11 + 134048) & 0xFFFFFF;
-                            }
+                            sub_80049284(text_address, 0x8007F264, window_x + width / 2 + 1, text_y, renderer, renderer + 88, 4);
+                            text_y += 4 + r_u8(0x8007F270);
                         }
-                        if (v40 == 3)
-                            TM3_DRAFT_U16(v11 + 134022) = v26 + 2;
-                        if (v40 == 4)
-                            TM3_DRAFT_U16(v11 + 134058) = v26 + 2;
-                        v26 += 11;
                     }
-                    ++v40;
-                    (v44 += 1u);
-                } while (v40 < 6);
-                v47 = (uint32)v11;
-                do
-                {
-                    TM3_DRAFT_U16(v47 + (67018) * 2u) = v135;
-                    TM3_DRAFT_U16(v47 + (67010) * 2u) = v135;
-                    TM3_DRAFT_U16(v47 + (67014) * 2u) = v135;
-                    if (v47 == (uint32)v11)
-                        v48 = TM3_DRAFT_U32(0x800d2ee8u);
-                    else
-                        v48 = TM3_DRAFT_U32(0x800d2eecu);
-                    v49 = (v47 + (0x10000) * 2u);
-                    v50 = (v12 - ((sint16)TM3_DRAFT_U16(v47 + (67010) * 2u) - v136 + 8)) * v48;
-                    v47 += (18) * 2u;
-                    v51 = TM3_DRAFT_U16(v49 + (1475) * 2u);
-                    v52 = TM3_DRAFT_U16(v49 + (1478) * 2u) + v50 / 16;
-                    TM3_DRAFT_U16(v49 + (1478) * 2u) = v52;
-                    TM3_DRAFT_U16(v49 + (1486) * 2u) = v52;
-                    TM3_DRAFT_U16(v49 + (1479) * 2u) = v51;
-                    TM3_DRAFT_U16(v49 + (1487) * 2u) = v51 + 4;
-                    TM3_DRAFT_U16(v49 + (1483) * 2u) = v51 + 4;
-                } while ((int)v47 < v11 + 72);
-                goto LABEL_182;
-            }
-            if ((unsigned int)(v131 - 3) >= 2)
-                sub_80040508(17, 0, 0x3FFF, 0x3FFFu);
-            if (v131 == 1)
-            {
-                v132 = 1;
-            }
-            else if (v131 >= 2)
-            {
-                v27 = v131;
-                if (v131 != 5)
-                    goto LABEL_73;
-                v132 = 2;
-                v134 = 1;
-            }
-            else if (!v131)
-            {
-                v133 = 0;
-            }
-        LABEL_72:
-            v27 = v131;
-        LABEL_73:
-            if (v27 == 2)
-            {
-                v30 = 0;
-                if ((TM3_DRAFT_U16(v139 + 8) & 0x8000) != 0)
-                {
-                    v30 = -1;
                 }
-                else if ((TM3_DRAFT_U16(v139 + 8) & 0x2000) != 0)
+                for (i = 0; i < 6; ++i)
                 {
-                    v30 = 1;
-                }
-                if (v30)
-                {
-                    TM3_DRAFT_U32(4 * (TM3_DRAFT_U32(0x800d2e88u) - 1) - 2146619768 + 116) += v30;
-                    v31 = 4 * (TM3_DRAFT_U32(0x800d2e88u) - 1);
-                    v32 = v31 - 2146619768;
-                    v33 = TM3_DRAFT_U32(v31 - 2146619768 + 116);
-                    v34 = (**(int(**)[19])((uint32)0x8007E894u + v31))[0] - 1;
-                    if (v34 >= v33)
+                    uint32 label_slot = 0x8007E570 + i * 4;
+                    uint32 bar = renderer + (i == 3 ? 134012 : 134048);
+                    uint32 has_bar = i == 3 || i == 4;
+                    if (i == 2)
                     {
-                        if (v33 < 0)
-                            TM3_DRAFT_U32(v32 + 116) = v34;
+                        count = r_u32(0x800D2E88);
+                        config = r_u32(0x8007E894 + (count - 1) * 4);
+                        if (r_u32(config) == 1)
+                            continue;
+                    }
+                    if (i == selected)
+                    {
+                        if (has_bar)
+                        {
+                            tag = r_u32(bar);
+                            head = r_u32(renderer + 88);
+                            w_u32(bar, (tag & 0xFF000000) | (head & 0xFFFFFF));
+                            head = r_u32(renderer + 88);
+                            w_u32(renderer + 88, (head & 0xFF000000) | (bar & 0xFFFFFF));
+                        }
+                        uint32 highlight_y = (r_u8(0x8007F018) >> 1) + text_y;
+                        uint32 brightness;
+                        w_u16(renderer + 133946, highlight_y);
+                        w_u16(renderer + 133938, highlight_y);
+                        w_u16(renderer + 133926, highlight_y);
+                        w_u16(renderer + 133918, highlight_y);
+                        brightness = (sint32)(170 * pulse) >> 12;
+                        sub_80049284(r_u32(label_slot), 0x8007F004, text_x, text_y, renderer, renderer + 88, 18, brightness, brightness, brightness, 1, 1);
+                        sub_80049284(r_u32(label_slot), 0x8007F004, text_x - 1, text_y - 1, renderer, renderer + 88, 2, 0, 0, 0);
                     }
                     else
                     {
-                        TM3_DRAFT_U32(v32 + 116) = 0;
+                        sub_80049284(r_u32(label_slot), 0x8007F004, text_x, text_y, renderer, renderer + 88, 0);
+                        if (has_bar)
+                        {
+                            tag = r_u32(bar);
+                            head = r_u32(renderer + 88);
+                            w_u32(bar, (tag & 0xFF000000) | (head & 0xFFFFFF));
+                            head = r_u32(renderer + 88);
+                            w_u32(renderer + 88, (head & 0xFF000000) | (bar & 0xFFFFFF));
+                        }
                     }
-                    TM3_DRAFT_U32(4 * (TM3_DRAFT_U32(0x800d2e88u) - 1) - 2146621256 + 116) = TM3_DRAFT_U32(4 * (TM3_DRAFT_U32(0x800d2e88u) - 1) - 2146619768 + 116);
-                    sub_80057750(0);
-                    sub_8003CD8C(-2146915128);
-                    sub_8003D0A8(-2146915128);
-                    sub_8003D0A8(-2146769840);
+                    if (i == 3)
+                        w_u16(renderer + 134022, text_y + 2);
+                    if (i == 4)
+                        w_u16(renderer + 134058, text_y + 2);
+                    text_y += 11;
+                }
+                for (i = 0; i < 2; ++i)
+                {
+                    uint32 bar = renderer + 134012 + i * 36;
+                    uint32 volume;
+                    uint32 product;
+                    sint32 fill;
+                    uint32 bar_y;
+                    uint32 bar_right;
+                    w_u16(bar + 24, text_x);
+                    w_u16(bar + 8, text_x);
+                    w_u16(bar + 16, text_x);
+                    volume = r_u32(i == 0 ? 0x800D2EE8 : 0x800D2EEC);
+                    sint32 bar_left = r_s16(bar + 8);
+                    product = (width - (bar_left - window_x + 8)) * volume;
+                    fill = (sint32)product / 16;
+                    bar_y = r_u16(bar + 10);
+                    bar_right = r_u16(bar + 16) + fill;
+                    w_u16(bar + 16, bar_right);
+                    w_u16(bar + 32, bar_right);
+                    w_u16(bar + 18, bar_y);
+                    w_u16(bar + 34, bar_y + 4);
+                    w_u16(bar + 26, bar_y + 4);
                 }
             }
-            v29 = v131;
-            goto LABEL_85;
+            else if (submenu == 1)
+            {
+                uint32 camera = 0x800D1DC0 + player * 108;
+                if (input)
+                {
+                    if (r_u16(input + 8) & 0x40)
+                    {
+                        sub_80040508(17, 0, 0x3FFF, 0x3FFF);
+                        submenu = 0;
+                    }
+                    if (r_u16(input + 8) & 0x4000)
+                    {
+                        sub_80040508(18, 0, 0x3FFF, 0x3FFF);
+                        uint32 next_camera = r_u32(camera + 100) + 1;
+                        w_u32(camera + 100, next_camera);
+                        if (next_camera >= 4)
+                            w_u32(camera + 100, 0);
+                    }
+                    if (r_u16(input + 8) & 0x1000)
+                    {
+                        sub_80040508(18, 0, 0x3FFF, 0x3FFF);
+                        uint32 next_camera = r_u32(camera + 100) - 1;
+                        w_u32(camera + 100, next_camera);
+                        if (next_camera >= 4)
+                            w_u32(camera + 100, 3);
+                    }
+                    uint32 current_camera = r_u32(camera + 100);
+                    w_u32(0x800D2E88 + player * 144 + 384, current_camera);
+                }
+                w_u32(camera + 96, 1);
+                sub_8003F24C(camera, 0x800D1D00 + player * 24);
+                uint32 camera_bottom = r_u16(renderer + 133882) + window_y + 50;
+                w_u16(renderer + 133962, camera_bottom);
+                w_u16(renderer + 133954, camera_bottom);
+                for (i = 0; i < 4; ++i)
+                {
+                    uint32 label_slot = 0x8007E588 + i * 4;
+                    if (i == r_u32(camera + 100))
+                    {
+                        uint32 highlight_y = (r_u8(0x8007F018) >> 1) + text_y;
+                        uint32 brightness;
+                        w_u16(renderer + 133946, highlight_y);
+                        w_u16(renderer + 133938, highlight_y);
+                        w_u16(renderer + 133926, highlight_y);
+                        w_u16(renderer + 133918, highlight_y);
+                        brightness = (sint32)(170 * pulse) >> 12;
+                        sub_80049284(r_u32(label_slot), 0x8007F004, text_x, text_y, renderer, renderer + 88, 18, brightness, brightness, brightness, 1, 1);
+                        sub_80049284(r_u32(label_slot), 0x8007F004, text_x - 1, text_y - 1, renderer, renderer + 88, 2, 0, 0, 0);
+                    }
+                    else
+                        sub_80049284(r_u32(label_slot), 0x8007F004, text_x, text_y, renderer, renderer + 88, 0);
+                    text_y += 11;
+                }
+            }
+            else if (submenu == 2)
+            {
+                if (input)
+                {
+                    uint32 pressed = r_u16(input + 8);
+                    if (pressed & 0x40)
+                    {
+                        sub_80040508(17, 0, 0x3FFF, 0x3FFF);
+                        if (confirmation)
+                            submenu = 0;
+                        else
+                            result = selected;
+                    }
+                    else if (pressed & 0x5000)
+                    {
+                        sub_80040508(18, 0, 0x3FFF, 0x3FFF);
+                        confirmation ^= 1;
+                    }
+                }
+                sint32 title_width = r_s16(renderer + 133880);
+                uint32 confirmation_bottom = r_u16(renderer + 133882) + window_y + 61;
+                w_u16(renderer + 133962, confirmation_bottom);
+                w_u16(renderer + 133954, confirmation_bottom);
+                sub_80049284(0x800897F4, 0x8007F004, window_x + title_width / 2, text_y, renderer, renderer + 88, 22, 96, 96, 128, 1, 1);
+                text_y += 11;
+                sint32 prompt_width = r_s16(renderer + 133880);
+                sub_80049284(r_u32(0x8007E570 + selected * 4), 0x8007F004, window_x + prompt_width / 2, text_y, renderer, renderer + 88, 22, 96, 96, 128, 1, 1);
+                text_y += 22;
+                for (i = 0; i < 2; ++i)
+                {
+                    uint32 label_slot = 0x800897E4 + i * 4;
+                    if (i == confirmation)
+                    {
+                        uint32 highlight_y = (r_u8(0x8007F018) >> 1) + text_y;
+                        uint32 brightness;
+                        w_u16(renderer + 133946, highlight_y);
+                        w_u16(renderer + 133938, highlight_y);
+                        w_u16(renderer + 133926, highlight_y);
+                        w_u16(renderer + 133918, highlight_y);
+                        brightness = (sint32)(170 * pulse) >> 12;
+                        sub_80049284(r_u32(label_slot), 0x8007F004, text_x, text_y, renderer, renderer + 88, 18, brightness, brightness, brightness, 1, 1);
+                        sub_80049284(r_u32(label_slot), 0x8007F004, text_x - 1, text_y - 1, renderer, renderer + 88, 2, 0, 0, 0);
+                    }
+                    else
+                        sub_80049284(r_u32(label_slot), 0x8007F004, text_x, text_y, renderer, renderer + 88, 0);
+                    text_y += 11;
+                }
+            }
+
+            tag = r_u32(renderer + 133864);
+            w_u16(renderer + 133872, window_x);
+            w_u16(renderer + 133874, window_y);
+            head = r_u32(renderer + 88);
+            w_u32(renderer + 133864, (tag & 0xFF000000) | (head & 0xFFFFFF));
+            head = r_u32(renderer + 88);
+            head = (head & 0xFF000000) | ((renderer + 133864) & 0xFFFFFF);
+            w_u32(renderer + 88, head);
+            tag = r_u32(renderer + 133884);
+            w_u32(renderer + 133884, (tag & 0xFF000000) | (head & 0xFFFFFF));
+            head = r_u32(renderer + 88);
+            w_u32(renderer + 88, (head & 0xFF000000) | ((renderer + 133884) & 0xFFFFFF));
+            if (!input)
+            {
+                sint32 highlight_y = r_s16(renderer + 133918);
+                uint32 glyph_height = r_u8(0x8007F018);
+                sub_80049284(0x800897FC, 0x8007F004, window_x + 5, highlight_y - (glyph_height >> 1), renderer, renderer + 88, 18, 255, 255, 0, 1, 1);
+            }
+            else
+            {
+                if (!submenu && selected - 2 < 3)
+                    hint = 0x80089800;
+                else
+                    hint = r_u8(input + 13) == 1 ? 0x80089804 : 0x80089808;
+                sint32 highlight_y = r_s16(renderer + 133918);
+                uint32 glyph_height = r_u8(0x8007F270);
+                sub_80049284(hint, 0x8007F264, window_x + 2, highlight_y - (glyph_height >> 1), renderer, renderer + 88, 0);
+            }
+            uint32 sprite_width = r_u16(renderer + 133880);
+            uint32 sprite_y = r_u16(renderer + 133874);
+            bottom = sprite_y + r_u16(renderer + 133882);
+            left = window_x + 1;
+            right = sprite_width + window_x - 1;
+            w_u16(renderer + 133910, bottom);
+            w_u16(renderer + 133902, bottom);
+            tag = r_u32(renderer + 133892);
+            w_u16(renderer + 133952, left);
+            w_u16(renderer + 133936, left);
+            w_u16(renderer + 133916, left);
+            w_u16(renderer + 133900, left);
+            w_u16(renderer + 133960, right);
+            w_u16(renderer + 133944, right);
+            w_u16(renderer + 133924, right);
+            w_u16(renderer + 133908, right);
+            head = r_u32(renderer + 88);
+            w_u32(renderer + 133892, (tag & 0xFF000000) | (head & 0xFFFFFF));
+            head = r_u32(renderer + 88);
+            head = (head & 0xFF000000) | ((renderer + 133892) & 0xFFFFFF);
+            w_u32(renderer + 88, head);
+            tag = r_u32(renderer + 133928);
+            w_u32(renderer + 133928, (tag & 0xFF000000) | (head & 0xFFFFFF));
+            head = r_u32(renderer + 88);
+            w_u32(renderer + 88, (head & 0xFF000000) | ((renderer + 133928) & 0xFFFFFF));
+            sprite_y = r_u16(renderer + 133874);
+            uint32 sprite_height = r_u16(renderer + 133882);
+            right = r_u16(renderer + 133880);
+            w_u16(renderer + 133972, window_x);
+            w_u16(renderer + 133974, sprite_y + sprite_height);
+            right += window_x - 1;
+            uint32 frame_bottom = r_u16(renderer + 133954);
+            uint32 frame_top = r_u16(renderer + 133902);
+            w_u16(renderer + 133988, right);
+            bottom = r_u16(renderer + 133974);
+            uint32 frame_height = frame_bottom - frame_top + 1;
+            w_u16(renderer + 133978, frame_height);
+            w_u16(renderer + 133990, bottom);
+            w_u16(renderer + 133994, frame_height);
+            bottom = r_u16(renderer + 133954);
+            w_u16(renderer + 134004, left);
+            w_u16(renderer + 134006, bottom);
+            for (i = 0; i < 3; ++i)
+            {
+                uint32 packet = renderer + 133964 + i * 16;
+                tag = r_u32(packet);
+                head = r_u32(renderer + 88);
+                w_u32(packet, (tag & 0xFF000000) | (head & 0xFFFFFF));
+                head = r_u32(renderer + 88);
+                w_u32(renderer + 88, (head & 0xFF000000) | (packet & 0xFFFFFF));
+            }
         }
-        sub_80049284(0x800881DCu, (int)0x8007F004u, 160, 120, v11, v11 + 88, 20, 3, 2);
-        v23 = 0;
-        if (TM3_DRAFT_U32(0x800d2e88u) > 0)
         {
-            v24 = -2146624256;
-            while ((TM3_DRAFT_U16(v24 + 8) & 0x800) == 0 && TM3_DRAFT_I8(0x80089788u + v23) == TM3_DRAFT_I8(v24 + 14) && TM3_DRAFT_U32(v24 + 20) < 0xAu)
-            {
-                ++v23;
-                v24 += 24;
-                if (v23 >= TM3_DRAFT_U32(0x800d2e88u))
-                    goto LABEL_193;
-            }
-            a2 = v23;
-            v133 = -1;
+            uint32 other = sub_8003DC9C();
+            uint32 tag = r_u32(other + 133800);
+            uint32 head = r_u32(renderer + 88);
+            w_u32(other + 133800, (tag & 0xFF000000) | (head & 0xFFFFFF));
+            other = sub_8003DC9C();
+            head = r_u32(renderer + 88);
+            w_u32(renderer + 88, (head & 0xFF000000) | ((other + 133800) & 0xFFFFFF));
         }
-    LABEL_193:
-        v89 = sub_8003DC9C();
-        TM3_DRAFT_U32(v89 + 133800) = TM3_DRAFT_U32(v89 + 133800) & 0xFF000000 | TM3_DRAFT_U32(v11 + 88) & 0xFFFFFF;
-        TM3_DRAFT_U32(v11 + 88) = TM3_DRAFT_U32(v11 + 88) & 0xFF000000 | (sub_8003DC9C() + 133800) & 0xFFFFFF;
-        if (TM3_DRAFT_U32(0x800d2e8cu) && TM3_DRAFT_U32(0x800d2f18u) == 3)
+        if (r_u32(0x800D2E8C) && r_u32(0x800D2F18) == 3)
         {
-            v127 = v133;
-            if (sub_80047630(TM3_DRAFT_LOCAL_ADDRESS(&v127, sizeof(v127)), 1u, v128, 1u))
+            uint32 local_address = draft_local_address(&local_choice, sizeof(local_choice));
+            uint32 remote_address = draft_local_address(remote_choice, sizeof(remote_choice));
+            local_choice = result;
+            /* original receive-ownership repair: TM3-PAUSE-SERIAL-001 */
+            uint32 serial_role = r_u32(0x800D3470);
+            uint32 exchanged = sub_80047630(local_address, 1, remote_address, 1);
+            if (exchanged && (serial_role == 1 || serial_role == 2))
             {
-                if (v127 == -1)
-                {
-                    v127 = 1;
-                }
-                else if (v127 >= 0)
-                {
-                    if (v127)
-                    {
-                        if (v127 == 5)
-                            v127 = 3;
-                    }
-                    else
-                    {
-                        v127 = 2;
-                    }
-                }
-                else if (v127 == -2)
-                {
-                    v127 = 0;
-                }
-                if (v128[0] == -1)
-                {
-                    v128[0] = 1;
-                }
-                else if (v128[0] >= 0)
-                {
-                    if (v128[0])
-                    {
-                        if (v128[0] == 5)
-                            v128[0] = 3;
-                    }
-                    else
-                    {
-                        v128[0] = 2;
-                    }
-                }
-                else if (v128[0] == -2)
-                {
-                    v128[0] = 0;
-                }
-                v133 = TM3_DRAFT_I8(dword_8007E598 + 5 * v127 + v128[0]);
+                if (local_choice == -1)
+                    local_choice = 1;
+                else if (local_choice == -2)
+                    local_choice = 0;
+                else if (local_choice == 0)
+                    local_choice = 2;
+                else if (local_choice == 5)
+                    local_choice = 3;
+                if (remote_choice[0] == -1)
+                    remote_choice[0] = 1;
+                else if (remote_choice[0] == -2)
+                    remote_choice[0] = 0;
+                else if (remote_choice[0] == 0)
+                    remote_choice[0] = 2;
+                else if (remote_choice[0] == 5)
+                    remote_choice[0] = 3;
+                result = r_s8(0x8007E598 + 5 * local_choice + remote_choice[0]);
             }
-            else if (v133 != 5)
-            {
-                v133 = -1;
-            }
+            else if (result != 5)
+                result = 0xFFFFFFFF;
         }
-    } while (v133 >= 0xFFFFFFFE);
-    TM3_DRAFT_I32(a1) = v11;
+    } while (result + 2 < 2);
+    w_u32(output, renderer);
     sub_800407B0();
     sub_800438B4();
-    sub_8003EDC0((uint32)0x800D1D00, 8);
-    v90 = 0;
-    if (TM3_DRAFT_I8(24 * (TM3_DRAFT_U32(0x800d2e88u) - 1) - 2146624256 + 14) == -1)
+    sub_8003EDC0(0x800D1D00, 8);
     {
-        v101 = -2146624256;
-        v102 = TM3_DRAFT_LOCAL_ADDRESS(&v122, sizeof(v122));
-        do
+        uint32 count = r_u32(0x800D2E88);
+        sint32 last_id = r_s8(0x800D1D00 + (count - 1) * 24 + 14);
+        if (last_id != -1)
         {
-            v103 = TM3_DRAFT_U32(v102 + 1);
-            v104 = TM3_DRAFT_U32(v102 + 2);
-            v105 = TM3_DRAFT_U32(v102 + 3);
-            TM3_DRAFT_U32(v101) = TM3_DRAFT_U32(v102);
-            TM3_DRAFT_U32(v101 + 4) = v103;
-            TM3_DRAFT_U32(v101 + 8) = v104;
-            TM3_DRAFT_U32(v101 + 12) = v105;
-            v106 = TM3_DRAFT_U32(v102 + 5);
-            TM3_DRAFT_U32(v101 + 16) = TM3_DRAFT_U32(v102 + 4);
-            TM3_DRAFT_U32(v101 + 20) = v106;
-            v101 += 24;
-            ++v90;
-            v102 += (24) * 1u;
-        } while (v90 < 8);
-    }
-    else
-    {
-        v91 = -2146624256;
-        if (TM3_DRAFT_U32(0x800d2e88u) > 0)
-        {
-            do
+            for (i = 0; (sint32)i < (sint32)count;)
             {
-                TM3_DRAFT_U8(0x80089788u + v90++) = TM3_DRAFT_U8(v91 + 14);
-                v91 += 24;
-            } while (v90 < TM3_DRAFT_U32(0x800d2e88u));
-            v90 = 0;
+                uint32 id = r_u8(0x800D1D00 + i * 24 + 14);
+                w_u8(0x80089788 + i, id);
+                count = r_u32(0x800D2E88);
+                ++i;
+            }
         }
-        v92 = -2146624256;
-        v93 = TM3_DRAFT_LOCAL_ADDRESS(&v122, sizeof(v122));
-        do
+        for (i = 0; i < 8; ++i)
         {
-            v94 = TM3_DRAFT_U32(v93 + 1);
-            v95 = TM3_DRAFT_U32(v93 + 2);
-            v96 = TM3_DRAFT_U32(v93 + 3);
-            TM3_DRAFT_U32(v92) = TM3_DRAFT_U32(v93);
-            TM3_DRAFT_U32(v92 + 4) = v94;
-            TM3_DRAFT_U32(v92 + 8) = v95;
-            TM3_DRAFT_U32(v92 + 12) = v96;
-            v97 = TM3_DRAFT_U32(v93 + 5);
-            TM3_DRAFT_U32(v92 + 16) = TM3_DRAFT_U32(v93 + 4);
-            TM3_DRAFT_U32(v92 + 20) = v97;
-            v92 += 24;
-            ++v90;
-            v93 += (24) * 1u;
-        } while (v90 < 8);
-        v98 = 0;
-        if (TM3_DRAFT_U32(0x800d2e88u) > 0)
+            uint32 packet = 0x800D1D00 + i * 24;
+            uint32 first = saved_input_packets[i][0];
+            uint32 second = saved_input_packets[i][1];
+            uint32 third = saved_input_packets[i][2];
+            uint32 fourth = saved_input_packets[i][3];
+            w_u32(packet, first);
+            w_u32(packet + 4, second);
+            w_u32(packet + 8, third);
+            w_u32(packet + 12, fourth);
+            first = saved_input_packets[i][4];
+            second = saved_input_packets[i][5];
+            w_u32(packet + 16, first);
+            w_u32(packet + 20, second);
+        }
+        if (last_id != -1)
         {
-            v99 = -2146624256;
-            do
+            count = r_u32(0x800D2E88);
+            for (i = 0; (sint32)i < (sint32)count;)
             {
-                v100 = TM3_DRAFT_U8(0x80089788u + v98++);
-                TM3_DRAFT_U8(v99 + 14) = v100;
-                v99 += 24;
-            } while (v98 < TM3_DRAFT_U32(0x800d2e88u));
+                uint32 id = r_u8(0x80089788 + i);
+                ++i;
+                w_u8(0x800D1D00 + (i - 1) * 24 + 14, id);
+                count = r_u32(0x800D2E88);
+            }
         }
     }
-    v107 = 0;
-    if (TM3_DRAFT_U32(0x800d2e88u) > 0)
     {
-        v108 = -2146619768;
-        do
+        uint32 count = r_u32(0x800D2E88);
+        for (i = 0; (sint32)i < (sint32)count;)
         {
-            v109 = 0;
-            if (TM3_DRAFT_U32(0x800d2f18u) == 3)
-                v109 = TM3_DRAFT_U32(v108 + 376) != 0;
-            sub_8003E728(v107++, v109);
-            v108 += 144;
-        } while (v107 < TM3_DRAFT_U32(0x800d2e88u));
+            uint32 remote = 0;
+            if (r_u32(0x800D2F18) == 3)
+                remote = r_u32(0x800D2E88 + i * 144 + 376) != 0;
+            sub_8003E728(i, remote);
+            count = r_u32(0x800D2E88);
+            ++i;
+        }
     }
-    return v133;
+    return result;
 }
 
 /* Unverified decompiler-derived draft */
-uint32 sub_8003F24C(uint32 a1, uint32 a2)
+uint32 sub_8003F24C(uint32 camera, uint32 input)
 {
-    union
+    FUNCTION_MARKER(0x8003F24C, "SCUS_942.49");
+
+    typedef struct
     {
-        uint64 align;
-        uint8 bytes[0x150u];
-    } native_local_storage;
+        uint32 position[3];
+        uint32 normal[2];
+        uint32 surface;
+        uint32 flags;
+        uint32 face;
+    } CAMERA_HIT;
 
-    uint8 *native_locals = native_local_storage.bytes;
-    /* Original adjacent local buffers share one native storage area */
-#define v112 (*((int *)(native_locals + 0x10u)))
-#define v113 (*((int *)(native_locals + 0x14u)))
-#define v114 (*((int *)(native_locals + 0x18u)))
-#define v115 (*((int *)(native_locals + 0x20u)))
-#define v116 (*((sint16 *)(native_locals + 0x24u)))
-#define v117 ((int *)(native_locals + 0x28u))
-#define v118 ((sint16 *)(native_locals + 0x48u))
-#define v120 (*((int *)(native_locals + 0x58u)))
-#define v121 (*((int *)(native_locals + 0x5Cu)))
-#define v122 (*((int *)(native_locals + 0x60u)))
-#define v123 (*((int *)(native_locals + 0x74u)))
-#define v124 (*((uint16 *)(native_locals + 0x78u)))
-#define v125 (*((sint16 *)(native_locals + 0x7Au)))
-#define v126 (*((sint16 *)(native_locals + 0x7Cu)))
-#define v127 (*((sint16 *)(native_locals + 0x80u)))
-#define v128 (*((sint16 *)(native_locals + 0x82u)))
-#define v129 (*((sint16 *)(native_locals + 0x84u)))
-#define v130 ((int *)(native_locals + 0x88u))
-#define v131 (*((sint16 *)(native_locals + 0x94u)))
-#define v132 (*((sint16 *)(native_locals + 0x96u)))
-#define v133 (*((sint16 *)(native_locals + 0x98u)))
-#define v134 (*((sint16 *)(native_locals + 0x9Au)))
-#define v135 (*((sint16 *)(native_locals + 0x9Cu)))
-#define v136 (*((sint16 *)(native_locals + 0x9Eu)))
-#define v137 (*((sint16 *)(native_locals + 0xA0u)))
-#define v138 (*((sint16 *)(native_locals + 0xA2u)))
-#define v139 (*((sint16 *)(native_locals + 0xA4u)))
-#define v140 (*((sint16 *)(native_locals + 0xA6u)))
-#define v141 (*((sint16 *)(native_locals + 0xA8u)))
-#define v142 (*((sint16 *)(native_locals + 0xAAu)))
-#define v143 (*((sint16 *)(native_locals + 0xB2u)))
-#define v144 (*((sint16 *)(native_locals + 0xB4u)))
-#define v145 (*((sint16 *)(native_locals + 0xB6u)))
-#define v146 (*((sint16 *)(native_locals + 0xB8u)))
-#define v147 (*((sint16 *)(native_locals + 0xBAu)))
-#define v148 (*((sint16 *)(native_locals + 0xBCu)))
-#define v149 (*((sint16 *)(native_locals + 0xBEu)))
-#define v150 (*((sint16 *)(native_locals + 0xC0u)))
-#define v151 ((int *)(native_locals + 0xD8u))
-#define v152 ((int *)(native_locals + 0xE8u))
-#define v153 ((int *)(native_locals + 0x108u))
-#define v154 ((int *)(native_locals + 0x118u))
-    FUNCTION_MARKER(0x8003F24Cu, "SCUS_942.49");
-    /* TODO Original signed wrap, guest pointers and unresolved ABI effects remain unverified */
+    VECTOR delta;
+    VECTOR rotated;
+    VECTOR edge_left;
+    VECTOR edge_right;
+    VECTOR plane_normal;
+    uint32 intersection[3];
+    sint32 segment[6];
+    SVECTOR direction = {0};
+    SVECTOR normalized = {0};
+    SVECTOR cross;
+    SVECTOR vehicle_point;
+    SVECTOR camera_point;
+    MATRIX rotation = {0};
+    CAMERA_HIT hit;
+    CollisionPolygon triangle;
+    uint32 vehicle = r_u32(camera + 104);
+    uint32 x, y, z, other_x, other_y, other_z;
+    uint32 mode;
+    uint32 phase;
+    uint32 polygon;
+    uint32 vertex;
+    uint32 next_vertex;
+    uint32 ground;
+    uint32 squared_length;
+    uint32 distance;
+    uint32 slot;
+    uint32 kind;
+    uint16 input_mask;
+    sint32 cross_y;
+    sint32 pitch;
+    sint32 count;
+    sint32 index;
+    sint32 next_index;
+    sint16 forward_x;
+    sint16 forward_z;
 
-    uint32 v3;
-    int v4;
-    int v6;
-    int v7;
-    uint16 v8;
-    unsigned int v9;
-    sint32 v10;
-    sint16 v11;
-    int v12;
-    int v13;
-    int v14;
-    sint16 v15;
-    sint16 v16;
-    int v17;
-    int v18;
-    sint16 v19;
-    int v20;
-    int v21;
-    int v22;
-    int v23;
-    int v24;
-    int v25;
-    int v26;
-    unsigned int v27;
-    int v28;
-    int v29;
-    sint32 v30;
-    int v31;
-    int v32;
-    int v33;
-    int v34;
-    int v35;
-    int v36;
-    int v37;
-    int v38;
-    int v39;
-    int v40;
-    int v41;
-    int v42;
-    int v43;
-    int v44;
-    int v45;
-    int v46;
-    int v47;
-    int v48;
-    int v49;
-    int v50;
-    int v51;
-    int v52;
-    int v53;
-    int v54;
-    int v55;
-    int v56;
-    int v57;
-    int v58;
-    int v59;
-    int v60;
-    int v61;
-    int v62;
-    int v63;
-    int v64;
-    int v65;
-    int v66;
-    uint32 v67;
-    uint32 v68;
-    uint32 v69;
-    sint16 v70;
-    sint16 v71;
-    sint16 v72;
-    sint16 v73;
-    int v74;
-    int v75;
-    int v76;
-    uint32 v77;
-    int v78;
-    int v79;
-    int v80;
-    int v81;
-    uint32 v82;
-    int v83;
-    int v84;
-    int v85;
-    int v86;
-    sint16 v87;
-    sint16 v88;
-    int v89;
-    int v90;
-    int v91;
-    int v92;
-    int v93;
-    int v94;
-    int v95;
-    int v96;
-    int v97;
-    sint16 v98;
-    int v99;
-    sint16 v100;
-    int v101;
-    uint32 v102;
-    uint32 v103;
-    int v104;
-    int v105;
-    int v106;
-    int v107;
-    int v108;
-    sint16 v109;
-    int v110;
+    if (!vehicle)
+        goto update_view;
 
-#define v119 ((uint16 *)(native_locals + 0x50u))
-
-    v3 = a1;
-    v4 = TM3_DRAFT_U32(a1 + (26) * 4u);
-    if (v4)
+    x = r_u32(camera + 48);
+    y = r_u32(camera + 52);
+    z = r_u32(camera + 56);
+    w_u32(camera + 36, x);
+    w_u32(camera + 40, y);
+    w_u32(camera + 44, z);
+    kind = r_u8(input + 13);
+    slot = (sint32)((input - 0x800D1D00) * 0xAAAAAAAB) >> 3;
+    input_mask = r_u16(0x800D2FA4 + kind * 38 + slot * 144);
+    if ((r_u16(input) & input_mask) && !r_u32(0x800D2F20))
     {
-        v6 = TM3_DRAFT_U32(a1 + (13) * 4u);
-        v7 = TM3_DRAFT_U32(a1 + (14) * 4u);
-        TM3_DRAFT_U32(v3 + (9) * 4u) = TM3_DRAFT_U32(v3 + (12) * 4u);
-        TM3_DRAFT_U32(v3 + (10) * 4u) = v6;
-        TM3_DRAFT_U32(v3 + (11) * 4u) = v7;
-        v8 = TM3_DRAFT_U16(0x800D2FA4u + 38u * TM3_DRAFT_U8(a2 + 13u) + 144u * (uint32)((sint32)((a2 - 0x800D1D00u) * 0xAAAAAAABu) >> 3));
-        if ((TM3_DRAFT_U16(a2) & v8) == 0 || TM3_DRAFT_U32(0x800d2f20u))
+        mode = r_u32(camera + 100);
+        if (mode != 5)
         {
-            v9 = TM3_DRAFT_U32(v3 + (25) * 4u);
-            v10 = v9 < 5;
+            if (!mode)
+                sub_8003F098(camera, vehicle, 1);
+            else if (mode < 4)
+            {
+                forward_x = r_s16(vehicle + 1540);
+                forward_z = r_s16(vehicle + 1552);
+                direction.vx = forward_x;
+                direction.vy = 0;
+                direction.vz = forward_z;
+                VectorNormalSS(&direction, &direction);
+                mode = r_u32(camera + 100);
+                distance = r_s16(0x8007E9E0 + mode * 2);
+                sub_80014080(camera + 48, distance, &direction.vx, (const uint32 *)psx_addr(vehicle + 1580, 12));
+                w_u32(camera + 52, r_u32(camera + 52) - 192);
+                x = r_u32(vehicle + 1580);
+                y = r_u32(vehicle + 1584);
+                other_x = r_u32(camera + 48);
+                z = r_u32(vehicle + 1588);
+                other_z = r_u32(camera + 56);
+                other_y = r_u32(camera + 52);
+                delta.vx = x - other_x;
+                delta.vz = z - other_z;
+                delta.vy = y - other_y;
+                VectorNormalS(&delta, (SVECTOR *)psx_addr(camera + 16, sizeof(SVECTOR)));
+                forward_z = r_s16(camera + 20);
+                forward_x = r_s16(camera + 16);
+                w_u16(camera + 2, 0);
+                w_u16(camera, forward_z);
+                w_u16(camera + 4, -forward_x);
+                VectorNormalSS((SVECTOR *)psx_addr(camera, sizeof(SVECTOR)), (SVECTOR *)psx_addr(camera, sizeof(SVECTOR)));
+                sub_80013EC8((const sint16 *)psx_addr(camera + 16, 6), (const sint16 *)psx_addr(camera, 6), (sint16 *)psx_addr(camera + 8, 6));
+                VectorNormalSS((SVECTOR *)psx_addr(camera + 8, sizeof(SVECTOR)), (SVECTOR *)psx_addr(camera + 8, sizeof(SVECTOR)));
+            }
+            w_u32(camera + 92, 0);
+            goto clear_transition;
         }
-        else
-        {
-            v9 = TM3_DRAFT_U32(v3 + (25) * 4u);
-            v10 = v9 < 5;
-            if (v9 != 5)
-            {
-                if (v9)
-                {
-                    if (v9 < 4)
-                    {
-                        v11 = TM3_DRAFT_U16(v4 + 1552);
-                        v115 = TM3_DRAFT_U16(v4 + 1540);
-                        v116 = v11;
-                        sub_8005B284(TM3_DRAFT_LOCAL_ADDRESS(native_locals + 0x20u, 8u), TM3_DRAFT_LOCAL_ADDRESS(native_locals + 0x20u, 8u));
-                        sub_80014080((int)((v3 + (12) * 4u)), TM3_DRAFT_I16(0x8007E9E0u + 2u * TM3_DRAFT_U32(v3 + (25) * 4u)), TM3_DRAFT_LOCAL_ADDRESS(native_locals + 0x20u, 8u), v4 + 1580);
-                        TM3_DRAFT_U32(v3 + (13) * 4u) -= 192;
-                        v12 = TM3_DRAFT_U32(v4 + 1584);
-                        v13 = TM3_DRAFT_U32(v3 + (13) * 4u);
-                        v14 = TM3_DRAFT_U32(v4 + 1588) - TM3_DRAFT_U32(v3 + (14) * 4u);
-                        v112 = TM3_DRAFT_U32(v4 + 1580) - TM3_DRAFT_U32(v3 + (12) * 4u);
-                        v114 = v14;
-                        v113 = v12 - v13;
-                        sub_8005B240(TM3_DRAFT_LOCAL_ADDRESS(native_locals + 0x10u, 12u), v3 + 16u);
-                        v15 = TM3_DRAFT_U16((v3 + (10) * 2u));
-                        v16 = TM3_DRAFT_U16((v3 + (8) * 2u));
-                        TM3_DRAFT_U16((v3 + (1) * 2u)) = 0;
-                        TM3_DRAFT_U16(v3) = v15;
-                        TM3_DRAFT_U16((v3 + (2) * 2u)) = -v16;
-                        sub_8005B284((int)v3, (int)v3);
-                        sub_80013EC8(v3 + 16u, (uint32)v3, v3 + 8u);
-                        sub_8005B284((int)((v3 + (2) * 4u)), (int)((v3 + (2) * 4u)));
-                    }
-                    TM3_DRAFT_U32(v3 + (23) * 4u) = 0;
-                }
-                else
-                {
-                    sub_8003F098((int)v3, v4, 1);
-                    TM3_DRAFT_U32(v3 + (23) * 4u) = 0;
-                }
-                goto LABEL_66;
-            }
-        }
-        if (v10)
-        {
-            if (!v9)
-            {
-                sub_8003F098((int)v3, v4, 0);
-                TM3_DRAFT_U32(v3 + (24) * 4u) = 0;
-                goto LABEL_67;
-            }
-            TM3_DRAFT_U32(v3 + (13) * 4u) += 4;
-            if (abs16(TM3_DRAFT_U16(v4 + 1546)) >= 0xDDBu)
-            {
-                v19 = TM3_DRAFT_U16(v4 + 1550);
-                v20 = -TM3_DRAFT_I16(v4 + 1538);
-            }
-            else
-            {
-                v19 = TM3_DRAFT_U16(v4 + 1552);
-                v20 = -TM3_DRAFT_I16(v4 + 1540);
-            }
-            v115 = (uint16)v20;
-            v116 = -v19;
-            sub_8005B284(TM3_DRAFT_LOCAL_ADDRESS(native_locals + 0x20u, 8u), TM3_DRAFT_LOCAL_ADDRESS(native_locals + 0x20u, 8u));
-            v21 = TM3_DRAFT_U32(v3 + (23) * 4u) & 0xFFF;
-            if (TM3_DRAFT_U32(v3 + (23) * 4u))
-            {
-                TM3_DRAFT_U32(v3 + (23) * 4u) = v21;
-                sub_8001434C(v21, TM3_DRAFT_LOCAL_ADDRESS(native_locals + 0x28u, 32u));
-                sub_8005BB84(TM3_DRAFT_LOCAL_ADDRESS(native_locals + 0x28u, 32u), TM3_DRAFT_LOCAL_ADDRESS(native_locals + 0x20u, 8u), TM3_DRAFT_LOCAL_ADDRESS(native_locals + 0x20u, 8u));
-            }
-            if ((TM3_DRAFT_U16(a2 + 6) & v8) != 0 && (v22 = (int)((v3 + (12) * 4u)), !TM3_DRAFT_U32(0x800d2f20u)) || (v22 = (int)((v3 + (12) * 4u)), TM3_DRAFT_U32(v3 + (24) * 4u)) || TM3_DRAFT_U32(v3 + (23) * 4u))
-            {
-                sub_80014080(v22, TM3_DRAFT_I16(0x8007E9E0u + 2u * TM3_DRAFT_U32(v3 + (25) * 4u)), TM3_DRAFT_LOCAL_ADDRESS(native_locals + 0x20u, 8u), v4 + 1580);
-            }
-            else
-            {
-                v23 = TM3_DRAFT_U32(v4 + 1588);
-                v24 = TM3_DRAFT_U32(v3 + (14) * 4u);
-                v25 = TM3_DRAFT_U32(v4 + 1584) - TM3_DRAFT_U32(v3 + (13) * 4u);
-                v112 = TM3_DRAFT_U32(v4 + 1580) - TM3_DRAFT_U32(v3 + (12) * 4u);
-                v113 = v25;
-                v114 = v23 - v24;
-                v113 = v25 - TM3_DRAFT_I16(0x8007E9D4u + 2u * TM3_DRAFT_U32(v3 + (25) * 4u));
-                v26 = sub_8005B240(TM3_DRAFT_LOCAL_ADDRESS(native_locals + 0x10u, 12u), TM3_DRAFT_LOCAL_ADDRESS(native_locals + 0x48u, 8u));
-                v27 = sub_8005B124(v26);
-                sub_80014080((int)((v3 + (12) * 4u)), v27 - TM3_DRAFT_I16(0x8007E9E0u + 2u * TM3_DRAFT_U32(v3 + (25) * 4u)), TM3_DRAFT_LOCAL_ADDRESS(native_locals + 0x48u, 8u), (int)((v3 + (12) * 4u)));
-                v28 = TM3_DRAFT_U32(v3 + (14) * 4u) - TM3_DRAFT_U32(v4 + 1588);
-                v112 = TM3_DRAFT_U32(v3 + (12) * 4u) - TM3_DRAFT_U32(v4 + 1580);
-                v113 = 0;
-                v114 = v28;
-                sub_8005B240(TM3_DRAFT_LOCAL_ADDRESS(native_locals + 0x10u, 12u), TM3_DRAFT_LOCAL_ADDRESS(native_locals + 0x48u, 8u));
-                sub_80013EC8(TM3_DRAFT_LOCAL_ADDRESS(native_locals + 0x48u, 8u), TM3_DRAFT_LOCAL_ADDRESS(native_locals + 0x20u, 8u), TM3_DRAFT_LOCAL_ADDRESS(native_locals + 0x50u, 8u));
-                v29 = (sint16)v119[1];
-                v30 = (sint32)sub_80013E20(TM3_DRAFT_LOCAL_ADDRESS(native_locals + 0x48u, 8u), TM3_DRAFT_LOCAL_ADDRESS(native_locals + 0x20u, 8u)) >= 0;
-                v31 = v29 + 16;
-                if (!v30)
-                {
-                    if (v29 < 0)
-                        v32 = v29 - 0x2000;
-                    else
-                        v32 = 0x2000 - v29;
-                    v31 = v32 + 16;
-                }
-                sub_8001434C(v31 >> 5, TM3_DRAFT_LOCAL_ADDRESS(native_locals + 0x28u, 32u));
-                v37 = TM3_DRAFT_U32(v3 + (13) * 4u);
-                v38 = TM3_DRAFT_U32(v4 + 1584);
-                v39 = TM3_DRAFT_U32(v3 + (14) * 4u) - TM3_DRAFT_U32(v4 + 1588);
-                v112 = TM3_DRAFT_U32(v3 + (12) * 4u) - TM3_DRAFT_U32(v4 + 1580);
-                v114 = v39;
-                v113 = v37 - v38;
-                sub_8005B774(TM3_DRAFT_LOCAL_ADDRESS(native_locals + 0x28u, 32u), TM3_DRAFT_LOCAL_ADDRESS(native_locals + 0x10u, 12u), TM3_DRAFT_LOCAL_ADDRESS(native_locals + 0x10u, 12u));
-                v40 = v113;
-                v41 = TM3_DRAFT_U32(v4 + 1584);
-                v42 = v114 + TM3_DRAFT_U32(v4 + 1588);
-                TM3_DRAFT_U32(v3 + (12) * 4u) = v112 + TM3_DRAFT_U32(v4 + 1580);
-                TM3_DRAFT_U32(v3 + (14) * 4u) = v42;
-                TM3_DRAFT_U32(v3 + (13) * 4u) = v40 + v41;
-            }
-            v43 = TM3_DRAFT_U32(v4 + 1584) - 68;
-            if (v43 < TM3_DRAFT_I32(v3 + (13) * 4u))
-                TM3_DRAFT_U32(v3 + (13) * 4u) = v43;
-            v44 = sub_80013420(TM3_DRAFT_U32(v3 + (12) * 4u), TM3_DRAFT_U32(v3 + (13) * 4u), TM3_DRAFT_U32(v3 + (14) * 4u)) - TM3_DRAFT_I16(0x8007E9D4u + 2u * TM3_DRAFT_U32(v3 + (25) * 4u));
-            if (v44 < TM3_DRAFT_I32(v3 + (13) * 4u))
-                TM3_DRAFT_U32(v3 + (13) * 4u) = v44;
-            v45 = TM3_DRAFT_U32(v3 + (13) * 4u);
-            v46 = TM3_DRAFT_U32(v3 + (10) * 4u);
-            v47 = TM3_DRAFT_U32(v3 + (14) * 4u) - TM3_DRAFT_U32(v3 + (11) * 4u);
-            v112 = TM3_DRAFT_U32(v3 + (12) * 4u) - TM3_DRAFT_U32(v3 + (9) * 4u);
-            v114 = v47;
-            v113 = v45 - v46;
-            v30 = (sint32)sub_80013E98(TM3_DRAFT_LOCAL_ADDRESS(native_locals + 0x10u, 12u)) >= 64;
-            v48 = v4 + 1580;
-            if (!v30)
-            {
-                v49 = TM3_DRAFT_U32(v3 + (10) * 4u);
-                v50 = TM3_DRAFT_U32(v3 + (11) * 4u);
-                TM3_DRAFT_U32(v3 + (12) * 4u) = TM3_DRAFT_U32(v3 + (9) * 4u);
-                TM3_DRAFT_U32(v3 + (13) * 4u) = v49;
-                TM3_DRAFT_U32(v3 + (14) * 4u) = v50;
-                v48 = v4 + 1580;
-            }
-            v51 = 0;
-            v52 = TM3_DRAFT_U32(v48 + 4);
-            v53 = TM3_DRAFT_U32(v48 + 8);
-            v124 = TM3_DRAFT_U32(v4 + 1580);
-            v125 = v52;
-            v126 = v53;
-            v54 = TM3_DRAFT_U32(v3 + (13) * 4u);
-            v55 = TM3_DRAFT_U32(v3 + (14) * 4u);
-            v127 = TM3_DRAFT_U32(v3 + (12) * 4u);
-            v128 = v54;
-            v129 = v55;
-            while (sub_80013484(TM3_DRAFT_LOCAL_ADDRESS(native_locals + 0x78u, 8u), TM3_DRAFT_LOCAL_ADDRESS(native_locals + 0x80u, 8u), 1u, TM3_DRAFT_LOCAL_ADDRESS(native_locals + 0x58u, 32u)) == 1)
-            {
-                if (++v51 >= 4)
-                {
-                    v56 = TM3_DRAFT_U32(v4 + 1584);
-                    v57 = TM3_DRAFT_U32(v4 + 1588);
-                    v124 = TM3_DRAFT_U32(v4 + 1580);
-                    v125 = v56;
-                    v126 = v57;
-                    v58 = TM3_DRAFT_U32(v3 + (13) * 4u);
-                    v59 = TM3_DRAFT_U32(v3 + (14) * 4u);
-                    v127 = TM3_DRAFT_U32(v3 + (12) * 4u);
-                    v128 = v58;
-                    v129 = v59;
-                    sub_80013484(TM3_DRAFT_LOCAL_ADDRESS(native_locals + 0x78u, 8u), TM3_DRAFT_LOCAL_ADDRESS(native_locals + 0x80u, 8u), 0, TM3_DRAFT_LOCAL_ADDRESS(native_locals + 0x58u, 32u));
-                    v51 = 0;
-                    v60 = (v121 + 2048) >> 12;
-                    v61 = (v122 + 2048) >> 12;
-                    TM3_DRAFT_U32(v3 + (12) * 4u) = (v120 + 2048) >> 12;
-                    TM3_DRAFT_U32(v3 + (13) * 4u) = v60;
-                    TM3_DRAFT_U32(v3 + (14) * 4u) = v61;
-                    break;
-                }
-                v127 = (v120 + 2048) >> 12;
-                v128 = (v121 + 2048) >> 12;
-                v129 = (v122 + 2048) >> 12;
-            }
-            if (v51 > 0)
-            {
-                if (v51 == 1)
-                {
-                    v134 = 3;
-                    v142 = -1;
-                    v143 = -1;
-                    v138 = 0;
-                    v147 = 1;
-                    v62 = TM3_DRAFT_U32(v4 + 1584);
-                    v63 = TM3_DRAFT_U32(v4 + 1588);
-                    v64 = 0;
-                    v131 = TM3_DRAFT_U32(v4 + 1580);
-                    v132 = v62;
-                    v133 = v63;
-                    v65 = TM3_DRAFT_U32(v3 + (13) * 4u);
-                    v66 = TM3_DRAFT_U32(v3 + (14) * 4u);
-                    v135 = TM3_DRAFT_U32(v3 + (12) * 4u);
-                    v136 = v65;
-                    v137 = v66;
-                    v139 = v127;
-                    v140 = v128;
-                    v141 = v129;
-                    do
-                    {
-                        v67 = (TM3_DRAFT_LOCAL_ADDRESS(v130, sizeof(v130)) + (2 * v64 + 3) * 4u);
-                        v68 = (TM3_DRAFT_LOCAL_ADDRESS(v130, sizeof(v130)) + (2 * v64 + 11) * 4u);
-                        v69 = (TM3_DRAFT_LOCAL_ADDRESS(v130, sizeof(v130)) + (2 * ((v64 + 1) % v134) + 3) * 4u);
-                        v70 = TM3_DRAFT_U16(v69);
-                        v71 = TM3_DRAFT_U16(v69 + 2u);
-                        v72 = TM3_DRAFT_U16(v69 + 4u);
-                        v69 = (uint32)TM3_DRAFT_I16(v67 + 2u);
-                        v73 = v72 - TM3_DRAFT_U16(v67 + 4u);
-                        TM3_DRAFT_U16(v68) = v70 - TM3_DRAFT_U16(v67);
-                        TM3_DRAFT_U16(v68 + 2u) = v71 - (_WORD)v69;
-                        TM3_DRAFT_U16(v68 + 4u) = v73;
-                        ++v64;
-                    } while (v64 < v134);
-                    v151[0] = v144;
-                    v151[2] = v146;
-                    v151[1] = v145;
-                    v152[0] = v148;
-                    v152[1] = v149;
-                    v152[2] = v150;
-                    sub_8005C1C0(TM3_DRAFT_LOCAL_ADDRESS(native_locals + 0xD8u, 12u), TM3_DRAFT_LOCAL_ADDRESS(native_locals + 0xE8u, 12u), TM3_DRAFT_LOCAL_ADDRESS(native_locals + 0xF8u, 12u));
-                    v130[0] = *(sint32 *)(native_locals + 0xF8u);
-                    v130[1] = *(sint32 *)(native_locals + 0xFCu);
-                    v130[2] = *(sint32 *)(native_locals + 0x100u);
-                    v74 = v123;
-                    v75 = 0;
-                    if (TM3_DRAFT_I16(v123 + 18) > 0)
-                    {
-                        v76 = 0;
-                        while (1)
-                        {
-                            v77 = (uint32)(v74 + v76 + 12);
-                            v78 = TM3_DRAFT_I16(v77);
-                            v79 = TM3_DRAFT_I16(v77 + (1) * 2u);
-                            v80 = TM3_DRAFT_I16(v77 + (2) * 2u);
-                            v154[0] = v78;
-                            v154[1] = v79;
-                            v154[2] = v80;
-                            v81 = v75 + 1;
-                            v82 = (uint32)(v74 + 8 * ((v75 + 1) % TM3_DRAFT_I16(v74 + 18)) + 12);
-                            v83 = TM3_DRAFT_I16(v82) - v78;
-                            v84 = TM3_DRAFT_I16(v82 + (1) * 2u) - v79;
-                            v85 = TM3_DRAFT_I16(v82 + (2) * 2u) - v80;
-                            v154[3] = v83;
-                            v154[4] = v84;
-                            v154[5] = v85;
-                            v86 = sub_80014510(TM3_DRAFT_LOCAL_ADDRESS(native_locals + 0x88u, 80u), TM3_DRAFT_LOCAL_ADDRESS(native_locals + 0x118u, 24u), 0, TM3_DRAFT_LOCAL_ADDRESS(native_locals + 0x108u, 12u));
-                            v75 = v81;
-                            if (v86 >= 0)
-                                break;
-                            v74 = v123;
-                            v76 = 8 * v81;
-                            if (v81 >= TM3_DRAFT_I16(v123 + 18))
-                                goto LABEL_52;
-                        }
-                        v127 = (v153[0] + 2048) >> 12;
-                        v129 = (v153[2] + 2048) >> 12;
-                        v128 = (v153[1] + 2048) >> 12;
-                        v33 = TM3_DRAFT_U32(v4 + 1588);
-                        v34 = TM3_DRAFT_U32(v4 + 1584);
-                        v127 -= TM3_DRAFT_U16(v4 + 1580);
-                        v129 -= v33;
-                        v128 -= v34;
-                        sub_8005B284(TM3_DRAFT_LOCAL_ADDRESS(native_locals + 0x80u, 8u), TM3_DRAFT_LOCAL_ADDRESS(native_locals + 0x80u, 8u));
-                        sub_80013FF0(TM3_DRAFT_LOCAL_ADDRESS(native_locals + 0x80u, 8u), TM3_DRAFT_I16(0x8007E9E0u + 2u * TM3_DRAFT_U32(v3 + (25) * 4u)), TM3_DRAFT_LOCAL_ADDRESS(native_locals + 0x80u, 8u));
-                        v35 = TM3_DRAFT_U32(v4 + 1584);
-                        v36 = v129 + TM3_DRAFT_U32(v4 + 1588);
-                        v127 += TM3_DRAFT_U16(v4 + 1580);
-                        v129 = v36;
-                        v128 += v35;
-                    }
-                }
-            LABEL_52:
-                v87 = v128;
-                v88 = v129;
-                TM3_DRAFT_U32(v3 + (12) * 4u) = v127;
-                TM3_DRAFT_U32(v3 + (13) * 4u) = v87;
-                TM3_DRAFT_U32(v3 + (14) * 4u) = v88;
-            }
-            v89 = TM3_DRAFT_U32(v4 + 1584);
-            v90 = TM3_DRAFT_U32(v4 + 1588);
-            v91 = TM3_DRAFT_U32(v3 + (13) * 4u);
-            v92 = TM3_DRAFT_U32(v3 + (14) * 4u);
-            v112 = TM3_DRAFT_U32(v4 + 1580) - TM3_DRAFT_U32(v3 + (12) * 4u);
-            v113 = v89 - v91;
-            v114 = v90 - v92;
-            sub_8005B254(TM3_DRAFT_LOCAL_ADDRESS(native_locals + 0x10u, 12u), TM3_DRAFT_LOCAL_ADDRESS(native_locals + 0x10u, 12u));
-            v93 = TM3_DRAFT_I16((v3 + (9) * 2u));
-            v94 = v114 - TM3_DRAFT_I16((v3 + (10) * 2u));
-            v112 -= TM3_DRAFT_I16((v3 + (8) * 2u));
-            v114 = v94;
-            v113 -= v93;
-            if ((sint32)sub_80013E98(TM3_DRAFT_LOCAL_ADDRESS(native_locals + 0x10u, 12u)) >= 256)
-            {
-                v96 = TM3_DRAFT_I16((v3 + (9) * 2u));
-                v97 = v113;
-                v98 = TM3_DRAFT_U16((v3 + (10) * 2u)) + v114;
-                TM3_DRAFT_U16((v3 + (8) * 2u)) += v112;
-                TM3_DRAFT_U16((v3 + (10) * 2u)) = v98;
-                v95 = v96 + v97;
-                TM3_DRAFT_U16((v3 + (9) * 2u)) = v95;
-            }
-            v99 = (int)v3;
-            if (!TM3_DRAFT_U16((v3 + (8) * 2u)))
-            {
-                v100 = TM3_DRAFT_U16((v3 + (10) * 2u));
-                if (!v100)
-                {
-                    v101 = -TM3_DRAFT_I16(v4 + 1552);
-                    TM3_DRAFT_U16(v3 + 8u) = (uint16)-TM3_DRAFT_U16(v4 + 1540);
-                    TM3_DRAFT_U16(v3 + 10u) = 0u;
-                    TM3_DRAFT_U16((v3 + (6) * 2u)) = v101;
-                    sub_8005B284((int)((v3 + (2) * 4u)), (int)((v3 + (2) * 4u)));
-                    v102 = (uint32)((v3 + (2) * 4u));
-                    v103 = (uint32)((v3 + (4) * 4u));
-                LABEL_63:
-                    sub_80013EC8(v102, v103, v3);
-                    TM3_DRAFT_U32(v3 + (24) * 4u) = 0;
-                    goto LABEL_67;
-                }
-            LABEL_65:
-                v109 = TM3_DRAFT_U16((v3 + (8) * 2u));
-                TM3_DRAFT_U16((v3 + (1) * 2u)) = 0;
-                TM3_DRAFT_U16(v3) = v100;
-                TM3_DRAFT_U16((v3 + (2) * 2u)) = -v109;
-                sub_8005B284(v99, (int)v3);
-                sub_80013EC8(v3 + 16u, (uint32)v3, v3 + 8u);
-                sub_8005B284((int)((v3 + (2) * 4u)), (int)((v3 + (2) * 4u)));
-            LABEL_66:
-                TM3_DRAFT_U32(v3 + (24) * 4u) = 0;
-                goto LABEL_67;
-            }
-        }
-        else
-        {
-            if (v9 != 5)
-            {
-                TM3_DRAFT_U32(v3 + (24) * 4u) = 0;
-            LABEL_67:
-                a1 = v3;
-                return sub_8003EFF0((int)a1);
-            }
-            sub_8003FEFC((v3 + (12) * 4u), (uint32)(v4 + 1580));
-            v104 = sub_80013420(TM3_DRAFT_U32(v3 + (12) * 4u), TM3_DRAFT_U32(v3 + (13) * 4u), TM3_DRAFT_U32(v3 + (14) * 4u)) - 68;
-            if (v104 < TM3_DRAFT_I32(v3 + (13) * 4u))
-                TM3_DRAFT_U32(v3 + (13) * 4u) = v104;
-            v105 = TM3_DRAFT_U32(v4 + 1584);
-            v106 = TM3_DRAFT_U32(v3 + (13) * 4u);
-            v107 = TM3_DRAFT_U32(v4 + 1588) - TM3_DRAFT_U32(v3 + (14) * 4u);
-            v112 = TM3_DRAFT_U32(v4 + 1580) - TM3_DRAFT_U32(v3 + (12) * 4u);
-            v114 = v107;
-            v113 = v105 - v106;
-            sub_8005B240(TM3_DRAFT_LOCAL_ADDRESS(native_locals + 0x10u, 12u), v3 + 16u);
-            v99 = (int)v3;
-            if (!TM3_DRAFT_U16((v3 + (8) * 2u)))
-            {
-                v100 = TM3_DRAFT_U16((v3 + (10) * 2u));
-                if (!v100)
-                {
-                    v108 = -TM3_DRAFT_I16(v4 + 1552);
-                    TM3_DRAFT_U16(v3 + 8u) = (uint16)-TM3_DRAFT_U16(v4 + 1540);
-                    TM3_DRAFT_U16(v3 + 10u) = 0u;
-                    TM3_DRAFT_U16((v3 + (6) * 2u)) = v108;
-                    sub_8005B284((int)((v3 + (2) * 4u)), (int)((v3 + (2) * 4u)));
-                    v102 = (uint32)((v3 + (2) * 4u));
-                    v103 = (uint32)((v3 + (4) * 4u));
-                    goto LABEL_63;
-                }
-                goto LABEL_65;
-            }
-        }
-        v100 = TM3_DRAFT_U16((v3 + (10) * 2u));
-        goto LABEL_65;
     }
-    return sub_8003EFF0((int)a1);
-}
+    else
+        mode = r_u32(camera + 100);
 
-#undef v112
-#undef v113
-#undef v114
-#undef v115
-#undef v116
-#undef v117
-#undef v118
-#undef v119
-#undef v120
-#undef v121
-#undef v122
-#undef v123
-#undef v124
-#undef v125
-#undef v126
-#undef v127
-#undef v128
-#undef v129
-#undef v130
-#undef v131
-#undef v132
-#undef v133
-#undef v134
-#undef v135
-#undef v136
-#undef v137
-#undef v138
-#undef v139
-#undef v140
-#undef v141
-#undef v142
-#undef v143
-#undef v144
-#undef v145
-#undef v146
-#undef v147
-#undef v148
-#undef v149
-#undef v150
-#undef v151
-#undef v152
-#undef v153
-#undef v154
+    if (mode >= 5)
+    {
+        if (mode != 5)
+            goto clear_transition;
+        sub_8003FEFC(camera + 48, vehicle + 1580);
+        x = r_u32(camera + 48);
+        y = r_u32(camera + 52);
+        z = r_u32(camera + 56);
+        ground = sub_80013420(x, y, z) - 68;
+        if ((sint32)ground < r_s32(camera + 52))
+            w_u32(camera + 52, ground);
+        x = r_u32(vehicle + 1580);
+        y = r_u32(vehicle + 1584);
+        other_x = r_u32(camera + 48);
+        z = r_u32(vehicle + 1588);
+        other_z = r_u32(camera + 56);
+        other_y = r_u32(camera + 52);
+        delta.vx = x - other_x;
+        delta.vz = z - other_z;
+        delta.vy = y - other_y;
+        VectorNormalS(&delta, (SVECTOR *)psx_addr(camera + 16, sizeof(SVECTOR)));
+        goto rebuild_basis;
+    }
+    if (!mode)
+    {
+        sub_8003F098(camera, vehicle, 0);
+        goto clear_transition;
+    }
+
+    w_u32(camera + 52, r_u32(camera + 52) + 4);
+    pitch = r_s16(vehicle + 1546);
+    if (pitch < 0)
+        pitch = -pitch;
+    if (pitch < 3547)
+    {
+        forward_x = r_s16(vehicle + 1540);
+        forward_z = r_s16(vehicle + 1552);
+    }
+    else
+    {
+        forward_x = r_s16(vehicle + 1538);
+        forward_z = r_s16(vehicle + 1550);
+    }
+    direction.vx = -forward_x;
+    direction.vy = 0;
+    direction.vz = -forward_z;
+    VectorNormalSS(&direction, &direction);
+    phase = r_u32(camera + 92);
+    if (phase)
+    {
+        phase &= 0xFFF;
+        w_u32(camera + 92, phase);
+        sub_8001434C(phase, &rotation);
+        ApplyMatrixSV(&rotation, &direction, &direction);
+    }
+    if (((r_u16(input + 6) & input_mask) && !r_u32(0x800D2F20)) || r_u32(camera + 96) || r_u32(camera + 92))
+    {
+        mode = r_u32(camera + 100);
+        distance = r_s16(0x8007E9E0 + mode * 2);
+        sub_80014080(camera + 48, distance, &direction.vx, (const uint32 *)psx_addr(vehicle + 1580, 12));
+    }
+    else
+    {
+        x = r_u32(vehicle + 1580);
+        y = r_u32(vehicle + 1584);
+        other_x = r_u32(camera + 48);
+        z = r_u32(vehicle + 1588);
+        other_y = r_u32(camera + 52);
+        other_z = r_u32(camera + 56);
+        delta.vx = x - other_x;
+        delta.vy = y - other_y;
+        delta.vz = z - other_z;
+        mode = r_u32(camera + 100);
+        delta.vy = (uint32)delta.vy - r_s16(0x8007E9D4 + mode * 2);
+        squared_length = VectorNormalS(&delta, &normalized);
+        distance = SquareRoot0(squared_length);
+        mode = r_u32(camera + 100);
+        distance -= r_s16(0x8007E9E0 + mode * 2);
+        sub_80014080(camera + 48, distance, &normalized.vx, (const uint32 *)psx_addr(camera + 48, 12));
+        x = r_u32(camera + 48);
+        other_x = r_u32(vehicle + 1580);
+        z = r_u32(camera + 56);
+        other_z = r_u32(vehicle + 1588);
+        delta.vx = x - other_x;
+        delta.vy = 0;
+        delta.vz = z - other_z;
+        VectorNormalS(&delta, &normalized);
+        sub_80013EC8(&normalized.vx, &direction.vx, &cross.vx);
+        cross_y = cross.vy;
+        if ((sint32)sub_80013E20(&normalized, &direction) < 0)
+            cross_y = cross_y < 0 ? cross_y - 8192 : 8192 - cross_y;
+        sub_8001434C((cross_y + 16) >> 5, &rotation);
+        x = r_u32(camera + 48);
+        y = r_u32(camera + 52);
+        other_x = r_u32(vehicle + 1580);
+        z = r_u32(camera + 56);
+        other_z = r_u32(vehicle + 1588);
+        other_y = r_u32(vehicle + 1584);
+        delta.vx = x - other_x;
+        delta.vz = z - other_z;
+        delta.vy = y - other_y;
+        ApplyMatrixLV(&rotation, &delta, &rotated);
+        x = rotated.vx;
+        y = rotated.vy;
+        other_x = r_u32(vehicle + 1580);
+        z = rotated.vz;
+        other_z = r_u32(vehicle + 1588);
+        other_y = r_u32(vehicle + 1584);
+        w_u32(camera + 48, x + other_x);
+        w_u32(camera + 56, z + other_z);
+        w_u32(camera + 52, y + other_y);
+    }
+    ground = r_u32(vehicle + 1584);
+    y = r_u32(camera + 52);
+    ground -= 68;
+    if ((sint32)ground < (sint32)y)
+        w_u32(camera + 52, ground);
+    x = r_u32(camera + 48);
+    y = r_u32(camera + 52);
+    z = r_u32(camera + 56);
+    ground = sub_80013420(x, y, z);
+    mode = r_u32(camera + 100);
+    distance = r_s16(0x8007E9D4 + mode * 2);
+    y = r_u32(camera + 52);
+    ground -= distance;
+    if ((sint32)ground < (sint32)y)
+        w_u32(camera + 52, ground);
+    x = r_u32(camera + 48);
+    y = r_u32(camera + 52);
+    other_x = r_u32(camera + 36);
+    z = r_u32(camera + 56);
+    other_z = r_u32(camera + 44);
+    other_y = r_u32(camera + 40);
+    delta.vx = x - other_x;
+    delta.vz = z - other_z;
+    delta.vy = y - other_y;
+    if ((sint32)sub_80013E98(&delta) < 64)
+    {
+        x = r_u32(camera + 36);
+        y = r_u32(camera + 40);
+        z = r_u32(camera + 44);
+        w_u32(camera + 48, x);
+        w_u32(camera + 52, y);
+        w_u32(camera + 56, z);
+    }
+    x = r_u32(vehicle + 1580);
+    y = r_u32(vehicle + 1584);
+    z = r_u32(vehicle + 1588);
+    vehicle_point.vx = x;
+    vehicle_point.vy = y;
+    vehicle_point.vz = z;
+    x = r_u32(camera + 48);
+    y = r_u32(camera + 52);
+    z = r_u32(camera + 56);
+    camera_point.vx = x;
+    camera_point.vy = y;
+    camera_point.vz = z;
+    count = 0;
+    while (sub_80013484((const sint16 *)&vehicle_point.vx, (const sint16 *)&camera_point.vx, 1, (uint32 *)&hit) == 1)
+    {
+        if (++count >= 4)
+        {
+            x = r_u32(vehicle + 1580);
+            y = r_u32(vehicle + 1584);
+            z = r_u32(vehicle + 1588);
+            vehicle_point.vx = x;
+            vehicle_point.vy = y;
+            vehicle_point.vz = z;
+            x = r_u32(camera + 48);
+            y = r_u32(camera + 52);
+            z = r_u32(camera + 56);
+            camera_point.vx = x;
+            camera_point.vy = y;
+            camera_point.vz = z;
+            sub_80013484((const sint16 *)&vehicle_point.vx, (const sint16 *)&camera_point.vx, 0, (uint32 *)&hit);
+            count = 0;
+            x = hit.position[0];
+            y = hit.position[1];
+            z = hit.position[2];
+            w_u32(camera + 48, (sint32)(x + 2048) >> 12);
+            w_u32(camera + 52, (sint32)(y + 2048) >> 12);
+            w_u32(camera + 56, (sint32)(z + 2048) >> 12);
+            break;
+        }
+        camera_point.vx = (sint32)(hit.position[0] + 2048) >> 12;
+        camera_point.vy = (sint32)(hit.position[1] + 2048) >> 12;
+        camera_point.vz = (sint32)(hit.position[2] + 2048) >> 12;
+    }
+    if (count > 0)
+    {
+        if (count == 1)
+        {
+            triangle.vertices[0].pad = 3;
+            triangle.vertices[2].pad = -1;
+            triangle.vertices[3].pad = -1;
+            triangle.vertices[1].pad = 0;
+            triangle.edges[0].pad = 1;
+            y = r_u32(vehicle + 1584);
+            z = r_u32(vehicle + 1588);
+            x = r_u32(vehicle + 1580);
+            triangle.vertices[0].vx = x;
+            triangle.vertices[0].vy = y;
+            triangle.vertices[0].vz = z;
+            x = r_u32(camera + 48);
+            y = r_u32(camera + 52);
+            z = r_u32(camera + 56);
+            triangle.vertices[1].vx = x;
+            triangle.vertices[1].vy = y;
+            triangle.vertices[1].vz = z;
+            triangle.vertices[2].vx = camera_point.vx;
+            triangle.vertices[2].vy = camera_point.vy;
+            triangle.vertices[2].vz = camera_point.vz;
+            for (index = 0; index < 3; ++index)
+            {
+                next_index = (index + 1) % 3;
+                triangle.edges[index].vx = triangle.vertices[next_index].vx - triangle.vertices[index].vx;
+                triangle.edges[index].vy = triangle.vertices[next_index].vy - triangle.vertices[index].vy;
+                triangle.edges[index].vz = triangle.vertices[next_index].vz - triangle.vertices[index].vz;
+            }
+            edge_left.vx = triangle.edges[0].vx;
+            edge_left.vz = triangle.edges[0].vz;
+            edge_left.vy = triangle.edges[0].vy;
+            edge_right.vx = triangle.edges[1].vx;
+            edge_right.vy = triangle.edges[1].vy;
+            edge_right.vz = triangle.edges[1].vz;
+            OuterProduct0(&edge_left, &edge_right, &plane_normal);
+            triangle.normal[0] = plane_normal.vx;
+            triangle.normal[1] = plane_normal.vy;
+            triangle.normal[2] = plane_normal.vz;
+            polygon = hit.face;
+            index = 0;
+            if (polygon && r_s16(polygon + 18) > 0)
+            {
+                do
+                {
+                    vertex = polygon + index * 8 + 12;
+                    segment[0] = r_s16(vertex);
+                    segment[1] = r_s16(vertex + 2);
+                    segment[2] = r_s16(vertex + 4);
+                    next_index = index + 1;
+                    next_vertex = polygon + 8 * (next_index % r_s16(polygon + 18)) + 12;
+                    x = r_s16(next_vertex);
+                    y = r_s16(next_vertex + 2);
+                    z = r_s16(next_vertex + 4);
+                    segment[3] = x - segment[0];
+                    segment[4] = y - segment[1];
+                    segment[5] = z - segment[2];
+                    if ((sint32)sub_80014510(&triangle, (const uint32 *)segment, 0, intersection) >= 0)
+                    {
+                        x = intersection[0];
+                        y = intersection[1];
+                        z = intersection[2];
+                        camera_point.vx = (sint32)(x + 2048) >> 12;
+                        camera_point.vz = (sint32)(z + 2048) >> 12;
+                        camera_point.vy = (sint32)(y + 2048) >> 12;
+                        x = r_u32(vehicle + 1580);
+                        z = r_u32(vehicle + 1588);
+                        y = r_u32(vehicle + 1584);
+                        camera_point.vx = (uint32)camera_point.vx - x;
+                        camera_point.vz = (uint32)camera_point.vz - z;
+                        camera_point.vy = (uint32)camera_point.vy - y;
+                        VectorNormalSS(&camera_point, &camera_point);
+                        mode = r_u32(camera + 100);
+                        distance = r_s16(0x8007E9E0 + mode * 2);
+                        sub_80013FF0(&camera_point.vx, distance, &camera_point.vx);
+                        x = r_u32(vehicle + 1580);
+                        z = r_u32(vehicle + 1588);
+                        y = r_u32(vehicle + 1584);
+                        camera_point.vx = (uint32)camera_point.vx + x;
+                        camera_point.vz = (uint32)camera_point.vz + z;
+                        camera_point.vy = (uint32)camera_point.vy + y;
+                        break;
+                    }
+                    polygon = hit.face;
+                    index = next_index;
+                } while (index < r_s16(polygon + 18));
+            }
+        }
+        w_u32(camera + 48, camera_point.vx);
+        w_u32(camera + 52, camera_point.vy);
+        w_u32(camera + 56, camera_point.vz);
+    }
+    x = r_u32(vehicle + 1580);
+    y = r_u32(vehicle + 1584);
+    other_x = r_u32(camera + 48);
+    z = r_u32(vehicle + 1588);
+    other_y = r_u32(camera + 52);
+    other_z = r_u32(camera + 56);
+    delta.vx = x - other_x;
+    delta.vy = y - other_y;
+    delta.vz = z - other_z;
+    VectorNormal(&delta, &delta);
+    x = delta.vx;
+    y = delta.vy;
+    forward_x = r_s16(camera + 16);
+    z = delta.vz;
+    forward_z = r_s16(camera + 20);
+    delta.vx = x - forward_x;
+    delta.vz = z - forward_z;
+    delta.vy = y - r_s16(camera + 18);
+    if ((sint32)sub_80013E98(&delta) >= 256)
+    {
+        forward_x = r_s16(camera + 16);
+        pitch = r_s16(camera + 18);
+        x = delta.vx;
+        forward_z = r_s16(camera + 20);
+        z = delta.vz;
+        y = delta.vy;
+        w_u16(camera + 16, forward_x + x);
+        w_u16(camera + 20, forward_z + z);
+        w_u16(camera + 18, pitch + y);
+    }
+
+rebuild_basis:
+    forward_x = r_s16(camera + 16);
+    if (!forward_x)
+    {
+        forward_z = r_s16(camera + 20);
+        if (!forward_z)
+        {
+            forward_x = r_s16(vehicle + 1540);
+            forward_z = r_s16(vehicle + 1552);
+            w_u16(camera + 8, -forward_x);
+            w_u16(camera + 10, 0);
+            w_u16(camera + 12, -forward_z);
+            VectorNormalSS((SVECTOR *)psx_addr(camera + 8, sizeof(SVECTOR)), (SVECTOR *)psx_addr(camera + 8, sizeof(SVECTOR)));
+            sub_80013EC8((const sint16 *)psx_addr(camera + 8, 6), (const sint16 *)psx_addr(camera + 16, 6), (sint16 *)psx_addr(camera, 6));
+            goto clear_transition;
+        }
+    }
+    else
+        forward_z = r_s16(camera + 20);
+    forward_x = r_s16(camera + 16);
+    w_u16(camera + 2, 0);
+    w_u16(camera, forward_z);
+    w_u16(camera + 4, -forward_x);
+    VectorNormalSS((SVECTOR *)psx_addr(camera, sizeof(SVECTOR)), (SVECTOR *)psx_addr(camera, sizeof(SVECTOR)));
+    sub_80013EC8((const sint16 *)psx_addr(camera + 16, 6), (const sint16 *)psx_addr(camera, 6), (sint16 *)psx_addr(camera + 8, 6));
+    VectorNormalSS((SVECTOR *)psx_addr(camera + 8, sizeof(SVECTOR)), (SVECTOR *)psx_addr(camera + 8, sizeof(SVECTOR)));
+clear_transition:
+    w_u32(camera + 96, 0);
+update_view:
+    return sub_8003EFF0(camera);
+}

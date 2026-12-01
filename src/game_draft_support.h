@@ -1,5 +1,5 @@
-#ifndef TM3_GAME_DRAFT_SUPPORT_H
-#define TM3_GAME_DRAFT_SUPPORT_H
+#ifndef GAME_DRAFT_SUPPORT_H
+#define GAME_DRAFT_SUPPORT_H
 
 #include "psx.h"
 #include <stdint.h>
@@ -48,24 +48,24 @@ typedef uint16 _WORD;
 typedef uint32 _DWORD;
 typedef uint64 _QWORD;
 
-#define TM3_DRAFT_U8(address) (*(uint8 *)psx_addr((uint32)(address), 1u))
-#define TM3_DRAFT_U16(address) (*(uint16 *)psx_addr((uint32)(address), 2u))
-#define TM3_DRAFT_U32(address) (*(uint32 *)psx_addr((uint32)(address), 4u))
-#define TM3_DRAFT_U64(address) (*(uint64 *)psx_addr((uint32)(address), 8u))
-#define TM3_DRAFT_I8(address) (*(sint8 *)psx_addr((uint32)(address), 1u))
-#define TM3_DRAFT_I16(address) (*(sint16 *)psx_addr((uint32)(address), 2u))
-#define TM3_DRAFT_I32(address) (*(sint32 *)psx_addr((uint32)(address), 4u))
+#define DRAFT_U8(address) (*(uint8 *)psx_addr((uint32)(address), 1u))
+#define DRAFT_U16(address) (*(uint16 *)psx_addr((uint32)(address), 2u))
+#define DRAFT_U32(address) (*(uint32 *)psx_addr((uint32)(address), 4u))
+#define DRAFT_U64(address) (*(uint64 *)psx_addr((uint32)(address), 8u))
+#define DRAFT_I8(address) (*(sint8 *)psx_addr((uint32)(address), 1u))
+#define DRAFT_I16(address) (*(sint16 *)psx_addr((uint32)(address), 2u))
+#define DRAFT_I32(address) (*(sint32 *)psx_addr((uint32)(address), 4u))
 
 /* TODO Supply fail-fast adapters during a separate integration pass */
-uint32 tm3_draft_indirect(uint32 target, uint32 argument_count, ...);
-__declspec(noreturn) void tm3_draft_unimplemented(const char *operation);
-uint32 tm3_draft_local_address(void *buffer, uint32 size);
-uint32 tm3_native_pointer_address(const void *buffer);
-#define TM3_DRAFT_LOCAL_ADDRESS(buffer, size) tm3_draft_local_address((buffer), (uint32)(size))
-void tm3_draft_gte_write_control(uint32 index, uint32 value);
-void tm3_draft_gte_write_data(uint32 index, uint32 value);
-uint32 tm3_draft_gte_read_control(uint32 index);
-uint32 tm3_draft_gte_read_data(uint32 index);
-void tm3_draft_gte_command(uint32 instruction);
+uint32 draft_indirect(uint32 target, uint32 argument_count, ...);
+__declspec(noreturn) void draft_unimplemented(const char *operation);
+uint32 draft_local_address(const void *buffer, uint32 size);
+uint32 native_pointer_address(const void *buffer);
+#define DRAFT_LOCAL_ADDRESS(buffer, size) draft_local_address((buffer), (uint32)(size))
+void draft_gte_write_control(uint32 index, uint32 value);
+void draft_gte_write_data(uint32 index, uint32 value);
+uint32 draft_gte_read_control(uint32 index);
+uint32 draft_gte_read_data(uint32 index);
+void draft_gte_command(uint32 instruction);
 
 #endif

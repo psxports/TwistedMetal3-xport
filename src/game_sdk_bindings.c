@@ -15,7 +15,9 @@ uint32 sub_80056464(uint32 a1, uint32 a2)
     const char *path = a1 ? (const char *)psx_addr(a1, 1u) : NULL;
     if (path && strcmp(path, "sio:") == 0)
     {
+#if defined(_DEBUG)
         fprintf(stderr, "TM3 BIOS open: SIO device unavailable, mode=%u\n", a2);
+#endif
         return 0xFFFFFFFFu;
     }
     return (uint32)openPSX(path, a2);
@@ -27,10 +29,13 @@ uint32 sub_80056494(uint32 a1)
     return (uint32)closePSX((sint32)a1);
 }
 
-/* Accepted original SDK boundary: toupper */
+/* sdk boundary: ASCII toupper; extended PsyQ bytes are unsupported */
 uint32 sub_800564E4(uint32 a1)
 {
-    return (uint32)toupper((int)a1);
+    uint32 character = a1 & 0xFF;
+    if (character >= 128)
+        draft_unimplemented("PsyQ toupper extended-byte mapping");
+    return (uint32)toupper((int)character);
 }
 
 /* Accepted original SDK boundary: memchr */
@@ -38,7 +43,7 @@ uint32 sub_80056554(uint32 a1, uint32 a2, uint32 a3)
 {
     if (!a3)
         return 0u;
-    return tm3_native_pointer_address(memchr(psx_addr(a1, a3), (int)a2, (size_t)a3));
+    return native_pointer_address(memchr(psx_addr(a1, a3), (int)a2, (size_t)a3));
 }
 
 /* Accepted original SDK boundary: memmove */
@@ -46,7 +51,7 @@ uint32 sub_80056634(uint32 a1, uint32 a2, uint32 a3)
 {
     if (!a3)
         return a1;
-    return tm3_native_pointer_address(memmove(psx_addr(a1, a3), psx_addr(a2, a3), (size_t)a3));
+    return native_pointer_address(memmove(psx_addr(a1, a3), psx_addr(a2, a3), (size_t)a3));
 }
 
 /* Accepted original SDK boundary: memset */
@@ -54,13 +59,13 @@ uint32 sub_800566A4(uint32 a1, uint32 a2, uint32 a3)
 {
     if (!a3)
         return a1;
-    return tm3_native_pointer_address(memset(psx_addr(a1, a3), (int)a2, (size_t)a3));
+    return native_pointer_address(memset(psx_addr(a1, a3), (int)a2, (size_t)a3));
 }
 
 /* Accepted original SDK boundary: strcat */
 uint32 sub_800566D4(uint32 a1, uint32 a2)
 {
-    return tm3_native_pointer_address(strcat((char *)(a1 ? psx_addr(a1, sizeof(char)) : NULL), (const char *)(a2 ? psx_addr(a2, sizeof(char)) : NULL)));
+    return native_pointer_address(strcat((char *)(a1 ? psx_addr(a1, sizeof(char)) : NULL), (const char *)(a2 ? psx_addr(a2, sizeof(char)) : NULL)));
 }
 
 /* Accepted original SDK boundary: strcmp */
@@ -104,30 +109,30 @@ uint32 sub_80056934(uint32 a1)
 /* Accepted original SDK boundary: SetDefDrawEnv */
 uint32 sub_800572E4(uint32 a1, uint32 a2, uint32 a3, uint32 a4, uint32 a5)
 {
-    return tm3_native_pointer_address(SetDefDrawEnv((DRAWENV *)(a1 ? psx_addr(a1, sizeof(DRAWENV)) : NULL), (sint32)a2, (sint32)a3, (sint32)a4, (sint32)a5));
+    return native_pointer_address(SetDefDrawEnv((DRAWENV *)(a1 ? psx_addr(a1, sizeof(DRAWENV)) : NULL), (sint32)a2, (sint32)a3, (sint32)a4, (sint32)a5));
 }
 
 /* Accepted original SDK boundary: SetDefDispEnv */
 uint32 sub_80057398(uint32 a1, uint32 a2, uint32 a3, uint32 a4, uint32 a5)
 {
-    return tm3_native_pointer_address(SetDefDispEnv((DISPENV *)(a1 ? psx_addr(a1, sizeof(DISPENV)) : NULL), (sint32)a2, (sint32)a3, (sint32)a4, (sint32)a5));
+    return native_pointer_address(SetDefDispEnv((DISPENV *)(a1 ? psx_addr(a1, sizeof(DISPENV)) : NULL), (sint32)a2, (sint32)a3, (sint32)a4, (sint32)a5));
 }
 
-extern uint64 sub_800434DC(void);
+extern void sub_800434DC(void);
 
 /* Native GPU submissions complete synchronously */
-static void tm3_sdk_gpu_submission_complete(void)
+static void sdk_gpu_submission_complete(void)
 {
     uint32 callback;
-    TM3_DRAFT_U32(0x80080E90u) = 1u;
+    DRAFT_U32(0x80080E90u) = 1u;
     if (DrawSync(0) != 0)
         return;
-    callback = TM3_DRAFT_U32(0x80080E94u);
+    callback = DRAFT_U32(0x80080E94u);
     if (!callback)
         return;
     if (callback != 0x800434DCu)
-        tm3_draft_unimplemented("DrawSync completion unknown guest callback");
-    TM3_DRAFT_U32(0x80080E90u) = 0u;
+        draft_unimplemented("DrawSync completion unknown guest callback");
+    DRAFT_U32(0x80080E90u) = 0u;
     sub_800434DC();
 }
 
@@ -136,11 +141,13 @@ uint32 sub_80057658(uint32 a1)
 {
     uint32 previous;
     if (a1 && a1 != 0x800434DCu)
-        tm3_draft_unimplemented("DrawSyncCallback unknown guest callback");
-    if (TM3_DRAFT_U8(0x80080E8Au) >= 2u)
+        draft_unimplemented("DrawSyncCallback unknown guest callback");
+#if defined(_DEBUG)
+    if (DRAFT_U8(0x80080E8Au) >= 2u)
         printf("DrawSyncCallback(%08x)...\n", a1);
-    previous = TM3_DRAFT_U32(0x80080E94u);
-    TM3_DRAFT_U32(0x80080E94u) = a1;
+#endif
+    previous = DRAFT_U32(0x80080E94u);
+    DRAFT_U32(0x80080E94u) = a1;
     return previous;
 }
 
@@ -155,7 +162,7 @@ uint32 sub_800579FC(uint32 a1, uint32 a2)
 {
     uint32 result = (uint32)LoadImagePSX((PSX_RECT *)(a1 ? psx_addr(a1, sizeof(PSX_RECT)) : NULL), (uint32 *)(a2 ? psx_addr(a2, sizeof(uint32)) : NULL));
     if ((sint32)result >= 0)
-        tm3_sdk_gpu_submission_complete();
+        sdk_gpu_submission_complete();
     return result;
 }
 
@@ -164,14 +171,14 @@ uint32 sub_80057ABC(uint32 a1, uint32 a2, uint32 a3)
 {
     uint32 result = (uint32)MoveImage((PSX_RECT *)(a1 ? psx_addr(a1, sizeof(PSX_RECT)) : NULL), (sint32)a2, (sint32)a3);
     if ((sint32)result >= 0)
-        tm3_sdk_gpu_submission_complete();
+        sdk_gpu_submission_complete();
     return result;
 }
 
 /* Accepted original SDK boundary: ClearOTagR */
 uint32 sub_80057C3C(uint32 a1, uint32 a2)
 {
-    return tm3_native_pointer_address(ClearOTagR((uint32 *)(a1 ? psx_addr(a1, sizeof(uint32)) : NULL), (sint32)a2));
+    return native_pointer_address(ClearOTagR((uint32 *)(a1 ? psx_addr(a1, sizeof(uint32)) : NULL), (sint32)a2));
 }
 
 /* Accepted original SDK boundary: DrawPrim */
@@ -184,22 +191,22 @@ void sub_80057CE8(uint32 a1)
 void sub_80057D44(uint32 a1)
 {
     DrawOTag((uint32 *)(a1 ? psx_addr(a1, sizeof(uint32)) : NULL));
-    tm3_sdk_gpu_submission_complete();
+    sdk_gpu_submission_complete();
 }
 
 /* Accepted original SDK boundary: PutDrawEnv */
 uint32 sub_80057DB4(uint32 a1)
 {
-    uint32 result = tm3_native_pointer_address(PutDrawEnv((DRAWENV *)(a1 ? psx_addr(a1, sizeof(DRAWENV)) : NULL)));
+    uint32 result = native_pointer_address(PutDrawEnv((DRAWENV *)(a1 ? psx_addr(a1, sizeof(DRAWENV)) : NULL)));
     if (result)
-        tm3_sdk_gpu_submission_complete();
+        sdk_gpu_submission_complete();
     return result;
 }
 
 /* Accepted original SDK boundary: PutDispEnv */
 uint32 sub_80057F80(uint32 a1)
 {
-    return tm3_native_pointer_address(PutDispEnv((DISPENV *)(a1 ? psx_addr(a1, sizeof(DISPENV)) : NULL)));
+    return native_pointer_address(PutDispEnv((DISPENV *)(a1 ? psx_addr(a1, sizeof(DISPENV)) : NULL)));
 }
 
 /* Accepted original SDK boundary: SetDrawEnv */
@@ -246,90 +253,65 @@ uint32 sub_8005B124(uint32 a1)
     return (uint32)SquareRoot0((sint32)a1);
 }
 
-/* Original TM3 normalization table and GTE operations */
-extern void tm3_draft_gte_write_data(uint32 index, uint32 value);
-extern uint32 tm3_draft_gte_read_data(uint32 index);
-extern void tm3_draft_gte_command(uint32 instruction);
-
-static uint32 tm3_sdk_vector_normal(uint32 input, uint32 output, uint32 short_input, uint32 short_output)
+static uint32 sdk_vector_normal(uint32 input, uint32 output, uint32 short_input, uint32 short_output)
 {
-    uint32 components[3], sum, leading, normalized, shift, i;
-    sint32 coefficient;
-    for (i = 0; i < 3u; ++i)
+    VECTOR loaded;
+    VECTOR full_output;
+    SVECTOR short_result;
+    uint32 sum;
+
+    if (short_input)
     {
-        components[i] = short_input ? (uint32)(sint32)TM3_DRAFT_I16(input + i * 2u) : TM3_DRAFT_U32(input + i * 4u);
-        tm3_draft_gte_write_data(9u + i, components[i]);
+        loaded.vx = r_s16(input);
+        loaded.vy = r_s16(input + 2);
+        loaded.vz = r_s16(input + 4);
     }
-    tm3_draft_gte_command(0xA00428u);
-    sum = tm3_draft_gte_read_data(25u) + tm3_draft_gte_read_data(26u) + tm3_draft_gte_read_data(27u);
-    tm3_draft_gte_write_data(30u, sum);
-    leading = tm3_draft_gte_read_data(31u) & ~1u;
-    shift = (uint32)((31 - (sint32)leading) >> 1);
-    normalized = leading < 24u ? (uint32)((sint32)sum >> ((24u - leading) & 31u)) : sum << ((leading - 24u) & 31u);
-    coefficient = TM3_DRAFT_I16(0x8008199Cu + (normalized - 64u) * 2u);
-    tm3_draft_gte_write_data(8u, (uint32)coefficient);
-    for (i = 0; i < 3u; ++i)
-        tm3_draft_gte_write_data(9u + i, components[i]);
-    tm3_draft_gte_command(0x190003Du);
-    for (i = 0; i < 3u; ++i)
+    else
     {
-        sint32 value = (sint32)tm3_draft_gte_read_data(25u + i) >> (shift & 31u);
-        if (short_output)
-            TM3_DRAFT_U16(output + i * 2u) = (uint16)value;
-        else
-            TM3_DRAFT_U32(output + i * 4u) = (uint32)value;
+        loaded.vx = r_s32(input);
+        loaded.vy = r_s32(input + 4);
+        loaded.vz = r_s32(input + 8);
+    }
+    loaded.pad = 0;
+    if (short_output)
+    {
+        sum = (uint32)VectorNormalS(&loaded, &short_result);
+        w_u16(output, short_result.vx);
+        w_u16(output + 2, short_result.vy);
+        w_u16(output + 4, short_result.vz);
+    }
+    else
+    {
+        sum = VectorNormal(&loaded, &full_output);
+        w_u32(output, full_output.vx);
+        w_u32(output + 4, full_output.vy);
+        w_u32(output + 8, full_output.vz);
     }
     return sum;
 }
 
 uint32 sub_8005B240(uint32 a1, uint32 a2)
 {
-    return tm3_sdk_vector_normal(a1, a2, 0u, 1u);
+    return sdk_vector_normal(a1, a2, 0u, 1u);
 }
 
 uint32 sub_8005B254(uint32 a1, uint32 a2)
 {
-    return tm3_sdk_vector_normal(a1, a2, 0u, 0u);
+    return sdk_vector_normal(a1, a2, 0u, 0u);
 }
 
 uint32 sub_8005B284(uint32 a1, uint32 a2)
 {
-    return tm3_sdk_vector_normal(a1, a2, 1u, 1u);
+    return sdk_vector_normal(a1, a2, 1u, 1u);
 }
 
 /* Accepted original SDK boundary: CompMatrix */
 uint32 sub_8005B614(uint32 a1, uint32 a2, uint32 a3)
 {
-    uint32 first[3], second[3], third[3], i;
-    for (i = 0u; i < 5u; ++i)
-        tm3_draft_gte_write_control(i, TM3_DRAFT_U32(a1 + 4u * i));
-    tm3_draft_gte_write_data(0u, TM3_DRAFT_U16(a2) | (TM3_DRAFT_U32(a2 + 4u) & 0xFFFF0000u));
-    tm3_draft_gte_write_data(1u, TM3_DRAFT_U32(a2 + 12u));
-    tm3_draft_gte_command(0x486012u);
-    for (i = 0u; i < 3u; ++i)
-        first[i] = tm3_draft_gte_read_data(9u + i);
-    tm3_draft_gte_write_data(0u, TM3_DRAFT_U16(a2 + 2u) | (TM3_DRAFT_U32(a2 + 8u) << 16));
-    tm3_draft_gte_write_data(1u, (uint32)TM3_DRAFT_I16(a2 + 14u));
-    tm3_draft_gte_command(0x486012u);
-    for (i = 0u; i < 3u; ++i)
-        second[i] = tm3_draft_gte_read_data(9u + i);
-    tm3_draft_gte_write_data(0u, TM3_DRAFT_U16(a2 + 4u) | (TM3_DRAFT_U32(a2 + 8u) & 0xFFFF0000u));
-    tm3_draft_gte_write_data(1u, TM3_DRAFT_U32(a2 + 16u));
-    tm3_draft_gte_command(0x486012u);
-    TM3_DRAFT_U32(a3) = (first[0] & 0xFFFFu) | (second[0] << 16);
-    TM3_DRAFT_U32(a3 + 12u) = (first[2] & 0xFFFFu) | (second[2] << 16);
-    for (i = 0u; i < 3u; ++i)
-        third[i] = tm3_draft_gte_read_data(9u + i);
-    TM3_DRAFT_U32(a3 + 16u) = third[2];
-    tm3_draft_gte_write_data(0u, TM3_DRAFT_U16(a2 + 20u) | (TM3_DRAFT_U32(a2 + 24u) << 16));
-    tm3_draft_gte_write_data(1u, TM3_DRAFT_U32(a2 + 28u));
-    tm3_draft_gte_command(0x486012u);
-    TM3_DRAFT_U32(a3 + 4u) = (third[0] & 0xFFFFu) | (first[1] << 16);
-    TM3_DRAFT_U32(a3 + 8u) = (second[1] & 0xFFFFu) | (third[1] << 16);
-    for (i = 0u; i < 3u; ++i)
-        third[i] = tm3_draft_gte_read_data(25u + i) + TM3_DRAFT_U32(a1 + 20u + 4u * i);
-    for (i = 0u; i < 3u; ++i)
-        TM3_DRAFT_U32(a3 + 20u + 4u * i) = third[i];
+    MATRIX *left = (MATRIX *)psx_addr(a1, sizeof(MATRIX));
+    MATRIX *right = (MATRIX *)psx_addr(a2, sizeof(MATRIX));
+    MATRIX *destination = (MATRIX *)psx_addr(a3, sizeof(MATRIX));
+    CompMatrix(left, right, destination);
     return a3;
 }
 
@@ -338,9 +320,9 @@ uint32 sub_8005B774(uint32 a1, uint32 a2, uint32 a3)
 {
     VECTOR output;
     ApplyMatrixLV((MATRIX *)psx_addr(a1, sizeof(MATRIX)), (VECTOR *)psx_addr(a2, 12u), &output);
-    TM3_DRAFT_U32(a3) = (uint32)output.vx;
-    TM3_DRAFT_U32(a3 + 4u) = (uint32)output.vy;
-    TM3_DRAFT_U32(a3 + 8u) = (uint32)output.vz;
+    DRAFT_U32(a3) = (uint32)output.vx;
+    DRAFT_U32(a3 + 4u) = (uint32)output.vy;
+    DRAFT_U32(a3 + 8u) = (uint32)output.vz;
     return a3;
 }
 
@@ -359,19 +341,19 @@ void sub_8005B978(void)
 /* Accepted original SDK boundary: ApplyMatrix */
 uint32 sub_8005BB34(uint32 a1, uint32 a2, uint32 a3)
 {
-    return tm3_native_pointer_address(ApplyMatrix((MATRIX *)(a1 ? psx_addr(a1, sizeof(MATRIX)) : NULL), (SVECTOR *)(a2 ? psx_addr(a2, sizeof(SVECTOR)) : NULL), (VECTOR *)(a3 ? psx_addr(a3, sizeof(VECTOR)) : NULL)));
+    return native_pointer_address(ApplyMatrix((MATRIX *)(a1 ? psx_addr(a1, sizeof(MATRIX)) : NULL), (SVECTOR *)(a2 ? psx_addr(a2, sizeof(SVECTOR)) : NULL), (VECTOR *)(a3 ? psx_addr(a3, sizeof(VECTOR)) : NULL)));
 }
 
 /* Accepted original SDK boundary: ApplyMatrixSV */
 uint32 sub_8005BB84(uint32 a1, uint32 a2, uint32 a3)
 {
-    return tm3_native_pointer_address(ApplyMatrixSV((MATRIX *)(a1 ? psx_addr(a1, sizeof(MATRIX)) : NULL), (SVECTOR *)(a2 ? psx_addr(a2, sizeof(SVECTOR)) : NULL), (SVECTOR *)(a3 ? psx_addr(a3, sizeof(SVECTOR)) : NULL)));
+    return native_pointer_address(ApplyMatrixSV((MATRIX *)(a1 ? psx_addr(a1, sizeof(MATRIX)) : NULL), (SVECTOR *)(a2 ? psx_addr(a2, sizeof(SVECTOR)) : NULL), (SVECTOR *)(a3 ? psx_addr(a3, sizeof(SVECTOR)) : NULL)));
 }
 
 /* Accepted original SDK boundary: ScaleMatrix */
 uint32 sub_8005BBE4(uint32 a1, uint32 a2)
 {
-    return tm3_native_pointer_address(ScaleMatrix((MATRIX *)(a1 ? psx_addr(a1, sizeof(MATRIX)) : NULL), (VECTOR *)(a2 ? psx_addr(a2, sizeof(VECTOR)) : NULL)));
+    return native_pointer_address(ScaleMatrix((MATRIX *)(a1 ? psx_addr(a1, sizeof(MATRIX)) : NULL), (VECTOR *)(a2 ? psx_addr(a2, sizeof(VECTOR)) : NULL)));
 }
 
 /* Accepted original SDK boundary: SetRotMatrix */
@@ -389,13 +371,13 @@ void sub_8005BDB4(uint32 a1)
 /* Accepted original SDK boundary: Square0 */
 uint32 sub_8005C0FC(uint32 a1, uint32 a2)
 {
-    return tm3_native_pointer_address(Square0((VECTOR *)(a1 ? psx_addr(a1, sizeof(VECTOR)) : NULL), (VECTOR *)(a2 ? psx_addr(a2, sizeof(VECTOR)) : NULL)));
+    return native_pointer_address(Square0((VECTOR *)(a1 ? psx_addr(a1, sizeof(VECTOR)) : NULL), (VECTOR *)(a2 ? psx_addr(a2, sizeof(VECTOR)) : NULL)));
 }
 
 /* Accepted original SDK boundary: OuterProduct0 */
 uint32 sub_8005C1C0(uint32 a1, uint32 a2, uint32 a3)
 {
-    return tm3_native_pointer_address(OuterProduct0((VECTOR *)(a1 ? psx_addr(a1, sizeof(VECTOR)) : NULL), (VECTOR *)(a2 ? psx_addr(a2, sizeof(VECTOR)) : NULL), (VECTOR *)(a3 ? psx_addr(a3, sizeof(VECTOR)) : NULL)));
+    return native_pointer_address(OuterProduct0((VECTOR *)(a1 ? psx_addr(a1, sizeof(VECTOR)) : NULL), (VECTOR *)(a2 ? psx_addr(a2, sizeof(VECTOR)) : NULL), (VECTOR *)(a3 ? psx_addr(a3, sizeof(VECTOR)) : NULL)));
 }
 
 /* Accepted original SDK boundary: RotTransSV */
@@ -435,64 +417,46 @@ void sub_8005C3C4(uint32 a1, uint32 a2, uint32 a3)
     sint32 flags;
     RotTrans((SVECTOR *)psx_addr(a1, sizeof(SVECTOR)), &output, &flags);
     /* The original stores three MAC words without VECTOR padding */
-    TM3_DRAFT_U32(a2) = xport_gte_read_data(25u);
-    TM3_DRAFT_U32(a2 + 4u) = xport_gte_read_data(26u);
-    TM3_DRAFT_U32(a2 + 8u) = xport_gte_read_data(27u);
-    TM3_DRAFT_U32(a3) = (uint32)flags;
+    DRAFT_U32(a2) = xport_gte_read_data(25u);
+    DRAFT_U32(a2 + 4u) = xport_gte_read_data(26u);
+    DRAFT_U32(a2 + 8u) = xport_gte_read_data(27u);
+    DRAFT_U32(a3) = (uint32)flags;
 }
 
 /* Accepted original SDK boundary: RotTransPers4 */
 uint32 sub_8005C3F4(uint32 a1, uint32 a2, uint32 a3, uint32 a4, uint32 a5, uint32 a6, uint32 a7, uint32 a8, uint32 a9, uint32 a10)
 {
-    uint32 flags;
-    tm3_draft_gte_write_data(0u, TM3_DRAFT_U32(a1));
-    tm3_draft_gte_write_data(1u, TM3_DRAFT_U32(a1 + 4u));
-    tm3_draft_gte_write_data(2u, TM3_DRAFT_U32(a2));
-    tm3_draft_gte_write_data(3u, TM3_DRAFT_U32(a2 + 4u));
-    tm3_draft_gte_write_data(4u, TM3_DRAFT_U32(a3));
-    tm3_draft_gte_write_data(5u, TM3_DRAFT_U32(a3 + 4u));
-    tm3_draft_gte_command(0x280030u);
-    TM3_DRAFT_U32(a5) = tm3_draft_gte_read_data(12u);
-    TM3_DRAFT_U32(a6) = tm3_draft_gte_read_data(13u);
-    TM3_DRAFT_U32(a7) = tm3_draft_gte_read_data(14u);
-    flags = tm3_draft_gte_read_control(31u);
-    tm3_draft_gte_write_data(0u, TM3_DRAFT_U32(a4));
-    tm3_draft_gte_write_data(1u, TM3_DRAFT_U32(a4 + 4u));
-    tm3_draft_gte_command(0x180001u);
-    TM3_DRAFT_U32(a8) = tm3_draft_gte_read_data(14u);
-    TM3_DRAFT_U32(a9) = tm3_draft_gte_read_data(8u);
-    TM3_DRAFT_U32(a10) = tm3_draft_gte_read_control(31u) | flags;
-    return (uint32)((sint32)tm3_draft_gte_read_data(19u) >> 2);
+    return (uint32)RotTransPers4((SVECTOR *)psx_addr(a1, sizeof(SVECTOR)), (SVECTOR *)psx_addr(a2, sizeof(SVECTOR)), (SVECTOR *)psx_addr(a3, sizeof(SVECTOR)), (SVECTOR *)psx_addr(a4, sizeof(SVECTOR)), (sint32 *)psx_addr(a5, sizeof(sint32)), (sint32 *)psx_addr(a6, sizeof(sint32)), (sint32 *)psx_addr(a7, sizeof(sint32)), (sint32 *)psx_addr(a8, sizeof(sint32)), (sint32 *)psx_addr(a9, sizeof(sint32)), (sint32 *)psx_addr(a10, sizeof(sint32)));
 }
 
 /* Accepted original SDK boundary: TransposeMatrix */
 uint32 sub_8005C5B4(uint32 a1, uint32 a2)
 {
-    return tm3_native_pointer_address(TransposeMatrix((MATRIX *)(a1 ? psx_addr(a1, sizeof(MATRIX)) : NULL), (MATRIX *)(a2 ? psx_addr(a2, sizeof(MATRIX)) : NULL)));
+    return native_pointer_address(TransposeMatrix((MATRIX *)(a1 ? psx_addr(a1, sizeof(MATRIX)) : NULL), (MATRIX *)(a2 ? psx_addr(a2, sizeof(MATRIX)) : NULL)));
 }
 
 /* Accepted original SDK boundary: RotMatrix */
 uint32 sub_8005C5F4(uint32 a1, uint32 a2)
 {
-    return tm3_native_pointer_address(RotMatrix((SVECTOR *)(a1 ? psx_addr(a1, sizeof(SVECTOR)) : NULL), (MATRIX *)(a2 ? psx_addr(a2, sizeof(MATRIX)) : NULL)));
+    return native_pointer_address(RotMatrix((SVECTOR *)(a1 ? psx_addr(a1, sizeof(SVECTOR)) : NULL), (MATRIX *)(a2 ? psx_addr(a2, sizeof(MATRIX)) : NULL)));
 }
 
 /* Accepted original SDK boundary: RotMatrixX */
 uint32 sub_8005C884(uint32 a1, uint32 a2)
 {
-    return tm3_native_pointer_address(RotMatrixX((sint32)a1, (MATRIX *)(a2 ? psx_addr(a2, sizeof(MATRIX)) : NULL)));
+    return native_pointer_address(RotMatrixX((sint32)a1, (MATRIX *)(a2 ? psx_addr(a2, sizeof(MATRIX)) : NULL)));
 }
 
 /* Accepted original SDK boundary: RotMatrixY */
 uint32 sub_8005CA24(uint32 a1, uint32 a2)
 {
-    return tm3_native_pointer_address(RotMatrixY((sint32)a1, (MATRIX *)(a2 ? psx_addr(a2, sizeof(MATRIX)) : NULL)));
+    return native_pointer_address(RotMatrixY((sint32)a1, (MATRIX *)(a2 ? psx_addr(a2, sizeof(MATRIX)) : NULL)));
 }
 
 /* Accepted original SDK boundary: RotMatrixZ */
 uint32 sub_8005CBC4(uint32 a1, uint32 a2)
 {
-    return tm3_native_pointer_address(RotMatrixZ((sint32)a1, (MATRIX *)(a2 ? psx_addr(a2, sizeof(MATRIX)) : NULL)));
+    return native_pointer_address(RotMatrixZ((sint32)a1, (MATRIX *)(a2 ? psx_addr(a2, sizeof(MATRIX)) : NULL)));
 }
 
 /* Accepted original SDK boundary: ratan2 */
@@ -554,7 +518,7 @@ uint32 sub_8005D740(uint32 a1, uint32 a2, uint32 a3)
 /* Accepted original SDK boundary: CdDataCallback */
 uint32 sub_8005D8EC(uint32 a1)
 {
-    tm3_draft_unimplemented("sub_8005D8EC CdDataCallback");
+    draft_unimplemented("sub_8005D8EC CdDataCallback");
     return 0u; /* Unreachable after the explicit missing SDK failure */
 }
 
@@ -571,7 +535,7 @@ extern CdlLOC *CdIntToPos(sint32 sector, CdlLOC *position);
 
 uint32 sub_8005D930(uint32 a1, uint32 a2)
 {
-    return tm3_native_pointer_address(CdIntToPos((sint32)a1, a2 ? (CdlLOC *)psx_addr(a2, sizeof(CdlLOC)) : NULL));
+    return native_pointer_address(CdIntToPos((sint32)a1, a2 ? (CdlLOC *)psx_addr(a2, sizeof(CdlLOC)) : NULL));
 }
 
 /* Accepted original SDK boundary: CD_getsector */
@@ -585,13 +549,19 @@ uint32 sub_8005EF44(uint32 a1, uint32 a2)
 /* Accepted original SDK boundary: puts */
 uint32 sub_8005F214(uint32 a1)
 {
+#if defined(_DEBUG)
     return (uint32)puts((const char *)(a1 ? psx_addr(a1, sizeof(char)) : NULL));
+#else
+    if (!a1 || !psx_addr(a1, sizeof(char)))
+        draft_unimplemented("BIOS puts invalid text");
+    return 0;
+#endif
 }
 
 /* Accepted original SDK boundary: CDREAD_OBJ_32C */
 uint32 sub_8005F5A0(uint32 a1)
 {
-    tm3_draft_unimplemented("sub_8005F5A0 CDREAD_OBJ_32C");
+    draft_unimplemented("sub_8005F5A0 CDREAD_OBJ_32C");
     return 0u; /* Unreachable after the explicit missing SDK failure */
 }
 
@@ -651,31 +621,31 @@ uint32 sub_80061574(uint32 a1, uint32 a2)
         return 1u;
     SpuSetKey((sint32)a1, mask);
     /* Preserve original SDK guest shadow and incidental V0 */
-    if ((TM3_DRAFT_U32(0x80087C34u) & 1u) == 0u)
+    if ((DRAFT_U32(0x80087C34u) & 1u) == 0u)
     {
-        result = TM3_DRAFT_U32(0x80087BD4u);
+        result = DRAFT_U32(0x80087BD4u);
         result = a1 ? result | mask : result & ~mask;
-        TM3_DRAFT_U32(0x80087BD4u) = result;
+        DRAFT_U32(0x80087BD4u) = result;
         return result;
     }
     {
         uint32 queued = a1 ? 0x800D8418u : 0x800D841Cu;
         uint32 opposite = a1 ? 0x800D841Cu : 0x800D8418u;
-        TM3_DRAFT_U16(queued) = (uint16)mask;
-        TM3_DRAFT_U16(queued + 2u) = (uint16)high_mask;
-        TM3_DRAFT_U32(0x80087C00u) |= 1u;
+        DRAFT_U16(queued) = (uint16)mask;
+        DRAFT_U16(queued + 2u) = (uint16)high_mask;
+        DRAFT_U32(0x80087C00u) |= 1u;
         if (a1)
-            TM3_DRAFT_U32(0x80087BFCu) |= mask;
+            DRAFT_U32(0x80087BFCu) |= mask;
         else
-            TM3_DRAFT_U32(0x80087BFCu) &= ~mask;
-        result = TM3_DRAFT_U16(opposite) & mask;
+            DRAFT_U32(0x80087BFCu) &= ~mask;
+        result = DRAFT_U16(opposite) & mask;
         if (result)
-            TM3_DRAFT_U16(opposite) &= (uint16)~mask;
-        result = TM3_DRAFT_U16(opposite + 2u) & high_mask;
+            DRAFT_U16(opposite) &= (uint16)~mask;
+        result = DRAFT_U16(opposite + 2u) & high_mask;
         if (result)
         {
-            result = TM3_DRAFT_U16(opposite + 2u) & ~high_mask;
-            TM3_DRAFT_U16(opposite + 2u) = (uint16)result;
+            result = DRAFT_U16(opposite + 2u) & ~high_mask;
+            DRAFT_U16(opposite + 2u) = (uint16)result;
         }
         return result;
     }
@@ -685,7 +655,7 @@ uint32 sub_80061574(uint32 a1, uint32 a2)
 uint32 sub_80061734(uint32 a1)
 {
     sub_80061B64(a1);
-    return sub_80061574(1u, TM3_DRAFT_U32(a1));
+    return sub_80061574(1u, DRAFT_U32(a1));
 }
 
 /* Accepted original SDK boundary: SpuSetTransferStartAddr */
@@ -714,8 +684,8 @@ uint32 sub_800619E8(uint32 a1)
     {
         sint32 native_status = SpuGetKeyStatus(1u << voice);
         uint32 envelope_on = native_status == SPU_ON || native_status == SPU_OFF_ENV_ON;
-        uint32 keyed = TM3_DRAFT_U32(0x80087BD4u) & (1u << voice);
-        TM3_DRAFT_U8(a1 + voice) = (uint8)(keyed ? (envelope_on ? 1u : 3u) : (envelope_on ? 2u : 0u));
+        uint32 keyed = DRAFT_U32(0x80087BD4u) & (1u << voice);
+        DRAFT_U8(a1 + voice) = (uint8)(keyed ? (envelope_on ? 1u : 3u) : (envelope_on ? 2u : 0u));
     }
     return 0u;
 }
@@ -747,7 +717,7 @@ uint32 sub_80062454(uint32 a1, uint32 a2)
     attr.mvol.left = (sint16)(a1 & 0x7fffu);
     attr.mvol.right = (sint16)(a2 & 0x7fffu);
     SpuSetCommonAttr(&attr);
-    return TM3_DRAFT_U32(0x80087C48u);
+    return DRAFT_U32(0x80087C48u);
 }
 
 /* Accepted original SDK boundary: SpuSetCommonCDMix */
@@ -765,7 +735,7 @@ uint64 sub_80062664(uint32 a1, uint32 a2, uint32 a3, uint32 a4)
     sint64 left = (sint64)(((uint64)a2 << 32) | a1);
     sint64 right = (sint64)(((uint64)a4 << 32) | a3);
     if (!right)
-        tm3_draft_unimplemented("__divdi3 division by zero");
+        draft_unimplemented("__divdi3 division by zero");
     if (left == INT64_MIN && right == -1)
         return (uint64)INT64_MIN;
     return (uint64)(left / right);
@@ -775,7 +745,9 @@ uint64 sub_80062664(uint32 a1, uint32 a2, uint32 a3, uint32 a4)
 void sub_80062D0C(void)
 {
     sint32 restore = xport_bios_enter_critical();
+#if defined(_DEBUG)
     fprintf(stderr, "TM3 AddCOMB: SIO driver unavailable\n");
+#endif
     if (restore == 1)
         xport_bios_exit_critical();
 }
@@ -784,7 +756,9 @@ void sub_80062D0C(void)
 void sub_80062D50(void)
 {
     sint32 restore = xport_bios_enter_critical();
+#if defined(_DEBUG)
     fprintf(stderr, "TM3 DelCOMB: SIO driver unavailable\n");
+#endif
     FlushCache();
     if (restore == 1)
         xport_bios_exit_critical();
@@ -800,7 +774,7 @@ uint32 sub_80063304(uint32 a1, ...)
     if ((a1 == 4u && option == 0u) || (a1 == 1u && (option == 1u || option == 3u || option == 4u)))
         payload = va_arg(arguments, uint32);
     va_end(arguments);
-    return tm3_serial_control(a1, option, payload);
+    return serial_control(a1, option, payload);
 }
 
 /* Accepted original SDK boundary: PadGetState */
@@ -830,43 +804,21 @@ void sub_800642C8(uint32 a1, uint32 a2, uint32 a3)
 /* Accepted original SDK boundary: setRC2wait */
 uint32 sub_8006760C(uint32 a1)
 {
-    tm3_draft_unimplemented("sub_8006760C setRC2wait");
+    draft_unimplemented("sub_8006760C setRC2wait");
     return 0u; /* Unreachable after the explicit missing SDK failure */
 }
 
 /* Accepted original SDK boundary: chkRC2wait */
 uint32 sub_8006762C(void)
 {
-    tm3_draft_unimplemented("sub_8006762C chkRC2wait");
+    draft_unimplemented("sub_8006762C chkRC2wait");
     return 0u; /* Unreachable after the explicit missing SDK failure */
 }
 
-/* Original in-place matrix product, including GTE saturation and padding store */
+/* Reuse the shared in-place rotation product; translation is retained */
 uint32 sub_8005BA24(uint32 left, uint32 right)
 {
-    uint32 first[3], second[3], third[3], index;
-    for (index = 0; index < 5u; ++index)
-        tm3_draft_gte_write_control(index, TM3_DRAFT_U32(left + index * 4u));
-    tm3_draft_gte_write_data(0u, TM3_DRAFT_U16(right) | (TM3_DRAFT_U32(right + 4u) & 0xffff0000u));
-    tm3_draft_gte_write_data(1u, TM3_DRAFT_U32(right + 12u));
-    tm3_draft_gte_command(0x486012u);
-    for (index = 0; index < 3u; ++index)
-        first[index] = tm3_draft_gte_read_data(9u + index);
-    tm3_draft_gte_write_data(0u, TM3_DRAFT_U16(right + 2u) | (TM3_DRAFT_U32(right + 8u) << 16));
-    tm3_draft_gte_write_data(1u, (uint32)(sint32)TM3_DRAFT_I16(right + 14u));
-    tm3_draft_gte_command(0x486012u);
-    for (index = 0; index < 3u; ++index)
-        second[index] = tm3_draft_gte_read_data(9u + index);
-    tm3_draft_gte_write_data(0u, TM3_DRAFT_U16(right + 4u) | (TM3_DRAFT_U32(right + 8u) & 0xffff0000u));
-    tm3_draft_gte_write_data(1u, TM3_DRAFT_U32(right + 16u));
-    tm3_draft_gte_command(0x486012u);
-    TM3_DRAFT_U32(left) = (first[0] & 0xffffu) | (second[0] << 16);
-    TM3_DRAFT_U32(left + 12u) = (first[2] & 0xffffu) | (second[2] << 16);
-    for (index = 0; index < 3u; ++index)
-        third[index] = tm3_draft_gte_read_data(9u + index);
-    TM3_DRAFT_U32(left + 4u) = (third[0] & 0xffffu) | (first[1] << 16);
-    TM3_DRAFT_U32(left + 8u) = (second[1] & 0xffffu) | (third[1] << 16);
-    TM3_DRAFT_U32(left + 16u) = third[2];
+    MulMatrix((MATRIX *)psx_addr(left, 20), (MATRIX *)psx_addr(right, 20));
     return left;
 }
 
@@ -875,8 +827,8 @@ void sub_8005BDD4(uint32 x_output, uint32 y_output)
 {
     sint32 x, y;
     ReadGeomOffset(&x, &y);
-    TM3_DRAFT_U32(x_output) = (uint32)x;
-    TM3_DRAFT_U32(y_output) = (uint32)y;
+    DRAFT_U32(x_output) = (uint32)x;
+    DRAFT_U32(y_output) = (uint32)y;
 }
 
 /* Original strcpy boundary returns zero for either null argument */
@@ -893,4 +845,214 @@ uint32 sub_8005B504(uint32 left, uint32 right, uint32 destination)
 {
     MulMatrix0((MATRIX *)psx_addr(left, sizeof(MATRIX)), (MATRIX *)psx_addr(right, sizeof(MATRIX)), (MATRIX *)psx_addr(destination, sizeof(MATRIX)));
     return destination;
+}
+
+/* Native SDK ABI adapters retain the original guest-address entry points */
+uint32 sub_8005ADF4(uint32 packet)
+{
+    setPolyF3((POLY_F3 *)psx_addr(packet, sizeof(POLY_F3)));
+    return 0x20;
+}
+
+uint32 sub_8005AE14(uint32 packet)
+{
+    setPolyF4((POLY_F4 *)psx_addr(packet, sizeof(POLY_F4)));
+    return 0x28;
+}
+
+uint32 sub_8005D88C(uint32 volume)
+{
+    return CdMix((CdlATV *)psx_addr(volume, sizeof(CdlATV)));
+}
+
+uint32 sub_800584B4(void)
+{
+    return GetODE();
+}
+
+void sub_800614D4(void)
+{
+    SpuQuit();
+}
+
+uint32 sub_800640D4(sint32 port, sint32 actuator, sint32 term)
+{
+    return PadInfoAct(port, actuator, term);
+}
+
+uint32 sub_80064288(sint32 port, uint32 mode, uint32 lock)
+{
+    return PadSetMainMode(port, (uint8)mode, (uint8)lock);
+}
+
+uint32 sub_8005FD40(void)
+{
+    return StopCallback();
+}
+
+uint32 sub_8005FD10(sint32 channel, uint32 guest_callback)
+{
+    draft_unimplemented("SDK VSyncCallbacks channel adapter");
+}
+
+uint32 sub_8005FD70(void)
+{
+    draft_unimplemented("SDK RestartCallback adapter");
+}
+
+uint32 sub_800641A8(sint32 port, sint32 combination, sint32 offset)
+{
+    draft_unimplemented("SDK PadInfoComb adapter");
+}
+
+uint32 sub_8006432C(uint32 mask)
+{
+    draft_unimplemented("SDK PadEnableCom adapter");
+}
+
+uint32 sub_80056D44(uint32 first, uint32 first_size, uint32 second, uint32 second_size)
+{
+    FUNCTION_MARKER(0x80056D44, "SCUS_942.49");
+    return InitPAD(first, first_size, second, second_size);
+}
+
+uint32 sub_80056D54(void)
+{
+    FUNCTION_MARKER(0x80056D54, "SCUS_942.49");
+    return StartPAD();
+}
+
+void sub_80056D64(void)
+{
+    FUNCTION_MARKER(0x80056D64, "SCUS_942.49");
+    xport_bios_stop_pad();
+}
+
+uint32 sub_80056D74(uint32 type, uint32 destination)
+{
+    FUNCTION_MARKER(0x80056D74, "SCUS_942.49");
+    return PAD_init2(type, destination);
+}
+
+uint32 sub_80057B7C(uint32 ordering_table, sint32 count)
+{
+    draft_unimplemented("SDK ClearOTag terminal-packet ABI adapter");
+}
+
+uint32 sub_8005A29C(uint32 ordering_table)
+{
+    draft_unimplemented("SDK DrawOTag2 completion-status adapter");
+}
+
+uint32 sub_8005D8CC(uint32 destination, sint32 words)
+{
+    draft_unimplemented("SDK CdGetSector2 DMA adapter");
+}
+
+uint32 sub_80060E68(uint32 source, uint16 spu_address, uint32 block_count)
+{
+    draft_unimplemented("SDK private SPU DMA adapter");
+}
+
+uint32 sub_8006216C(uint32 base, uint32 fraction)
+{
+    draft_unimplemented("SDK private SPU pitch adapter");
+}
+
+uint32 sub_80064658(void)
+{
+    FUNCTION_MARKER(0x80064658, "SCUS_942.49");
+    return PadChkVsync();
+}
+
+void sub_8005C168(uint32 first, uint32 second, uint32 output)
+{
+    OuterProduct12((VECTOR *)psx_addr(first, sizeof(VECTOR)), (VECTOR *)psx_addr(second, sizeof(VECTOR)), (VECTOR *)psx_addr(output, sizeof(VECTOR)));
+}
+
+void sub_8005BF48(uint32 normal, uint32 color, uint32 output)
+{
+    uint32 value = gte_normal_color_col((SVECTOR *)psx_addr(normal, sizeof(SVECTOR)), r_u32(color));
+    w_u32(output, value);
+}
+
+uint32 sub_8005C304(uint32 input, uint32 output)
+{
+    VECTOR value, squared;
+    value.vx = r_s16(input);
+    value.vy = r_s16(input + 2);
+    value.vz = (sint16)r_u32(input + 4);
+    value.pad = 0;
+    Square0(&value, &squared);
+    w_u32(output, xport_gte_read_data(9));
+    w_u32(output + 4, xport_gte_read_data(10));
+    w_u32(output + 8, xport_gte_read_data(11));
+    return output;
+}
+
+uint32 sub_800564A4(uint32 character)
+{
+    const uint8 *glyph = Krom2RawAdd(character);
+    return glyph ? draft_local_address((void *)glyph, 30) : 0xFFFFFFFF;
+}
+
+uint32 sub_80058478(uint32 environment)
+{
+    draft_unimplemented("SDK GetDispEnv current-display adapter");
+}
+
+uint32 sub_8005C474(uint32 first, uint32 second, uint32 third, uint32 xy_first, uint32 xy_second, uint32 xy_third, uint32 p, uint32 depth, uint32 flags)
+{
+    xport_gte_write_data(0, r_u32(first));
+    xport_gte_write_data(1, r_u32(first + 4));
+    xport_gte_write_data(2, r_u32(second));
+    xport_gte_write_data(3, r_u32(second + 4));
+    xport_gte_write_data(4, r_u32(third));
+    xport_gte_write_data(5, r_u32(third + 4));
+    xport_gte_execute(0x280030);
+    uint32 projection_flags = xport_gte_read_flag();
+    xport_gte_execute(0x1400006);
+    w_u32(flags, projection_flags);
+    sint32 area = (sint32)xport_gte_read_data(24);
+    if (area > 0)
+    {
+        w_u32(xy_first, xport_gte_read_data(12));
+        w_u32(xy_second, xport_gte_read_data(13));
+        w_u32(xy_third, xport_gte_read_data(14));
+        w_u32(p, xport_gte_read_data(8));
+        sint32 z = (sint32)xport_gte_read_data(19);
+        w_u32(depth, z >> 2);
+    }
+    return area;
+}
+
+uint32 sub_8005C504(uint32 first, uint32 second, uint32 third, uint32 fourth, uint32 xy_first, uint32 xy_second, uint32 xy_third, uint32 xy_fourth, uint32 p, uint32 depth, uint32 flags)
+{
+    xport_gte_write_data(0, r_u32(first));
+    xport_gte_write_data(1, r_u32(first + 4));
+    xport_gte_write_data(2, r_u32(second));
+    xport_gte_write_data(3, r_u32(second + 4));
+    xport_gte_write_data(4, r_u32(third));
+    xport_gte_write_data(5, r_u32(third + 4));
+    xport_gte_execute(0x280030);
+    uint32 projection_flags = xport_gte_read_flag();
+    xport_gte_execute(0x1400006);
+    w_u32(flags, projection_flags);
+    sint32 area = (sint32)xport_gte_read_data(24);
+    if (area <= 0)
+        return area;
+    w_u32(xy_first, xport_gte_read_data(12));
+    w_u32(xy_second, xport_gte_read_data(13));
+    w_u32(xy_third, xport_gte_read_data(14));
+    xport_gte_write_data(0, r_u32(fourth));
+    xport_gte_write_data(1, r_u32(fourth + 4));
+    xport_gte_execute(0x180001);
+    w_u32(xy_fourth, xport_gte_read_data(14));
+    sint32 z = (sint32)xport_gte_read_data(19);
+    w_u32(p, xport_gte_read_data(8));
+    uint32 final_flags = xport_gte_read_flag();
+    w_u32(depth, z >> 2);
+    final_flags |= projection_flags;
+    w_u32(flags, final_flags);
+    return final_flags;
 }

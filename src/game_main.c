@@ -1,11 +1,12 @@
 #include "game_draft_signatures.h"
 #include "psx_spu.h"
+#include "xport_trace.h"
 #include "game_disc_toc.h"
 
 /* Original ResetGraph byte storage, verified at 0x80057480 */
 const uint32 xport_gpu_graph_type_address = 0x80080e88u;
 void xport_bind_native_spu_transfer(void);
-void tm3_bind_native_bios_callback(void);
+void bind_native_bios_callback(void);
 
 void xport_main(void)
 {
@@ -20,21 +21,17 @@ void xport_main(void)
             return;
         }
     }
-    if (!cd_mount_cue("../iso/Twisted Metal III (USA) (v1.0).cue"))
-    {
-        xport_message_error("Twisted Metal 3", "Cannot mount the original disc image");
-        xport_set_exit_code(2);
-        return;
-    }
-    if (CdSetToc(tm3_disc_toc, TM3_DISC_TRACK_COUNT) != TM3_DISC_TRACK_COUNT)
+    if (CdSetToc(disc_toc, DISC_TRACK_COUNT) != DISC_TRACK_COUNT)
     {
         xport_message_error("Twisted Metal 3", "Cannot configure the original disc TOC");
         xport_set_exit_code(2);
-        cd_unmount_image();
         return;
     }
-    tm3_bind_native_bios_callback();
+    bind_native_bios_callback();
     xport_bind_native_spu_transfer();
+    /* route original voice register reads to the shared SPU owner */
+    xport_memory_bind_mmio(0x1F801C00u, 0x200u, spu_mmio_read, spu_mmio_write, NULL);
+    /* Fullscreen startup movies require initialized shared SPU state */
+    SpuInit();
     sub_8003A070();
-    cd_unmount_image();
 }

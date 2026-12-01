@@ -55,9 +55,8 @@ uint32 sub_80044018(void)
         sub_80043E2C(base, player, 1u);
         sub_80043E2C(base, player, 2u);
     }
-    sub_80054C24(0u);
-    /* Memory cards are absent by user instruction */
-    sub_80054C24(0u);
+    /* Missing or invalid storage leaves the initialized defaults intact */
+    load_settings();
     for (uint32 offset = 0; offset < 0x5d0u; offset += 16u)
     {
         uint32 t0 = r_u32(base + offset);
@@ -74,154 +73,120 @@ uint32 sub_80044018(void)
 
 uint32 sub_80043E2C(uint32 base, uint32 player, uint32 preset)
 {
-    FUNCTION_MARKER(0x80043E2Cu, "SCUS_942.49");
-    uint32 address = base + player * 144u + 0x104u + preset * 38u;
+    FUNCTION_MARKER(0x80043E2C, "SCUS_942.49");
+    uint32 address = base + player * 144 + 0x104 + preset * 38;
     uint32 color;
-    if (preset == 1u)
+    if (preset == 1)
     {
-        w_u16(address + 2u, 0x8000u);
-        w_u16(address + 4u, 0x2000u);
-        w_u16(address + 8u, 0x4000u);
-        w_u16(address + 14u, 32u);
-        w_u16(address + 18u, 8u);
-        w_u16(address + 20u, 4u);
-        w_u16(address + 22u, 0x1000u);
-        w_u16(address, 0u);
-        w_u16(address + 6u, 0u);
-        w_u16(address + 10u, 0u);
-        w_u16(address + 24u, 0u);
-        w_u16(address + 12u, 16u);
-        w_u16(address + 16u, 0u);
-        color = 16u;
+        w_u16(address + 2, 0x8000);
+        w_u16(address + 4, 0x2000);
+        w_u16(address + 8, 0x4000);
+        w_u16(address + 14, 32);
+        w_u16(address + 18, 8);
+        w_u16(address + 20, 4);
+        w_u16(address + 22, 0x1000);
+        w_u16(address, 0);
+        w_u16(address + 6, 0);
+        w_u16(address + 10, 0);
+        w_u16(address + 24, 0);
+        w_u16(address + 12, 16);
+        w_u16(address + 16, 0);
+        color = 16;
     }
-    else if (preset == 0u)
+    else if (preset == 0)
     {
-        w_u16(address + 2u, 0x8000u);
-        w_u16(address + 4u, 0x2000u);
-        w_u16(address + 8u, 64u);
-        w_u16(address + 10u, 0x1080u);
-        w_u16(address + 24u, 32u);
-        w_u16(address + 12u, 0x4000u);
-        w_u16(address + 14u, 8u);
-        w_u16(address + 16u, 4u);
-        w_u16(address + 20u, 1u);
-        w_u16(address + 18u, 2u);
-        w_u8(address + 26u, 0x80u);
-        w_u8(address + 28u, 0x74u);
-        w_u16(address, 0u);
-        w_u16(address + 6u, 0u);
-        w_u16(address + 22u, 16u);
-        w_u8(address + 27u, 16u);
-        w_u8(address + 29u, 0u);
-        w_u8(address + 30u, 0u);
-        w_u8(address + 31u, 0xffu);
-        w_u8(address + 32u, 0u);
-        w_u8(address + 33u, 0u);
-        w_u8(address + 34u, 0xffu);
-        w_u8(address + 35u, 0u);
-        w_u8(address + 36u, 0u);
-        w_u8(address + 37u, 0xffu);
-        return 0xffu;
+        w_u16(address + 2, 0x8000);
+        w_u16(address + 4, 0x2000);
+        w_u16(address + 8, 64);
+        w_u16(address + 10, 0x1080);
+        w_u16(address + 24, 32);
+        w_u16(address + 12, 0x4000);
+        w_u16(address + 14, 8);
+        w_u16(address + 16, 4);
+        w_u16(address + 20, 1);
+        w_u16(address + 18, 2);
+        w_u8(address + 26, 0x80);
+        w_u8(address + 28, 0x74);
+        w_u16(address, 0);
+        w_u16(address + 6, 0);
+        w_u16(address + 22, 16);
+        w_u8(address + 27, 16);
+        w_u8(address + 29, 0);
+        w_u8(address + 30, 0);
+        w_u8(address + 31, 0xff);
+        w_u8(address + 32, 0);
+        w_u8(address + 33, 0);
+        w_u8(address + 34, 0xff);
+        w_u8(address + 35, 0);
+        w_u8(address + 36, 0);
+        w_u8(address + 37, 0xff);
+        return 0xff;
     }
-    else if (preset == 2u)
+    else if (preset == 2)
     {
-        w_u16(address + 2u, 0x8000u);
-        w_u16(address + 4u, 0x2000u);
-        w_u16(address + 8u, 64u);
-        w_u16(address + 10u, 0x1080u);
-        w_u16(address + 12u, 0x4200u);
-        w_u16(address + 14u, 8u);
-        w_u16(address + 16u, 4u);
-        w_u16(address + 20u, 1u);
-        w_u16(address + 22u, 0x410u);
-        w_u16(address, 0u);
-        w_u16(address + 6u, 0u);
-        w_u16(address + 24u, 32u);
-        w_u16(address + 18u, 2u);
-        color = 32u;
+        w_u16(address + 2, 0x8000);
+        w_u16(address + 4, 0x2000);
+        w_u16(address + 8, 64);
+        w_u16(address + 10, 0x1080);
+        w_u16(address + 12, 0x4200);
+        w_u16(address + 14, 8);
+        w_u16(address + 16, 4);
+        w_u16(address + 20, 1);
+        w_u16(address + 22, 0x410);
+        w_u16(address, 0);
+        w_u16(address + 6, 0);
+        w_u16(address + 24, 32);
+        w_u16(address + 18, 2);
+        color = 32;
     }
     else
     {
-        return 0x8000u;
+        return 0x8000;
     }
-    w_u8(address + 26u, 0x80u);
-    w_u8(address + 27u, color);
-    w_u8(address + 28u, 0x74u);
-    w_u8(address + 29u, 0x80u);
-    w_u8(address + 30u, color);
-    w_u8(address + 31u, 0x74u);
-    w_u8(address + 32u, 0x80u);
-    w_u8(address + 33u, color);
-    w_u8(address + 34u, 0x74u);
-    w_u8(address + 35u, 0x80u);
-    w_u8(address + 36u, color);
-    w_u8(address + 37u, 0x74u);
-    return 0x74u;
-}
-
-void sub_80056944(uint32 mode)
-{
-    FUNCTION_MARKER(0x80056944u, "SCUS_942.49");
-    /* Memory cards are absent by user instruction */
+    w_u8(address + 26, 0x80);
+    w_u8(address + 27, color);
+    w_u8(address + 28, 0x74);
+    w_u8(address + 29, 0x80);
+    w_u8(address + 30, color);
+    w_u8(address + 31, 0x74);
+    w_u8(address + 32, 0x80);
+    w_u8(address + 33, color);
+    w_u8(address + 34, 0x74);
+    w_u8(address + 35, 0x80);
+    w_u8(address + 36, color);
+    w_u8(address + 37, 0x74);
+    return 0x74;
 }
 
 uint32 sub_8003E778(void)
 {
-    FUNCTION_MARKER(0x8003E778u, "SCUS_942.49");
-    uint32 address = 0x800d1c20u;
-    uint32 count = 0u;
-    do
+    FUNCTION_MARKER(0x8003E778, "SCUS_942.49");
+    uint32 i;
+    for (i = 0; i < 8; ++i)
     {
-        w_u8(address, 0u);
-        w_u8(address + 1u, 0u);
-        w_u8(address + 2u, 0u);
-        w_u8(address + 3u, 1u);
-        w_u32(address + 4u, 0xffffffffu);
-        w_u32(address + 8u, 0xffffffffu);
-        w_u32(address + 12u, 0xffffffffu);
-        w_u32(address + 16u, 0xffffffffu);
-        w_u16(address + 24u, 0u);
-        w_u32(address + 20u, 0u);
-        w_u16(address + 26u, 0xffu);
-        ++count;
-        address += 28u;
-    } while (count < 8u);
-    return 0u;
-}
-
-uint32 sub_80054C24(uint32 value)
-{
-    FUNCTION_MARKER(0x80054C24u, "SCUS_942.49");
-    w_u32(0x80089ec8u, 2u);
-    w_u16(0x80089eccu, value & 0xffu);
-    w_u32(0x80089ed0u, 0u);
-    w_u16(0x80089eb8u, 0u);
-    w_u32(0x80089ec4u, 0u);
-    w_u32(0x80089ec0u, 0u);
-    w_u16(0x80089ea8u, 0u);
-    w_u32(0x80089eb0u, 0x11u);
-    w_u32(0x80089eb4u, 0u);
-    w_u32(0x80089ebcu, 0u);
-    return 0x11u;
+        uint32 record = 0x800D1C20 + i * 28;
+        w_u8(record, 0);
+        w_u8(record + 1, 0);
+        w_u8(record + 2, 0);
+        w_u8(record + 3, 1);
+        w_u32(record + 4, 0xFFFFFFFF);
+        w_u32(record + 8, 0xFFFFFFFF);
+        w_u32(record + 12, 0xFFFFFFFF);
+        w_u32(record + 16, 0xFFFFFFFF);
+        w_u16(record + 24, 0);
+        w_u32(record + 20, 0);
+        w_u16(record + 26, 255);
+    }
+    return 0;
 }
 
 uint32 sub_8003E660(void)
 {
-    FUNCTION_MARKER(0x8003E660u, "SCUS_942.49");
-    PadInitDirect((uint8 *)psx_addr(0x800d1bd8u, 8u), (uint8 *)psx_addr(0x800d1bfau, 8u));
+    FUNCTION_MARKER(0x8003E660, "SCUS_942.49");
+    /* Multitap is omitted by user instruction; retain ordinary controller input */
+    PadInitDirect((uint8 *)psx_addr(0x800D1BD8, 34), (uint8 *)psx_addr(0x800D1BFA, 34));
     PadStartCom();
-    uint32 result = sub_8003E6D8();
-    return result;
-}
-
-uint32 sub_80064434(void)
-{
-    FUNCTION_MARKER(0x80064434u, "SCUS_942.49");
-    w_u32(0x800d847cu, 0x800644c8u);
-    w_u32(0x800d8480u, 0x80064460u);
-    w_u32(0x800d8478u, 0u);
-    w_u32(0x800d8484u, 0u);
-    return 0x800d847cu;
+    return sub_8003E6D8();
 }
 
 uint32 sub_80060794(uint32 value)

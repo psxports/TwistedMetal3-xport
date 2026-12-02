@@ -1200,11 +1200,8 @@ uint32 sub_80043974(uint32 event, uint32 report)
         callback = r_u32(0x80089E14);
         if (callback)
             draft_indirect(callback, 1, r_u32(0x800D2724));
-        uint32 result;
-        do
-            result = sub_800438F4(r_u32(0x80089E08));
-        while (result);
-        return result;
+        /* report WAV start failure instead of retrying forever inside a callback */
+        return sub_800438F4(r_u32(0x80089E08));
     }
     /* native WAV completion has no position report */
     if (code == CdlDataEnd && !report)

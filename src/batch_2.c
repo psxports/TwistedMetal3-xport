@@ -1837,6 +1837,8 @@ void sub_8004F028(void)
         }
         for (;;)
         {
+            /* advance host input while waiting on the static credits page */
+            VSync(0);
             sub_8003EDC0(0x800D1D00, 8);
             uint32 buttons = r_u16(0x800D1D08 + r_u32(0x80089BEC) * 24);
             if (buttons & 0x10)
@@ -1855,8 +1857,10 @@ void sub_8004F028(void)
         if (r_u16(0x800D1D08 + offset) & 0x40)
         {
             do
+            {
+                VSync(0);
                 sub_8003EDC0(0x800D1D00, 8);
-            while (!(r_u16(0x800D1D0A + r_u32(0x80089BEC) * 24) & 0x40));
+            } while (!(r_u16(0x800D1D0A + r_u32(0x80089BEC) * 24) & 0x40));
         }
         sub_800407B0();
         uint32 duration = r_u32(0x800D2F20) == 2 ? 8 : r_u32(0x800D2E9C);
@@ -1897,8 +1901,11 @@ void sub_8004F1EC(void)
     uint32 phase = sub_800435F0();
     sub_800435FC(2, 0x8003A014, phase + selected_type - 24, duration);
     do
+    {
+        /* service host events and interrupt-owned pad state while this screen waits */
+        VSync(0);
         sub_8003EDC0(0x800D1D00, 8);
-    while (!(r_u16(0x800D1D08 + r_u32(0x80089BEC) * 24) & 0x10));
+    } while (!(r_u16(0x800D1D08 + r_u32(0x80089BEC) * 24) & 0x10));
     sub_800407B0();
     duration = r_u32(0x800D2F20) == 2 ? 8 : r_u32(0x800D2E9C);
     sub_800435FC(1, 0x8003A048, duration);

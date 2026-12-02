@@ -886,6 +886,8 @@ void sub_8003A070(void)
                 }
                 for (;;)
                 {
+                    /* keep cancellation responsive while waiting for a peer */
+                    VSync(0);
                     if (sub_80047C44(r_u32(0x800d2e90), 0) != 0)
                         break;
                     if (r_u32(0x800d2f1c) != 0)

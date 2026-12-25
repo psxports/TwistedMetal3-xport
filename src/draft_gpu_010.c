@@ -7,31 +7,31 @@ extern uint32 draft_gte_read_data(uint32 index);
 extern void draft_gte_command(uint32 instruction);
 
 /* Original SCUS_942.49 0x8001BD70, complete MIPS and pseudocode reviewed */
-uint32 sub_8001BD70(uint32 vehicle, uint32 target)
+uint32 vehicle_route_to_point(GAME_OBJECT *vehicle, uint32 target)
 {
     FUNCTION_MARKER(0x8001BD70, "SCUS_942.49");
-    sint32 start = r_s16(vehicle + 3386);
+    sint32 start = vehicle->vehicle.nearest_point;
     if (start < 0)
         return 0;
     sint32 target_id = (sint16)target;
     if (target_id < 0)
         return 0;
-    uint32 count = sub_8001682C(vehicle + 3716, start, target_id);
-    w_u8(vehicle + 3394, count);
+    uint32 count = world_find_target_path(vehicle->vehicle.route, (sint16)start, (sint16)target_id);
+    vehicle->vehicle.route_count = (uint8)(count);
     count &= 255;
     if (!count)
         return 0;
     if (count >= 2)
     {
-        uint32 index = r_u16(vehicle + 3718);
-        uint32 nodes = r_u32(0x80089F00);
-        uint32 node_x = r_u16(nodes + index * 28);
-        uint32 own_x = r_u16(vehicle + 3348);
+        uint32 index = vehicle->vehicle.route[1];
+        const NAV_POINT *nodes = terrain.navigation.points;
+        uint32 node_x = (uint16)nodes[index].x;
+        uint32 own_x = (uint16)vehicle->vehicle.location[0];
         sint32 dx = (sint16)(node_x - own_x);
         uint32 squared_x = dx * dx;
-        index = r_u16(vehicle + 3718);
-        uint32 node_z = r_u16(nodes + index * 28 + 2);
-        uint32 own_z = r_u16(vehicle + 3350);
+        index = vehicle->vehicle.route[1];
+        uint32 node_z = (uint16)nodes[index].z;
+        uint32 own_z = (uint16)vehicle->vehicle.location[1];
         sint32 dz = (sint16)(node_z - own_z);
         uint32 squared_z = dz * dz;
         sint32 distance = sub_8005B124(squared_x + squared_z);
@@ -57,16 +57,16 @@ uint32 sub_8001BD70(uint32 vehicle, uint32 target)
             delta[0] = direction_x * 2;
             delta[1] = direction_z * 2;
         }
-        uint32 model = r_u32(vehicle + 3396);
-        uint32 node = r_u32(vehicle + 3400);
-        uint32 blocked = sub_800163A0(model, node, vehicle + 3348, delta, 0);
-        w_u8(vehicle + 3395, blocked ? 0 : 1);
+        const NAV_LAYER *model = vehicle->vehicle.layer;
+        const NAV_REGION *node = vehicle->vehicle.region;
+        const NAV_BARRIER *blocked = world_trace_barriers(model, node, vehicle->vehicle.location, delta, NULL);
+        vehicle->vehicle.route_index = (uint8)(blocked ? 0 : 1);
     }
     else
-        w_u8(vehicle + 3395, 0);
-    uint32 selected = r_u8(vehicle + 3395);
-    uint32 next_node = r_u16(vehicle + 3716 + 2 * selected);
-    w_u16(vehicle + 3390, next_node);
-    sub_8001C354(vehicle);
+        vehicle->vehicle.route_index = 0;
+    uint32 selected = vehicle->vehicle.route_index;
+    uint32 next_node = vehicle->vehicle.route[selected];
+    vehicle->vehicle.next_point = (sint16)(next_node);
+    vehicle_plan_route_speed(vehicle);
     return 1;
 }

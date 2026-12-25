@@ -1,19 +1,112 @@
 #ifndef GAME_FILE_CATALOG_H
 #define GAME_FILE_CATALOG_H
 
-/* Original disc extents mapped to extracted ordinary files */
-typedef struct AssetFile
+#include "psx.h"
+#include "game_world.h"
+
+enum
+{
+    ASSET_TITLE = 1,
+    ASSET_LEGAL,
+    ASSET_SOUND,
+    ASSET_LIGHT_SOUND,
+    ASSET_MENU,
+    ASSET_CREDITS,
+    ASSET_PORTRAITS = 21,
+    ASSET_CARS = 36,
+    ASSET_IMAGES = 52,
+    ASSET_TERRAIN = 63,
+    ASSET_COUNT = 74
+};
+
+typedef struct
 {
     const char *path;
-    uint32 sector;
     uint32 bytes;
-} AssetFile;
+} ASSET_FILE;
 
-static const AssetFile asset_files[] = {
-    {"DATA/CARS/AUGER.CAR", 3419, 46832},     {"DATA/CARS/AXEL.CAR", 3442, 50044},        {"DATA/CARS/CLUBKID.CAR", 3467, 56444},     {"DATA/CARS/DARKSIDE.CAR", 3796, 45068}, {"DATA/CARS/FIRE.CAR", 3495, 54248},     {"DATA/CARS/FPOWER.CAR", 3522, 56648},   {"DATA/CARS/GRIMM.CAR", 3550, 59428},    {"DATA/CARS/HAMMER.CAR", 3580, 54984},   {"DATA/CARS/MINION.CAR", 3607, 58248},      {"DATA/CARS/OUTLAW.CAR", 3636, 54856},      {"DATA/CARS/PRIMEVAL.CAR", 3819, 69408}, {"DATA/CARS/RDKILL.CAR", 3663, 46360},    {"DATA/CARS/SPECTRE.CAR", 3686, 56644},     {"DATA/CARS/SWEET.CAR", 3714, 59144},       {"DATA/CARS/THUMPER.CAR", 3743, 50120},    {"DATA/CARS/WARTHOG.CAR", 3768, 55632},    {"DATA/LEGAL.TIM", 461, 153620},          {"DATA/MENU/CREDIT1.TIM", 1138, 153620},  {"DATA/MENU/CREDIT10.TIM", 1822, 153620}, {"DATA/MENU/CREDIT11.TIM", 1898, 153620}, {"DATA/MENU/CREDIT12.TIM", 1974, 153620}, {"DATA/MENU/CREDIT13.TIM", 2050, 153620}, {"DATA/MENU/CREDIT14.TIM", 2126, 153620},
-    {"DATA/MENU/CREDIT15.TIM", 2202, 153620}, {"DATA/MENU/CREDIT2.TIM", 1214, 153620},    {"DATA/MENU/CREDIT3.TIM", 1290, 153620},    {"DATA/MENU/CREDIT4.TIM", 1366, 153620}, {"DATA/MENU/CREDIT5.TIM", 1442, 153620}, {"DATA/MENU/CREDIT6.TIM", 1518, 153620}, {"DATA/MENU/CREDIT7.TIM", 1594, 153620}, {"DATA/MENU/CREDIT8.TIM", 1670, 153620}, {"DATA/MENU/CREDIT9.TIM", 1746, 153620},    {"DATA/MENU/IAUGER.TIM", 2278, 153620},     {"DATA/MENU/IAXEL.TIM", 2354, 153620},   {"DATA/MENU/ICLUBKID.TIM", 2430, 153620}, {"DATA/MENU/IFIRE.TIM", 2506, 153620},      {"DATA/MENU/IFPOWER.TIM", 2582, 153620},    {"DATA/MENU/IFPOWER2.TIM", 3342, 153620},  {"DATA/MENU/IGRIMM.TIM", 2658, 153620},    {"DATA/MENU/IHAMMER.TIM", 2734, 153620},  {"DATA/MENU/IMINION.TIM", 2810, 153620},  {"DATA/MENU/IOUTLAW.TIM", 2886, 153620},  {"DATA/MENU/IRDKILL.TIM", 2962, 153620},  {"DATA/MENU/ISPECTRE.TIM", 3038, 153620}, {"DATA/MENU/ISWEET.TIM", 3114, 153620},   {"DATA/MENU/ITHUMPER.TIM", 3190, 153620},
-    {"DATA/MENU/IWARTHOG.TIM", 3266, 153620}, {"DATA/MENU/MENU.DAT", 862, 564060},        {"DATA/MOVIE_R.MOD", 344, 83248},           {"DATA/TITLE.TIM", 385, 153620},         {"DATA/TM3.VAB", 537, 375648},           {"DATA/TM3LIGHT.VAB", 721, 286352},      {"DATA/WORLDS/BLIMP.IMG", 4598, 475436}, {"DATA/WORLDS/BLIMP.TER", 4282, 645772}, {"DATA/WORLDS/CKSHOUSE.IMG", 8087, 348972}, {"DATA/WORLDS/CKSHOUSE.TER", 7921, 339152}, {"DATA/WORLDS/EGYPT.IMG", 5101, 417836}, {"DATA/WORLDS/EGYPT.TER", 4831, 552268},  {"DATA/WORLDS/HANGAR18.IMG", 4069, 434220}, {"DATA/WORLDS/HANGAR18.TER", 3854, 440072}, {"DATA/WORLDS/HOLLYWD.IMG", 5554, 475436}, {"DATA/WORLDS/HOLLYWD.TER", 5306, 507432}, {"DATA/WORLDS/LONDON.IMG", 6105, 479276}, {"DATA/WORLDS/LONDON.TER", 5787, 650476}, {"DATA/WORLDS/MENU.IMG", 7714, 268560},   {"DATA/WORLDS/MENU.TER", 7846, 152476},   {"DATA/WORLDS/NPOLE.IMG", 6596, 435756},  {"DATA/WORLDS/NPOLE.TER", 6340, 522844},  {"DATA/WORLDS/TOKYO.IMG", 7068, 443948},
-    {"DATA/WORLDS/TOKYO.TER", 6809, 529684},  {"DATA/WORLDS/WAREHOUS.IMG", 8366, 267820}, {"DATA/WORLDS/WAREHOUS.TER", 8258, 220964}, {"DATA/WORLDS/WASH.IMG", 7491, 456236},  {"DATA/WORLDS/WASH.TER", 7285, 421152},
-};
+typedef struct
+{
+    uint32 kind;
+    uint8 *data;
+    VEHICLE_MODEL models[3];
+    VEHICLE_PROFILE profile;
+    int has_profile;
+} VEHICLE_RESOURCE;
+
+typedef struct
+{
+    uint8 *data;
+    uint32 bytes;
+} TIM_VIEW;
+
+typedef struct
+{
+    uint32 color;
+    uint8 vertex[4];
+    uint32 other_colors[3];
+} MENU_FACE;
+
+typedef struct
+{
+    const MENU_FACE *faces;
+    const SVECTOR *vertices;
+    uint32 face_count;
+} MENU_MESH;
+
+typedef struct
+{
+    uint8 *data;
+    MENU_MESH meshes[8];
+    TIM_VIEW portraits[14];
+} MENU_RESOURCE;
+
+enum { SOUND_SAMPLE_CAPACITY = 34 + 16 };
+
+typedef struct
+{
+    uint32 address;
+    uint16 pitch, units;
+    uint8 looping;
+} SOUND_SAMPLE;
+
+typedef struct
+{
+    MENU_RESOURCE menu;
+    uint32 preview_angle;
+    MATRIX preview_color;
+    VECTOR preview_lights[3];
+    sint16 preview_scale[3];
+    uint32 displayed_vehicle;
+    sint32 read_state;
+    uint32 polls;
+    uint32 sound_bank;
+    uint32 sample_count, base_sample_count, effects_volume;
+    SOUND_SAMPLE samples[SOUND_SAMPLE_CAPACITY];
+    uint32 current_bytes;
+    uint32 completed_bytes;
+    uint32 total_bytes;
+    uint32 staging_base;
+    uint32 heap_start;
+    uint32 vehicle_count;
+    VEHICLE_RESOURCE vehicles[16];
+} ASSET_STATE;
+
+typedef uint32 (*ASSET_PROGRESS)(uint32 fraction);
+
+extern ASSET_STATE assets;
+void tim_position(TIM_VIEW image, sint16 x, sint16 y, sint16 clut_x, sint16 clut_y);
+uint32 tim_upload(TIM_VIEW image);
+extern const ASSET_FILE asset_files[ASSET_COUNT];
+
+uint32 assets_reset_read(void);
+uint32 assets_ready(void);
+uint32 assets_read_file(uint32 index, uint8 *output, uint32 available);
+uint32 assets_poll_read(uint32 index, uint8 *output, uint32 available);
+uint32 assets_load_file(uint32 index, uint8 *output, uint32 available, ASSET_PROGRESS progress);
+uint32 assets_load_stage(void);
+uint32 assets_staging_address(void);
+uint32 assets_finish_loading(uint32 cursor);
+uint32 assets_align_cursor(uint32 *cursor);
 
 #endif

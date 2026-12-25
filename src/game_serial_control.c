@@ -6,6 +6,17 @@ static uint16 serial_status = 0x0005u;
 static uint16 serial_control_register;
 static uint16 serial_mode;
 static uint16 serial_baud;
+static uint16 configured_control;
+static uint32 callback_token;
+
+/* signed mode bits from SCUS_942.49 at 0x80087d38 */
+static const sint16 mode_bits[] = {-1, 0, 0x100, -1, 0x200, -1, -1, -1, 0x300};
+
+void serial_reset_configuration(void)
+{
+    configured_control = 0;
+    callback_token = 0;
+}
 
 uint16 serial_register_read(uint32 offset)
 {
@@ -49,8 +60,8 @@ uint32 serial_control(uint32 command, uint32 option, uint32 payload)
     uint16 control;
     if (command == 4u && option == 0u)
     {
-        uint32 previous = DRAFT_U32(0x800D8448u);
-        DRAFT_U32(0x800D8448u) = payload;
+        uint32 previous = callback_token;
+        callback_token = payload;
         return previous;
     }
     if (command == 0u && option == 0u)
@@ -75,11 +86,10 @@ uint32 serial_control(uint32 command, uint32 option, uint32 payload)
     if (command == 1u && option == 1u)
     {
         control = (uint16)(serial_register_read(10u) & 0xFFDDu);
-        DRAFT_U16(0x800D8442u) = control;
         control = (uint16)(control | ((payload & 1u) << 1u));
         if (payload & 2u)
             control = (uint16)(control | 0x20u);
-        DRAFT_U16(0x800D8442u) = control;
+        configured_control = control;
         serial_register_write(10u, control);
         return 0u;
     }
@@ -91,7 +101,6 @@ uint32 serial_control(uint32 command, uint32 option, uint32 payload)
         if (2073600u % payload)
             return 0xFFFFFFFFu;
         divisor = (uint16)(2073600u / payload);
-        DRAFT_U16(0x800D8446u) = divisor;
         serial_register_write(14u, divisor);
         control = serial_register_read(10u);
         serial_register_write(10u, (uint16)(control | 0x10u));
@@ -102,13 +111,12 @@ uint32 serial_control(uint32 command, uint32 option, uint32 payload)
         sint16 mode;
         if (payload - 1u >= 8u)
             return 0u;
-        mode = DRAFT_I16(0x80087D38u + payload * 2u);
+        mode = mode_bits[payload];
         if (mode < 0)
             return (uint32)(sint32)mode;
-        control = (uint16)(DRAFT_U16(0x800D8442u) & 0xFCFFu);
-        DRAFT_U16(0x800D8442u) = control;
+        control = (uint16)(configured_control & 0xFCFFu);
         control = (uint16)(control | (uint16)mode);
-        DRAFT_U16(0x800D8442u) = control;
+        configured_control = control;
         serial_register_write(10u, control);
         return (uint32)(sint32)mode;
     }

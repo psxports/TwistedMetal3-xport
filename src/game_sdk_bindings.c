@@ -1,6 +1,9 @@
-#include "game_sdk_bindings.h"
 #include <ctype.h>
+#include <string.h>
 #include <stdio.h>
+
+#include "game_sdk_bindings.h"
+#include "game_frame.h"
 #include "game_serial_control.h"
 
 /* Original SDK callback and command storage */
@@ -10,23 +13,22 @@ const uint32 xport_cd_status_address = 0x800866E0u;
 const uint32 xport_cd_setloc_table_address = 0x80086648u;
 
 /* Accepted original SDK boundary: open */
-uint32 sub_80056464(uint32 a1, uint32 a2)
+uint32 sdk_open_device(const char *path, uint32 mode)
 {
-    const char *path = a1 ? (const char *)psx_addr(a1, 1u) : NULL;
     if (path && strcmp(path, "sio:") == 0)
     {
 #if defined(_DEBUG)
-        fprintf(stderr, "TM3 BIOS open: SIO device unavailable, mode=%u\n", a2);
+        fprintf(stderr, "TM3 BIOS open: SIO device unavailable, mode=%u\n", mode);
 #endif
         return 0xFFFFFFFFu;
     }
-    return (uint32)openPSX(path, a2);
+    return (uint32)openPSX(path, mode);
 }
 
 /* Accepted original SDK boundary: close */
-uint32 sub_80056494(uint32 a1)
+uint32 sdk_close_device(uint32 descriptor)
 {
-    return (uint32)closePSX((sint32)a1);
+    return (uint32)closePSX((sint32)descriptor);
 }
 
 /* sdk boundary: ASCII toupper; extended PsyQ bytes are unsupported */
@@ -69,9 +71,9 @@ uint32 sub_800566D4(uint32 a1, uint32 a2)
 }
 
 /* Accepted original SDK boundary: strcmp */
-uint32 sub_80056784(uint32 a1, uint32 a2)
+uint32 sub_80056784(uint32 a1, const char *name)
 {
-    return (uint32)strcmp((const char *)(a1 ? psx_addr(a1, sizeof(char)) : NULL), (const char *)(a2 ? psx_addr(a2, sizeof(char)) : NULL));
+    return (uint32)strcmp((const char *)(a1 ? psx_addr(a1, sizeof(char)) : NULL), name);
 }
 
 /* Accepted original SDK boundary: strncmp */
@@ -118,10 +120,8 @@ uint32 sub_80057398(uint32 a1, uint32 a2, uint32 a3, uint32 a4, uint32 a5)
     return native_pointer_address(SetDefDispEnv((DISPENV *)(a1 ? psx_addr(a1, sizeof(DISPENV)) : NULL), (sint32)a2, (sint32)a3, (sint32)a4, (sint32)a5));
 }
 
-extern void sub_800434DC(void);
-
 /* Native GPU submissions complete synchronously */
-static void sdk_gpu_submission_complete(void)
+void sdk_gpu_submission_complete(void)
 {
     uint32 callback;
     DRAFT_U32(0x80080E90u) = 1u;
@@ -133,7 +133,7 @@ static void sdk_gpu_submission_complete(void)
     if (callback != 0x800434DCu)
         draft_unimplemented("DrawSync completion unknown guest callback");
     DRAFT_U32(0x80080E90u) = 0u;
-    sub_800434DC();
+    frame_on_draw_complete();
 }
 
 /* Accepted original SDK boundary: DrawSyncCallback */
@@ -306,9 +306,8 @@ uint32 sub_8005B284(uint32 a1, uint32 a2)
 }
 
 /* Accepted original SDK boundary: CompMatrix */
-uint32 sub_8005B614(uint32 a1, uint32 a2, uint32 a3)
+uint32 sub_8005B614(MATRIX *left, uint32 a2, uint32 a3)
 {
-    MATRIX *left = (MATRIX *)psx_addr(a1, sizeof(MATRIX));
     MATRIX *right = (MATRIX *)psx_addr(a2, sizeof(MATRIX));
     MATRIX *destination = (MATRIX *)psx_addr(a3, sizeof(MATRIX));
     CompMatrix(left, right, destination);
@@ -387,26 +386,28 @@ void sub_8005C234(uint32 a1, uint32 a2, uint32 a3)
 }
 
 /* Accepted original SDK boundary: RotTransPers */
-uint32 sub_8005C334(uint32 a1, uint32 a2, uint32 a3, uint32 a4)
+uint32 sub_8005C334(uint32 a1, sint32 *xy, sint32 *projection, sint32 *flags)
 {
-    return (uint32)RotTransPers((SVECTOR *)(a1 ? psx_addr(a1, sizeof(SVECTOR)) : NULL), (sint32 *)(a2 ? psx_addr(a2, sizeof(sint32)) : NULL), (sint32 *)(a3 ? psx_addr(a3, sizeof(sint32)) : NULL), (sint32 *)(a4 ? psx_addr(a4, sizeof(sint32)) : NULL));
+    return (uint32)RotTransPers((SVECTOR *)(a1 ? psx_addr(a1, sizeof(SVECTOR)) : NULL), xy, projection, flags);
 }
 
 /* Accepted original SDK boundary: RotTransPers3 */
-uint32 sub_8005C364(uint32 a1, uint32 a2, uint32 a3, uint32 a4, uint32 a5, uint32 a6, uint32 a7, uint32 a8)
+uint32 sub_8005C364(const SVECTOR *a1, const SVECTOR *a2, const SVECTOR *a3, uint32 *a4, uint32 *a5, uint32 *a6, uint32 *a7, uint32 *a8)
 {
-    xport_gte_write_data(0u, r_u32(a1));
-    xport_gte_write_data(1u, r_u32(a1 + 4u));
-    xport_gte_write_data(2u, r_u32(a2));
-    xport_gte_write_data(3u, r_u32(a2 + 4u));
-    xport_gte_write_data(4u, r_u32(a3));
-    xport_gte_write_data(5u, r_u32(a3 + 4u));
+    uint32 words[6];
+    memcpy(words + 0, a1, sizeof(SVECTOR));
+    memcpy(words + 2, a2, sizeof(SVECTOR));
+    memcpy(words + 4, a3, sizeof(SVECTOR));
+    for (uint32 word = 0; word < 6; ++word)
+    {
+        xport_gte_write_data(word, words[word]);
+    }
     xport_gte_execute(0x4A280030u);
-    w_u32(a4, xport_gte_read_data(12u));
-    w_u32(a5, xport_gte_read_data(13u));
-    w_u32(a6, xport_gte_read_data(14u));
-    w_u32(a7, xport_gte_read_data(8u));
-    w_u32(a8, xport_gte_read_flag());
+    *a4 = xport_gte_read_data(12u);
+    *a5 = xport_gte_read_data(13u);
+    *a6 = xport_gte_read_data(14u);
+    *a7 = xport_gte_read_data(8u);
+    *a8 = xport_gte_read_flag();
     return (uint32)((sint32)xport_gte_read_data(19u) >> 2);
 }
 
@@ -424,9 +425,9 @@ void sub_8005C3C4(uint32 a1, uint32 a2, uint32 a3)
 }
 
 /* Accepted original SDK boundary: RotTransPers4 */
-uint32 sub_8005C3F4(uint32 a1, uint32 a2, uint32 a3, uint32 a4, uint32 a5, uint32 a6, uint32 a7, uint32 a8, uint32 a9, uint32 a10)
+uint32 sub_8005C3F4(const SVECTOR *a1, const SVECTOR *a2, const SVECTOR *a3, const SVECTOR *a4, uint32 a5, uint32 a6, uint32 a7, uint32 a8, uint32 a9, uint32 a10)
 {
-    return (uint32)RotTransPers4((SVECTOR *)psx_addr(a1, sizeof(SVECTOR)), (SVECTOR *)psx_addr(a2, sizeof(SVECTOR)), (SVECTOR *)psx_addr(a3, sizeof(SVECTOR)), (SVECTOR *)psx_addr(a4, sizeof(SVECTOR)), (sint32 *)psx_addr(a5, sizeof(sint32)), (sint32 *)psx_addr(a6, sizeof(sint32)), (sint32 *)psx_addr(a7, sizeof(sint32)), (sint32 *)psx_addr(a8, sizeof(sint32)), (sint32 *)psx_addr(a9, sizeof(sint32)), (sint32 *)psx_addr(a10, sizeof(sint32)));
+    return (uint32)RotTransPers4(a1, a2, a3, a4, (sint32 *)psx_addr(a5, sizeof(sint32)), (sint32 *)psx_addr(a6, sizeof(sint32)), (sint32 *)psx_addr(a7, sizeof(sint32)), (sint32 *)psx_addr(a8, sizeof(sint32)), (sint32 *)psx_addr(a9, sizeof(sint32)), (sint32 *)psx_addr(a10, sizeof(sint32)));
 }
 
 /* Accepted original SDK boundary: TransposeMatrix */
@@ -970,9 +971,9 @@ void sub_8005C168(uint32 first, uint32 second, uint32 output)
     OuterProduct12((VECTOR *)psx_addr(first, sizeof(VECTOR)), (VECTOR *)psx_addr(second, sizeof(VECTOR)), (VECTOR *)psx_addr(output, sizeof(VECTOR)));
 }
 
-void sub_8005BF48(uint32 normal, uint32 color, uint32 output)
+void sub_8005BF48(const SVECTOR *normal, uint32 color, uint32 output)
 {
-    uint32 value = gte_normal_color_col((SVECTOR *)psx_addr(normal, sizeof(SVECTOR)), r_u32(color));
+    uint32 value = gte_normal_color_col(normal, color);
     w_u32(output, value);
 }
 
@@ -1001,58 +1002,63 @@ uint32 sub_80058478(uint32 environment)
     draft_unimplemented("SDK GetDispEnv current-display adapter");
 }
 
-uint32 sub_8005C474(uint32 first, uint32 second, uint32 third, uint32 xy_first, uint32 xy_second, uint32 xy_third, uint32 p, uint32 depth, uint32 flags)
+uint32 sub_8005C474(const SVECTOR *first, const SVECTOR *second, const SVECTOR *third, uint32 *xy_first, uint32 *xy_second, uint32 *xy_third, uint32 *p, uint32 *depth, uint32 *flags)
 {
-    xport_gte_write_data(0, r_u32(first));
-    xport_gte_write_data(1, r_u32(first + 4));
-    xport_gte_write_data(2, r_u32(second));
-    xport_gte_write_data(3, r_u32(second + 4));
-    xport_gte_write_data(4, r_u32(third));
-    xport_gte_write_data(5, r_u32(third + 4));
+    uint32 words[6];
+    memcpy(words + 0, first, sizeof(SVECTOR));
+    memcpy(words + 2, second, sizeof(SVECTOR));
+    memcpy(words + 4, third, sizeof(SVECTOR));
+    for (uint32 word = 0; word < 6; ++word)
+    {
+        xport_gte_write_data(word, words[word]);
+    }
     xport_gte_execute(0x280030);
     uint32 projection_flags = xport_gte_read_flag();
     xport_gte_execute(0x1400006);
-    w_u32(flags, projection_flags);
+    *flags = projection_flags;
     sint32 area = (sint32)xport_gte_read_data(24);
     if (area > 0)
     {
-        w_u32(xy_first, xport_gte_read_data(12));
-        w_u32(xy_second, xport_gte_read_data(13));
-        w_u32(xy_third, xport_gte_read_data(14));
-        w_u32(p, xport_gte_read_data(8));
+        *xy_first = xport_gte_read_data(12);
+        *xy_second = xport_gte_read_data(13);
+        *xy_third = xport_gte_read_data(14);
+        *p = xport_gte_read_data(8);
         sint32 z = (sint32)xport_gte_read_data(19);
-        w_u32(depth, z >> 2);
+        *depth = z >> 2;
     }
     return area;
 }
 
-uint32 sub_8005C504(uint32 first, uint32 second, uint32 third, uint32 fourth, uint32 xy_first, uint32 xy_second, uint32 xy_third, uint32 xy_fourth, uint32 p, uint32 depth, uint32 flags)
+uint32 sub_8005C504(const SVECTOR *first, const SVECTOR *second, const SVECTOR *third, const SVECTOR *fourth, uint32 *xy_first, uint32 *xy_second, uint32 *xy_third, uint32 *xy_fourth, uint32 *p, uint32 *depth, uint32 *flags)
 {
-    xport_gte_write_data(0, r_u32(first));
-    xport_gte_write_data(1, r_u32(first + 4));
-    xport_gte_write_data(2, r_u32(second));
-    xport_gte_write_data(3, r_u32(second + 4));
-    xport_gte_write_data(4, r_u32(third));
-    xport_gte_write_data(5, r_u32(third + 4));
+    uint32 words[6];
+    memcpy(words + 0, first, sizeof(SVECTOR));
+    memcpy(words + 2, second, sizeof(SVECTOR));
+    memcpy(words + 4, third, sizeof(SVECTOR));
+    for (uint32 word = 0; word < 6; ++word)
+    {
+        xport_gte_write_data(word, words[word]);
+    }
     xport_gte_execute(0x280030);
     uint32 projection_flags = xport_gte_read_flag();
     xport_gte_execute(0x1400006);
-    w_u32(flags, projection_flags);
+    *flags = projection_flags;
     sint32 area = (sint32)xport_gte_read_data(24);
     if (area <= 0)
         return area;
-    w_u32(xy_first, xport_gte_read_data(12));
-    w_u32(xy_second, xport_gte_read_data(13));
-    w_u32(xy_third, xport_gte_read_data(14));
-    xport_gte_write_data(0, r_u32(fourth));
-    xport_gte_write_data(1, r_u32(fourth + 4));
+    *xy_first = xport_gte_read_data(12);
+    *xy_second = xport_gte_read_data(13);
+    *xy_third = xport_gte_read_data(14);
+    memcpy(words, fourth, sizeof(SVECTOR));
+    xport_gte_write_data(0, words[0]);
+    xport_gte_write_data(1, words[1]);
     xport_gte_execute(0x180001);
-    w_u32(xy_fourth, xport_gte_read_data(14));
+    *xy_fourth = xport_gte_read_data(14);
     sint32 z = (sint32)xport_gte_read_data(19);
-    w_u32(p, xport_gte_read_data(8));
+    *p = xport_gte_read_data(8);
     uint32 final_flags = xport_gte_read_flag();
-    w_u32(depth, z >> 2);
+    *depth = z >> 2;
     final_flags |= projection_flags;
-    w_u32(flags, final_flags);
+    *flags = final_flags;
     return final_flags;
 }

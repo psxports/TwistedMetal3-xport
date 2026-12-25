@@ -2,103 +2,100 @@
 #include "game_draft_signatures.h"
 
 /* Original SCUS_942.49 0x8001CA04, complete MIPS and pseudocode reviewed */
-uint32 sub_8001CA04(uint32 vehicle)
+AI_STATE vehicle_follow_route(GAME_OBJECT *vehicle)
 {
     FUNCTION_MARKER(0x8001CA04, "SCUS_942.49");
-    uint32 transition = sub_8001AE7C(vehicle);
+    AI_STATE transition = vehicle_check_stalled(vehicle);
     if (transition)
         return transition;
-    transition = sub_8001AE3C(vehicle);
+    transition = vehicle_check_route_loss(vehicle);
     if (transition)
         return transition;
-    transition = sub_8001AF24(vehicle);
+    transition = vehicle_check_health_route(vehicle);
     if (transition)
         return transition;
-    sint32 state = r_s8(vehicle + 3329);
+    sint32 state = vehicle->vehicle.objective;
     if (state == 1 || state == 3)
     {
-        uint32 target = r_u32(vehicle + 3684);
+        GAME_OBJECT *target = vehicle->vehicle.target;
         if (!target)
-            return sub_8001C23C(vehicle) ? 0x8001CA04 : 0;
-        if (r_u32(vehicle + 3688))
-            return 0x8001D888;
+            return vehicle_choose_route(vehicle) ? AI_FOLLOW_ROUTE : AI_STAY;
+        if (vehicle->vehicle.selected)
+            return AI_PURSUE;
         if (state == 3)
-            sub_8001C2E0(vehicle);
+            vehicle_refresh_target_route(vehicle);
     }
     else if (state == 4)
     {
-        uint32 record = r_u32(vehicle + 3692);
+        TARGET_RECORD *record = vehicle->vehicle.nearest;
         while (record)
         {
-            uint32 resource = r_u32(vehicle + 4040);
-            sint32 distance = r_s16(record + 4);
-            sint32 threshold = r_s16(resource + 104);
+            sint32 distance = record->distance;
+            sint32 threshold = vehicle->vehicle.profile->pursuit_range;
             if (threshold < distance)
             {
-                uint32 target = r_u32(record);
-                sint32 kind = r_s8(target + 3328);
+                GAME_OBJECT *target = record->vehicle;
+                sint32 kind = target->vehicle.role;
                 if (kind == 0 || kind == 1)
                 {
-                    if (r_s8(vehicle + 3328) == 2)
+                    if (vehicle->vehicle.role == 2)
                     {
-                        uint32 users = r_u8(target + 3700);
+                        uint32 users = target->vehicle.attackers;
                         uint32 available;
                         if (kind == 1)
-                            available = users < r_u8(target + 3701);
+                            available = users < target->vehicle.attacker_limit;
                         else
                             available = !users;
                         if (available)
                         {
-                            sub_8001A8C4(vehicle, target, record);
-                            w_u8(vehicle + 3329, 3);
-                            return 0x8001D888;
+                            vehicle_set_target(vehicle, target, record);
+                            vehicle->vehicle.objective = 3;
+                            return AI_PURSUE;
                         }
                     }
                 }
                 else if (kind == 2)
                 {
-                    sint32 own_kind = r_s8(vehicle + 3328);
-                    if (!r_u8(target + 3700))
+                    sint32 own_kind = vehicle->vehicle.role;
+                    if (!target->vehicle.attackers)
                     {
                         if (own_kind != 2)
                         {
-                            uint32 head = r_u32(vehicle + 3692);
-                            uint32 first_target = r_u32(head);
-                            sub_8001A8C4(vehicle, first_target, head);
-                            target = r_u32(record);
+                            TARGET_RECORD *head = vehicle->vehicle.nearest;
+                            GAME_OBJECT *first_target = head->vehicle;
+                            vehicle_set_target(vehicle, first_target, head);
+                            target = record->vehicle;
                         }
-                        sub_8001A8C4(vehicle, target, record);
-                        w_u8(vehicle + 3329, 1);
-                        return 0x8001D888;
+                        vehicle_set_target(vehicle, target, record);
+                        vehicle->vehicle.objective = 1;
+                        return AI_PURSUE;
                     }
                 }
             }
-            record = r_u32(record + 12);
+            record = record->next;
         }
     }
-    sint32 node_id = r_s16(vehicle + 3390);
-    uint32 nodes = r_u32(0x80089F00);
-    uint32 node_x = r_u16(nodes + 28 * node_id);
-    uint32 own_x = r_u16(vehicle + 3348);
-    w_u16(vehicle + 3376, node_x - own_x);
-    sint32 dx = r_s16(vehicle + 3376);
+    const NAV_POINT *nodes = terrain.navigation.points;
+    const NAV_POINT *target_node = &nodes[vehicle->vehicle.next_point];
+    uint32 node_x = (uint16)target_node->x;
+    uint32 own_x = (uint16)vehicle->vehicle.location[0];
+    vehicle->vehicle.route_probe[0] = (sint16)(node_x - own_x);
+    sint32 dx = vehicle->vehicle.route_probe[0];
     uint32 squared_x = dx * dx;
-    node_id = r_s16(vehicle + 3390);
-    nodes = r_u32(0x80089F00);
-    uint32 node_z = r_u16(nodes + 28 * node_id + 2);
-    uint32 own_z = r_u16(vehicle + 3350);
+    uint32 node_z = (uint16)target_node->z;
+    uint32 own_z = (uint16)vehicle->vehicle.location[1];
     uint32 delta_z = node_z - own_z;
     sint32 dz = (sint16)delta_z;
     uint32 squared_z = dz * dz;
-    w_u16(vehicle + 3378, delta_z);
+    vehicle->vehicle.route_probe[1] = (sint16)(delta_z);
     sint32 length = sub_8005B124(squared_x + squared_z);
     sint16 direction_x;
     sint16 direction_z;
     if (length)
     {
-        dx = r_s16(vehicle + 3376);
+        dx = vehicle->vehicle.route_probe[0];
         direction_x = dx * 4096 / length;
-        dz = r_s16(vehicle + 3378);
+        dz = vehicle->vehicle.route_probe[1];
         direction_z = dz * 4096 / length;
     }
     else
@@ -109,46 +106,44 @@ uint32 sub_8001CA04(uint32 vehicle)
     sint32 capped_distance = length;
     if (length >= 8193)
     {
-        w_u16(vehicle + 3376, direction_x * 2);
-        w_u16(vehicle + 3378, direction_z * 2);
+        vehicle->vehicle.route_probe[0] = (sint16)(direction_x * 2);
+        vehicle->vehicle.route_probe[1] = (sint16)(direction_z * 2);
         capped_distance = 8192;
     }
-    uint32 model = r_u32(vehicle + 3396);
-    uint32 node = r_u32(vehicle + 3400);
-    if (sub_800163A0(model, node, vehicle + 3348, (const sint16 *)psx_addr(vehicle + 3376, 4), 0))
+    const NAV_LAYER *model = vehicle->vehicle.layer;
+    const NAV_REGION *node = vehicle->vehicle.region;
+    if (world_trace_barriers(model, node, vehicle->vehicle.location, vehicle->vehicle.route_probe, NULL))
     {
-        uint32 last_index = r_u8(vehicle + 3394) - 1;
-        sint32 last_node = r_s16(vehicle + 3716 + 2 * last_index);
-        return sub_8001BD70(vehicle, last_node) ? 0x8001CA04 : 0;
+        /* empty routes read the preceding braking flag at 0x8001cd68 */
+        uint32 count = vehicle->vehicle.route_count;
+        sint32 last_node = count ? vehicle->vehicle.route[count - 1] : vehicle->vehicle.braking_started;
+        return vehicle_route_to_point(vehicle, last_node) ? AI_FOLLOW_ROUTE : AI_STAY;
     }
-    node_id = r_s16(vehicle + 3390);
-    nodes = r_u32(0x80089F00);
-    uint32 target_node = nodes + 28 * node_id;
-    sint32 node_radius = r_u16(target_node + 12);
+    sint32 node_radius = target_node->threshold;
     if (node_radius >= capped_distance)
     {
-        uint32 selected = r_u8(vehicle + 3395);
-        uint32 count = r_u8(vehicle + 3394);
+        uint32 selected = vehicle->vehicle.route_index;
+        uint32 count = vehicle->vehicle.route_count;
         uint32 next = selected + 1;
         if (next >= count)
         {
-            sub_8001C23C(vehicle);
-            return 0;
+            vehicle_choose_route(vehicle);
+            return AI_STAY;
         }
-        uint32 kind = r_u8(target_node + 9);
+        uint32 kind = target_node->kind;
         uint32 advance = 1;
         if (kind == 1)
         {
-            uint32 next_node = r_u16(vehicle + 3716 + 2 * next);
-            advance = r_u8(nodes + 28 * next_node + 9) != 1;
+            uint32 next_node = vehicle->vehicle.route[next];
+            advance = nodes[next_node].kind != 1;
         }
         if (advance)
         {
-            w_u8(vehicle + 3395, next);
-            uint32 next_node = r_u16(vehicle + 3716 + 2 * next);
-            w_u16(vehicle + 3390, next_node);
-            sub_8001C354(vehicle);
-            return 0;
+            vehicle->vehicle.route_index = (uint8)(next);
+            uint32 next_node = vehicle->vehicle.route[next];
+            vehicle->vehicle.next_point = (sint16)(next_node);
+            vehicle_plan_route_speed(vehicle);
+            return AI_STAY;
         }
     }
     sint32 forward_x = r_s16(vehicle + 1540);
@@ -162,70 +157,64 @@ uint32 sub_8001CA04(uint32 vehicle)
         cross = 4096;
     sint32 steering;
     if (cross < 0)
-        steering = -r_s16(0x8007BCF4 - 2 * cross);
+        steering = -navigation_angles[-cross];
     else
-        steering = r_s16(0x8007BCF4 + 2 * cross);
-    if (r_u32(vehicle + 3948))
+        steering = navigation_angles[cross];
+    if (vehicle->vehicle.input.gear)
     {
-        sint32 speed = r_s16(vehicle + 3392);
+        sint32 speed = vehicle->vehicle.predicted_speed;
         sint32 axis_x = r_s16(vehicle + 1540);
         sint32 velocity_x = speed * axis_x / 4096;
         sint32 axis_z = r_s16(vehicle + 1552);
         sint32 velocity_z = speed * axis_z / 4096;
-        w_u16(vehicle + 3356, velocity_x);
-        uint32 resource = r_u32(vehicle + 4040);
-        w_u16(vehicle + 3358, velocity_z);
+        vehicle->vehicle.forward_probe[0] = (sint16)(velocity_x);
+        vehicle->vehicle.forward_probe[1] = (sint16)(velocity_z);
         axis_x = r_s16(vehicle + 1540);
         axis_z = r_s16(vehicle + 1552);
-        sint32 radius = r_s16(resource + 90);
+        sint32 radius = vehicle->vehicle.profile->avoidance_radius;
         uint32 probe = (uint32)radius * (axis_x - axis_z);
-        resource = r_u32(vehicle + 4040);
-        w_u16(vehicle + 3360, (sint32)probe / 4096);
+        vehicle->vehicle.left_probe[0] = (sint16)((sint32)probe / 4096);
         axis_z = r_s16(vehicle + 1552);
         axis_x = r_s16(vehicle + 1540);
-        radius = r_s16(resource + 90);
+        radius = vehicle->vehicle.profile->avoidance_radius;
         probe = (uint32)radius * (axis_z + axis_x);
-        resource = r_u32(vehicle + 4040);
-        w_u16(vehicle + 3362, (sint32)probe / 4096);
+        vehicle->vehicle.left_probe[1] = (sint16)((sint32)probe / 4096);
         axis_x = r_s16(vehicle + 1540);
         axis_z = r_s16(vehicle + 1552);
-        radius = r_s16(resource + 90);
+        radius = vehicle->vehicle.profile->avoidance_radius;
         probe = (uint32)radius * (axis_x + axis_z);
-        resource = r_u32(vehicle + 4040);
-        w_u16(vehicle + 3364, (sint32)probe / 4096);
+        vehicle->vehicle.right_probe[0] = (sint16)((sint32)probe / 4096);
         axis_z = r_s16(vehicle + 1552);
         axis_x = r_s16(vehicle + 1540);
-        radius = r_s16(resource + 90);
+        radius = vehicle->vehicle.profile->avoidance_radius;
         probe = (uint32)radius * (axis_z - axis_x);
-        w_u16(vehicle + 3366, (sint32)probe / 4096);
-        model = r_u32(vehicle + 3396);
-        node = r_u32(vehicle + 3400);
-        uint32 main_blocked = sub_800163A0(model, node, vehicle + 3348, (const sint16 *)psx_addr(vehicle + 3356, 4), vehicle + 3372);
-        model = r_u32(vehicle + 3396);
-        node = r_u32(vehicle + 3400);
-        uint32 left_blocked = sub_800163A0(model, node, vehicle + 3348, (const sint16 *)psx_addr(vehicle + 3360, 4), 0);
-        model = r_u32(vehicle + 3396);
-        node = r_u32(vehicle + 3400);
-        uint32 right_blocked = sub_800163A0(model, node, vehicle + 3348, (const sint16 *)psx_addr(vehicle + 3364, 4), 0);
+        vehicle->vehicle.right_probe[1] = (sint16)((sint32)probe / 4096);
+        model = vehicle->vehicle.layer;
+        node = vehicle->vehicle.region;
+        const NAV_BARRIER *main_blocked = world_trace_barriers(model, node, vehicle->vehicle.location, vehicle->vehicle.forward_probe, vehicle->vehicle.barrier_hit);
+        model = vehicle->vehicle.layer;
+        node = vehicle->vehicle.region;
+        const NAV_BARRIER *left_blocked = world_trace_barriers(model, node, vehicle->vehicle.location, vehicle->vehicle.left_probe, NULL);
+        model = vehicle->vehicle.layer;
+        node = vehicle->vehicle.region;
+        const NAV_BARRIER *right_blocked = world_trace_barriers(model, node, vehicle->vehicle.location, vehicle->vehicle.right_probe, NULL);
         uint32 obstructed = left_blocked && right_blocked;
         if (!obstructed && main_blocked)
         {
-            resource = r_u32(vehicle + 4040);
-            speed = r_s16(vehicle + 3392);
-            radius = r_s16(resource + 90);
+            speed = vehicle->vehicle.predicted_speed;
+            radius = vehicle->vehicle.profile->avoidance_radius;
             obstructed = speed < radius;
         }
         if (obstructed)
         {
-            if (r_s16(vehicle + 3392) < 201)
+            if (vehicle->vehicle.predicted_speed < 201)
             {
-                resource = r_u32(vehicle + 4040);
-                uint32 acceleration = r_u8(resource + 85);
-                w_u8(vehicle + 3332, 0);
-                w_u8(vehicle + 3331, acceleration);
-                w_u8(vehicle + 3330, steering < 0 ? 16 : -16);
-                sub_8001C9EC(vehicle);
-                return 0;
+                uint32 acceleration = vehicle->vehicle.profile->braking;
+                vehicle->vehicle.desired_brake = 0;
+                vehicle->vehicle.desired_acceleration = (sint8)(acceleration);
+                vehicle->vehicle.desired_steering = (sint8)(steering < 0 ? 16 : -16);
+                vehicle_select_reverse(vehicle);
+                return AI_STAY;
             }
         }
         else
@@ -239,58 +228,54 @@ uint32 sub_8001CA04(uint32 vehicle)
                 dot = 4096;
             if (dot > 0)
             {
-                node_id = r_s16(vehicle + 3390);
-                w_u8(vehicle + 3330, steering / 128);
-                nodes = r_u32(0x80089F00);
-                uint32 radius_bits = r_u16(nodes + 28 * node_id + 12);
+        vehicle->vehicle.desired_steering = (sint8)(steering / 128);
+        uint32 radius_bits = target_node->threshold;
                 uint32 remaining = (uint32)capped_distance - radius_bits;
-                sub_8001C79C(vehicle, (sint16)remaining);
-                return 0;
+                vehicle_adjust_route_speed(vehicle, (sint16)remaining);
+                return AI_STAY;
             }
             if ((uint32)(steering + 682) >= 1365)
             {
-                w_u8(vehicle + 3330, steering < 0 ? -16 : 16);
-                resource = r_u32(vehicle + 4040);
-                uint32 acceleration = r_u8(resource + 84);
-                w_u8(vehicle + 3332, 0);
-                w_u8(vehicle + 3331, acceleration);
-                return 0;
+                vehicle->vehicle.desired_steering = (sint8)(steering < 0 ? -16 : 16);
+                uint32 acceleration = vehicle->vehicle.profile->acceleration;
+                vehicle->vehicle.desired_brake = 0;
+                vehicle->vehicle.desired_acceleration = (sint8)(acceleration);
+                return AI_STAY;
             }
-            if (r_s16(vehicle + 3392) < 201)
+            if (vehicle->vehicle.predicted_speed < 201)
             {
-                resource = r_u32(vehicle + 4040);
-                uint32 acceleration = r_u8(resource + 85);
-                w_u8(vehicle + 3332, 0);
-                w_u8(vehicle + 3331, acceleration);
-                w_u8(vehicle + 3330, steering < 0 ? -16 : 16);
-                sub_8001C9EC(vehicle);
-                return 0;
+                uint32 acceleration = vehicle->vehicle.profile->braking;
+                vehicle->vehicle.desired_brake = 0;
+                vehicle->vehicle.desired_acceleration = (sint8)(acceleration);
+                vehicle->vehicle.desired_steering = (sint8)(steering < 0 ? -16 : 16);
+                vehicle_select_reverse(vehicle);
+                return AI_STAY;
             }
         }
-        w_u8(vehicle + 3331, 0);
-        w_u8(vehicle + 3332, 15);
-        w_u8(vehicle + 3330, 0);
-        return 0;
+        vehicle->vehicle.desired_acceleration = 0;
+        vehicle->vehicle.desired_brake = 15;
+        vehicle->vehicle.desired_steering = 0;
+        return AI_STAY;
     }
-    sint32 speed = r_s16(vehicle + 3392);
+    sint32 speed = vehicle->vehicle.predicted_speed;
     sint32 axis_x = r_s16(vehicle + 1540);
     sint32 velocity_x = speed * axis_x;
-    uint32 timer = r_u16(vehicle + 3338) + 1;
-    w_u16(vehicle + 3338, timer);
+    uint32 timer = (uint16)vehicle->vehicle.reverse_timer + 1;
+    vehicle->vehicle.reverse_timer = (sint16)(timer);
     sint32 reverse_x = (velocity_x / 4096) * -2048 / 4096;
-    speed = r_s16(vehicle + 3392);
+    speed = vehicle->vehicle.predicted_speed;
     sint32 axis_z = r_s16(vehicle + 1552);
     sint32 velocity_z = speed * axis_z;
-    w_u16(vehicle + 3356, reverse_x);
+    vehicle->vehicle.forward_probe[0] = (sint16)(reverse_x);
     sint32 reverse_z = (velocity_z / 4096) * -2048 / 4096;
-    w_u16(vehicle + 3358, reverse_z);
-    w_u16(vehicle + 3360, 0);
-    w_u16(vehicle + 3362, 0);
-    w_u16(vehicle + 3364, 0);
-    w_u16(vehicle + 3366, 0);
-    model = r_u32(vehicle + 3396);
-    node = r_u32(vehicle + 3400);
-    uint32 blocked = sub_800163A0(model, node, vehicle + 3348, (const sint16 *)psx_addr(vehicle + 3356, 4), vehicle + 3372);
+    vehicle->vehicle.forward_probe[1] = (sint16)(reverse_z);
+    vehicle->vehicle.left_probe[0] = (sint16)(0);
+    vehicle->vehicle.left_probe[1] = (sint16)(0);
+    vehicle->vehicle.right_probe[0] = (sint16)(0);
+    vehicle->vehicle.right_probe[1] = (sint16)(0);
+    model = vehicle->vehicle.layer;
+    node = vehicle->vehicle.region;
+    const NAV_BARRIER *blocked = world_trace_barriers(model, node, vehicle->vehicle.location, vehicle->vehicle.forward_probe, vehicle->vehicle.barrier_hit);
     uint32 dot_x = direction_x * forward_x;
     uint32 dot_z = direction_z * forward_z;
     sint32 dot = (sint32)(dot_x + dot_z) / 4096;
@@ -298,312 +283,14 @@ uint32 sub_8001CA04(uint32 vehicle)
         dot = -4096;
     else if (dot > 4096)
         dot = 4096;
-    if (r_s16(vehicle + 3338) >= 41 || blocked || (dot > 0 && steering >= -682 && steering < 683))
-        sub_8001C9F8(vehicle);
-    return 0;
+    if (vehicle->vehicle.reverse_timer >= 41 || blocked || (dot > 0 && steering >= -682 && steering < 683))
+        vehicle_select_forward(vehicle);
+    return AI_STAY;
 }
 
-/* Unverified draft; TODO items require later review */
-uint32 sub_8003D0A8(uint32 renderer)
-{
-    FUNCTION_MARKER(0x8003D0A8, "SCUS_942.49");
-    uint32 count = r_u32(0x800D2E88);
-    uint32 slot = (count - 1) * 4;
-    uint32 selection = r_u32(0x800D2E88 + slot + 116);
-    uint32 table = r_u32(0x8007E894 + slot);
-    uint32 layout = table + selection * 72 + 4;
-    uint32 atlas;
-    uint32 i;
-    uint32 dither;
-    static const uint32 font_targets[5] = {0x8007F004, 0x8007F11C, 0x8007F264, 0x8007F24C, 0x8007F234};
-    static const uint32 font_offsets[5] = {24, 16, 40, 32, 8};
-
-    if (r_u8(layout + 2))
-    {
-        i = 0;
-        do
-        {
-            uint32 packet = renderer + 133696 + i * 16;
-            uint32 border = layout + i * 16;
-            setTile((TILE *)psx_addr(packet, sizeof(TILE)));
-            w_u8(packet + 4, 0);
-            w_u8(packet + 5, 0);
-            w_u8(packet + 6, 0);
-            w_u16(packet + 8, r_u16(border + 12));
-            w_u16(packet + 10, r_u16(border + 14));
-            w_u16(packet + 12, r_u16(border + 16));
-            w_u16(packet + 14, r_u16(border + 18));
-            ++i;
-        } while ((sint32)i < r_u8(layout + 2));
-    }
-    for (i = 0; i < 512; ++i)
-    {
-        SPRT *sprite = (SPRT *)psx_addr(renderer + 122680 + i * 20, sizeof(SPRT));
-        setSprt(sprite);
-        setShadeTex(sprite, 0);
-    }
-    atlas = r_u32(0x80089CA0);
-    for (i = 0; i < 5; ++i)
-    {
-        uint32 source = atlas + font_offsets[i];
-        uint32 target = font_targets[i];
-        w_u16(target + 2, r_u16(source + 6));
-        w_u16(target + 4, r_u16(source + 2));
-        w_u8(target, r_u8(source));
-        w_u8(target + 1, r_u8(source + 1));
-    }
-    sub_8003AFA8(renderer);
-    sub_8004BAC0(renderer);
-    for (i = 0; i < 2; ++i)
-    {
-        uint32 packet = renderer + 133760 + i * 16;
-        TILE *tile = (TILE *)psx_addr(packet, sizeof(TILE));
-        uint32 color;
-        uint32 blue;
-        setTile(tile);
-        setSemiTrans(tile, 1);
-        color = r_u32(0x80089CBC);
-        w_u8(packet + 4, r_u8(color));
-        color = r_u32(0x80089CBC);
-        w_u8(packet + 5, r_u8(color + 1));
-        color = r_u32(0x80089CBC);
-        blue = r_u8(color + 2);
-        w_u16(packet + 12, 320);
-        w_u16(packet + 14, 240);
-        w_u16(packet + 8, 0);
-        w_u16(packet + 10, 0);
-        w_u8(packet + 6, blue);
-    }
-    dither = r_u32(0x800D2EF0);
-    SetDrawMode1((DR_TPAGE *)psx_addr(renderer + 133792, sizeof(DR_TPAGE)), 0, dither, 96);
-    for (i = 0; i < 4; ++i)
-    {
-        uint32 player_data = renderer + 138376 + i * 1728;
-        uint32 sprite_address = player_data + 1280;
-        uint32 gradient = player_data + 1308;
-        uint32 right;
-        uint32 left;
-        uint32 top;
-        uint32 bottom;
-        uint32 tpage;
-        uint32 x;
-        uint32 y;
-        uint32 j;
-        SPRT *sprite = (SPRT *)psx_addr(sprite_address, sizeof(SPRT));
-        POLY_G4 *background;
-        setSprt(sprite);
-        setShadeTex(sprite, 1);
-        setSemiTrans(sprite, 1);
-        atlas = r_u32(0x80089CA0);
-        right = r_u8(atlas + 52);
-        left = r_u8(atlas + 48);
-        w_u16(sprite_address + 16, right - left + 1);
-        bottom = r_u8(atlas + 53);
-        top = r_u8(atlas + 49);
-        w_u16(sprite_address + 18, bottom - top + 1);
-        w_u8(sprite_address + 12, r_u8(atlas + 48));
-        atlas = r_u32(0x80089CA0);
-        w_u8(sprite_address + 13, r_u8(atlas + 49));
-        atlas = r_u32(0x80089CA0);
-        w_u16(sprite_address + 14, r_u16(atlas + 50));
-        dither = r_u32(0x800D2EF0);
-        tpage = r_u16(atlas + 54);
-        SetDrawMode1((DR_TPAGE *)psx_addr(player_data + 1300, sizeof(DR_TPAGE)), 0, dither, tpage);
-        x = r_u16(0x80089E00);
-        y = r_u16(0x80089E02);
-        w_u16(sprite_address + 8, x - 70);
-        w_u16(sprite_address + 10, y - 56);
-        background = (POLY_G4 *)psx_addr(gradient, sizeof(POLY_G4));
-        setPolyG4(background);
-        setSemiTrans(background, 0);
-        w_u8(gradient + 4, 96);
-        w_u8(gradient + 5, 96);
-        w_u8(gradient + 20, 96);
-        w_u8(gradient + 21, 96);
-        w_u8(gradient + 6, 192);
-        w_u8(gradient + 12, 192);
-        w_u8(gradient + 13, 192);
-        w_u8(gradient + 22, 192);
-        w_u8(gradient + 28, 192);
-        w_u8(gradient + 29, 192);
-        w_u8(gradient + 14, 255);
-        w_u8(gradient + 30, 255);
-        x = r_u16(0x80089E00);
-        y = r_u16(0x80089E02);
-        left = x - 17;
-        top = y - 53;
-        right = x - 13;
-        bottom = y - 28;
-        w_u16(gradient + 8, left);
-        w_u16(gradient + 10, top);
-        w_u16(gradient + 16, right);
-        w_u16(gradient + 18, top);
-        w_u16(gradient + 24, left);
-        w_u16(gradient + 26, bottom);
-        w_u16(gradient + 32, right);
-        w_u16(gradient + 34, bottom);
-
-        sprite_address = player_data + 1344;
-        sprite = (SPRT *)psx_addr(sprite_address, sizeof(SPRT));
-        setSprt(sprite);
-        setShadeTex(sprite, 1);
-        setSemiTrans(sprite, 1);
-        atlas = r_u32(0x80089CA0);
-        right = r_u8(atlas + 60);
-        left = r_u8(atlas + 56);
-        w_u16(sprite_address + 16, right - left + 1);
-        bottom = r_u8(atlas + 61);
-        top = r_u8(atlas + 57);
-        w_u16(sprite_address + 18, bottom - top + 1);
-        w_u8(sprite_address + 12, r_u8(atlas + 56));
-        atlas = r_u32(0x80089CA0);
-        w_u8(sprite_address + 13, r_u8(atlas + 57));
-        atlas = r_u32(0x80089CA0);
-        w_u16(sprite_address + 14, r_u16(atlas + 58));
-        dither = r_u32(0x800D2EF0);
-        tpage = r_u16(atlas + 62);
-        SetDrawMode1((DR_TPAGE *)psx_addr(player_data + 1364, sizeof(DR_TPAGE)), 0, dither, tpage);
-        y = r_u16(0x80089E02);
-        w_u16(sprite_address + 8, 10);
-        w_u16(sprite_address + 10, y - 41);
-        gradient = player_data + 1372;
-        background = (POLY_G4 *)psx_addr(gradient, sizeof(POLY_G4));
-        setPolyG4(background);
-        setSemiTrans(background, 0);
-        w_u8(gradient + 20, 128);
-        w_u8(gradient + 21, 128);
-        w_u8(gradient + 29, 128);
-        w_u8(gradient + 4, 255);
-        w_u8(gradient + 5, 255);
-        w_u8(gradient + 6, 0);
-        w_u8(gradient + 12, 0);
-        w_u8(gradient + 13, 255);
-        w_u8(gradient + 14, 0);
-        w_u8(gradient + 22, 0);
-        w_u8(gradient + 28, 0);
-        w_u8(gradient + 30, 0);
-        y = r_u16(0x80089E02);
-        w_u16(gradient + 16, 61);
-        w_u16(gradient + 32, 61);
-        w_u16(gradient + 8, 13);
-        w_u16(gradient + 24, 13);
-        w_u16(gradient + 10, y - 21);
-        w_u16(gradient + 18, y - 21);
-        w_u16(gradient + 26, y - 15);
-        w_u16(gradient + 34, y - 15);
-        for (j = 0; j < 2; ++j)
-        {
-            uint32 packet = player_data + 1408 + j * 16;
-            setTile((TILE *)psx_addr(packet, sizeof(TILE)));
-            w_u16(packet + 8, 14 + j * 6);
-            y = r_u16(0x80089E02);
-            w_u16(packet + 12, 5);
-            w_u16(packet + 14, 5);
-            w_u16(packet + 10, y - 30);
-        }
-
-        sprite_address = player_data + 1440;
-        sprite = (SPRT *)psx_addr(sprite_address, sizeof(SPRT));
-        setSprt(sprite);
-        setShadeTex(sprite, 1);
-        setSemiTrans(sprite, 1);
-        atlas = r_u32(0x80089CA0);
-        right = r_u8(atlas + 68);
-        left = r_u8(atlas + 64);
-        w_u16(sprite_address + 16, right - left + 1);
-        bottom = r_u8(atlas + 69);
-        top = r_u8(atlas + 65);
-        w_u16(sprite_address + 18, bottom - top + 1);
-        w_u8(sprite_address + 12, r_u8(atlas + 64));
-        atlas = r_u32(0x80089CA0);
-        w_u8(sprite_address + 13, r_u8(atlas + 65));
-        atlas = r_u32(0x80089CA0);
-        w_u16(sprite_address + 14, r_u16(atlas + 66));
-        dither = r_u32(0x800D2EF0);
-        tpage = r_u16(atlas + 70);
-        SetDrawMode1((DR_TPAGE *)psx_addr(player_data + 1460, sizeof(DR_TPAGE)), 0, dither, tpage);
-        w_u16(sprite_address + 8, 10);
-        w_u16(sprite_address + 10, 12);
-        gradient = player_data + 1612;
-        background = (POLY_G4 *)psx_addr(gradient, sizeof(POLY_G4));
-        setPolyG4(background);
-        setSemiTrans(background, 0);
-        w_u8(gradient + 20, 128);
-        w_u8(gradient + 21, 128);
-        w_u8(gradient + 29, 128);
-        w_u16(gradient + 10, 15);
-        w_u16(gradient + 18, 15);
-        w_u8(gradient + 4, 255);
-        w_u8(gradient + 5, 255);
-        w_u8(gradient + 6, 0);
-        w_u8(gradient + 12, 0);
-        w_u8(gradient + 13, 255);
-        w_u8(gradient + 14, 0);
-        w_u8(gradient + 22, 0);
-        w_u8(gradient + 28, 0);
-        w_u8(gradient + 30, 0);
-        w_u16(gradient + 8, 14);
-        w_u16(gradient + 16, 91);
-        w_u16(gradient + 24, 14);
-        w_u16(gradient + 26, 22);
-        w_u16(gradient + 32, 91);
-        w_u16(gradient + 34, 22);
-        for (j = 0; j < 9; ++j)
-        {
-            uint32 packet = player_data + 1468 + j * 16;
-            setTile((TILE *)psx_addr(packet, sizeof(TILE)));
-            w_u16(packet + 12, 2);
-            w_u16(packet + 14, 2);
-        }
-        {
-            uint32 packet = player_data + 1596;
-            uint32 code = r_u8(packet + 7);
-            w_u8(packet + 4, 255);
-            w_u8(packet + 5, 255);
-            w_u8(packet + 6, 255);
-            w_u16(packet + 8, 33);
-            w_u16(packet + 12, 2);
-            w_u16(packet + 14, 2);
-            w_u16(packet + 10, 48);
-            w_u8(packet + 7, code | 2);
-        }
-        {
-            uint32 packet = player_data + 1712;
-            TILE *tile = (TILE *)psx_addr(packet, sizeof(TILE));
-            setTile(tile);
-            setSemiTrans(tile, 1);
-            w_u16(packet + 8, 102);
-            w_u8(packet + 4, 0);
-            w_u8(packet + 5, 0);
-            w_u8(packet + 6, 0);
-            w_u16(packet + 10, 14);
-        }
-        for (j = 0; j < 4; ++j)
-        {
-            uint32 packet = player_data + 1648 + j * 16;
-            TILE *tile = (TILE *)psx_addr(packet, sizeof(TILE));
-            setTile(tile);
-            setSemiTrans(tile, 1);
-            w_u8(packet + 4, 255);
-            w_u8(packet + 5, 255);
-            w_u8(packet + 6, 255);
-        }
-        w_u16(player_data + 1656, 101);
-        w_u16(player_data + 1658, 12);
-        w_u16(player_data + 1674, 13);
-        w_u16(player_data + 1662, 2);
-        w_u16(player_data + 1676, 2);
-        w_u16(player_data + 1688, 101);
-        w_u16(player_data + 1694, 2);
-        w_u16(player_data + 1704, 100);
-        w_u16(player_data + 1706, 13);
-        w_u16(player_data + 1708, 2);
-    }
-    return 0;
-}
 
 /* Original SCUS_942.49 0x8002D624, complete MIPS and pseudocode reviewed */
-uint32 sub_8002D624(uint32 object, const uint32 *parameters)
+uint32 sub_8002D624(GAME_OBJECT *object, const uint32 *parameters)
 {
     FUNCTION_MARKER(0x8002D624, "SCUS_942.49");
     uint32 category = parameters[0];
@@ -652,13 +339,13 @@ uint32 sub_8002D624(uint32 object, const uint32 *parameters)
     w_u8(object + 328, 0);
     w_u32(object + 152, (lifetime * 30 + 2048) >> 12);
     uint32 speed;
-    if (sub_80048078(10))
+    if (cheat_enabled(10))
         speed = r_u32(0x8008AC50 + kind * 4) << 1;
     else
         speed = r_u16(0x8008AC50 + kind * 4);
     w_u16(object + 112, speed);
     uint32 force;
-    if (sub_80048078(15))
+    if (cheat_enabled(15))
         force = r_u32(0x8008A6A8 + kind * 4) << 1;
     else
         force = r_u16(0x8008A6A8 + kind * 4);
@@ -695,7 +382,7 @@ uint32 sub_8002D624(uint32 object, const uint32 *parameters)
     uint32 current_owner = r_u32(object + 160);
     sub_80026F64(object, current_owner, position_address, direction_address, length);
     uint32 damage;
-    if (sub_80048078(14))
+    if (cheat_enabled(14))
         damage = (uint32)r_s16(0x8008A760 + kind * 2) << 1;
     else
         damage = r_u16(0x8008A760 + kind * 2);
@@ -709,13 +396,7 @@ uint32 sub_8002D624(uint32 object, const uint32 *parameters)
     w_u32(object + 136, x);
     w_u32(object + 140, y);
     w_u32(object + 144, z);
-    uint32 label = 0x800896F4;
-    if (ordinary_category)
-    {
-        uint32 current_category = r_u8(object + 327);
-        label = r_u32(0x8007E130 + current_category * 20 + 4);
-    }
-    w_u32(object + 44, label);
+    object->weapon_name = ordinary_category ? weapon_descriptions[r_u8(object + 327)] : "SPECIAL";
     uint32 trail = r_u8(0x8008A748 + kind);
     w_u8(object + 321, trail);
     if (trail == 1)
@@ -785,31 +466,29 @@ uint32 sub_8002D624(uint32 object, const uint32 *parameters)
         w_u16(object + 332, sound_parameter);
         descriptor = r_u32(object + 156);
         sint32 sound_length = r_s16(descriptor + 4);
-        sub_8004A294(22, (uint32)sound_id, 13, object, (uint32)(sint16)sound_parameter, (uint32)sound_length);
+        object_create(22, &(const SOUND_SPAWN){.sample = (uint32)sound_id, .flags = 13, .owner = object, .pitch = (uint32)(sint16)sound_parameter, .volume = (uint32)sound_length});
     }
     uint32 sound_count_address = 0x8008A760 + kind * 2;
     w_u8(object + 336, r_u8(sound_count_address));
     w_u8(object + 337, r_u8(sound_count_address));
-    uint32 geometry = r_u32(0x80089CF0);
     w_u16(object + 110, 0);
     w_u8(object + 329, 0);
-    w_u32(object + 340, geometry + 312);
     uint32 active_effect = r_u8(0x8008A808 + kind) && r_u8(0x8008A9E0 + kind) && r_u16(0x8008A9F8 + kind * 2);
     w_u8(object + 335, active_effect);
     return 1;
 }
 
 /* Unverified draft; TODO items require later review */
-uint32 sub_80024648(uint32 groups, uint32 ordering, uint32 *cursor, uint32 limit, uint32 model, uint32 level)
+uint32 sub_80024648(uint32 groups, uint32 *ordering, uint32 **cursor, uint32 *limit, uint32 model, uint32 level)
 {
     uint32 model_slot = model + (level << 2);
     uint32 geometry = r_u32(model_slot);
     uint32 face_capacity = r_u32(geometry + 4);
-    uint32 packet = *cursor;
+    uint32 *packet = *cursor;
     uint32 records, primitives, vertices, color, triangle_color, semitransparent, variant;
     uint32 remaining_groups, last_matrix = 0, result;
     FUNCTION_MARKER(0x80024648, "SCUS_942.49");
-    if (packet + face_capacity * 76 + 8 >= limit)
+    if ((uint32)(limit - packet) <= face_capacity * 19 + 2)
         return 0;
     result = r_u32(model + 56);
     records = geometry + 36;
@@ -903,9 +582,13 @@ uint32 sub_80024648(uint32 groups, uint32 ordering, uint32 *cursor, uint32 limit
             for (uint32 block = 0; block < 2; ++block)
             {
                 for (uint32 i = 0; i < 4; ++i)
+                {
                     words[i] = r_u32(matrix + block * 16 + i * 4);
+                }
                 for (uint32 i = 0; i < 4; ++i)
+                {
                     xport_gte_write_control(block * 4 + i, words[i]);
+                }
             }
             last_matrix = matrix;
         }
@@ -916,10 +599,14 @@ uint32 sub_80024648(uint32 groups, uint32 ordering, uint32 *cursor, uint32 limit
         while (remaining_vertices > 0)
         {
             for (uint32 i = 0; i < 6; ++i)
+            {
                 xport_gte_write_data(i, r_u32(vertex + i * 4));
+            }
             xport_gte_execute(0x4A280030);
             for (uint32 i = 0; i < 3; ++i)
+            {
                 w_u32(projected + i * 4, xport_gte_read_data(12 + i));
+            }
             remaining_vertices -= 3;
             vertex += 24;
             projected += 12;
@@ -937,9 +624,13 @@ uint32 sub_80024648(uint32 groups, uint32 ordering, uint32 *cursor, uint32 limit
                 {
                     uint32 indices[3];
                     for (uint32 i = 0; i < 3; ++i)
+                    {
                         indices[i] = r_u8(face + 16 + i);
+                    }
                     for (uint32 i = 0; i < 3; ++i)
+                    {
                         xport_gte_write_data(12 + i, r_u32(0x1F8000E0 + 4 * indices[i]));
+                    }
                     xport_gte_execute(0x4B400006);
                     sint32 area = xport_gte_read_data(24);
                     if (area <= 0)
@@ -956,67 +647,57 @@ uint32 sub_80024648(uint32 groups, uint32 ordering, uint32 *cursor, uint32 limit
                 }
                 uint32 indices[4], xy[4];
                 uint32 count = command == 0x24 ? 3 : 4;
-                uint32 current_packet = packet;
+                uint32 *current_packet = packet;
                 for (uint32 i = 0; i < count; ++i)
+                {
                     indices[i] = r_u8(face + 16 + i);
+                }
                 for (uint32 i = 0; i < count; ++i)
+                {
                     xy[i] = r_u32(0x1F8000E0 + 4 * indices[i]);
+                }
                 for (uint32 i = 0; i < count; ++i)
-                    w_u32(current_packet + 8 + i * 8, xy[i]);
+                {
+                    current_packet[2 + 2 * i] = xy[i];
+                }
                 uint32 uv0 = r_u32(face + 4);
                 uint32 uv1 = r_u32(face + 8);
                 sint16 uv2 = r_s16(face + 12);
                 sint16 uv3;
                 if (count == 4)
                     uv3 = r_s16(face + 14);
-                w_u32(current_packet + 4, count == 3 ? triangle_color : color | (command << 24));
-                w_u32(current_packet + 12, uv0);
-                w_u32(current_packet + 20, uv1);
-                w_u16(current_packet + 28, uv2);
+                current_packet[1] = count == 3 ? triangle_color : color | (command << 24);
+                current_packet[3] = uv0;
+                current_packet[5] = uv1;
+                current_packet[7] = (current_packet[7] & 0xFFFF0000u) | (uint16)uv2;
                 if (count == 4)
-                    w_u16(current_packet + 36, uv3);
-                uint32 overlay = current_packet + (count == 3 ? 32 : 40);
-                w_u8(overlay + 3, count == 3 ? 6 : 8);
-                w_u8(overlay + 7, count == 3 ? 0x32 : 0x3A);
+                    current_packet[9] = (current_packet[9] & 0xFFFF0000u) | (uint16)uv3;
+                uint32 *overlay = current_packet + (count == 3 ? 8 : 10);
                 for (uint32 i = 0; i < count; ++i)
-                    w_u32(overlay + 8 + i * 8, xy[i]);
+                {
+                    overlay[2 + 2 * i] = xy[i];
+                }
                 if (count == 3)
                 {
-                    w_u8(overlay + 4, glow);
-                    w_u8(overlay + 5, glow);
-                    w_u8(overlay + 6, glow);
-                    w_u8(overlay + 12, 0);
-                    w_u8(overlay + 13, glow);
-                    w_u8(overlay + 14, glow);
-                    w_u8(overlay + 20, 0);
-                    w_u8(overlay + 21, 0);
-                    w_u8(overlay + 22, glow);
+                    setlen(overlay, 6);
+                    setcode(overlay, 0x32);
+                    setRGB0(overlay, glow, glow, glow);
+                    setRGB1((POLY_G3 *)overlay, 0, glow, glow);
+                    setRGB2((POLY_G3 *)overlay, 0, 0, glow);
                 }
                 else
                 {
-                    w_u8(overlay + 4, 0);
-                    w_u8(overlay + 5, glow);
-                    w_u8(overlay + 6, glow);
-                    w_u8(overlay + 12, 0);
-                    w_u8(overlay + 13, 0);
-                    w_u8(overlay + 14, glow);
-                    w_u8(overlay + 20, 0);
-                    w_u8(overlay + 21, glow);
-                    w_u8(overlay + 22, glow);
-                    w_u8(overlay + 28, glow);
-                    w_u8(overlay + 29, glow);
-                    w_u8(overlay + 30, glow);
+                    setlen(overlay, 8);
+                    setcode(overlay, 0x3A);
+                    setRGB0(overlay, 0, glow, glow);
+                    setRGB1((POLY_G4 *)overlay, 0, 0, glow);
+                    setRGB2((POLY_G4 *)overlay, 0, glow, glow);
+                    setRGB3((POLY_G4 *)overlay, glow, glow, glow);
                 }
-                uint32 overlay_tag = r_u32(overlay);
-                uint32 old_link = r_u32(ordering);
-                w_u32(overlay, (overlay_tag & 0xFF000000) | (old_link & 0xFFFFFF));
-                old_link = r_u32(ordering);
-                uint32 intermediate_head = (old_link & 0xFF000000) | (overlay & 0xFFFFFF);
-                uint32 base_tag = (intermediate_head & 0xFFFFFF) | (count == 3 ? 0x07000000 : 0x09000000);
-                w_u32(ordering, intermediate_head);
-                w_u32(current_packet, base_tag);
-                w_u32(ordering, current_packet & 0xFFFFFF);
-                packet = overlay + (count == 3 ? 28 : 36);
+                AddPrim(ordering, overlay);
+                setlen(current_packet, count == 3 ? 7 : 9);
+                AddPrim(ordering, current_packet);
+                packet = overlay + (count == 3 ? 7 : 9);
             }
         next_face:
             face += 20;
@@ -1027,109 +708,96 @@ uint32 sub_80024648(uint32 groups, uint32 ordering, uint32 *cursor, uint32 limit
         result = remaining_groups;
         ++groups;
     }
-    w_u8(packet + 3, 1);
-    result = r_u32(0x800D2EF0);
-    w_u32(packet + 4, result ? 0xE1000220 : 0xE1000020);
-    *cursor = packet + 8;
+    setlen(packet, 1);
+    result = match_settings.options.dither;
+    packet[1] = result ? 0xE1000220 : 0xE1000020;
+    *cursor = packet + 2;
     return result;
 }
 
 /* Original SCUS_942.49 0x8001978C, complete MIPS and pseudocode reviewed */
-uint32 sub_8001978C(uint32 vehicle, uint32 mode)
+uint32 vehicle_initialize_ai(GAME_OBJECT *vehicle, uint32 mode)
 {
     FUNCTION_MARKER(0x8001978C, "SCUS_942.49");
+    VEHICLE_STATE *state = &vehicle->vehicle;
     if (mode == 1)
-        w_u32(vehicle + 3316, 0x80018D60);
+        state->controller = CONTROL_PLAYER;
     else if (mode == 0 || mode == 2)
-        w_u32(vehicle + 3316, r_u32(0x800896A0) ? 0x8001A40C : 0x8001A3F8);
-    uint32 count = r_u32(0x800D2E98);
-    uint32 allocation = sub_8004A000(count << 2);
-    w_u32(vehicle + 3440, allocation);
-    count = r_u32(0x800D2E98);
-    allocation = sub_8004A000(count << 4);
-    sint32 actor_id = r_s32(vehicle + 3920);
-    w_u32(vehicle + 3696, allocation);
-    w_u8(vehicle + 3328, mode);
+        state->controller = terrain.ai_enabled ? CONTROL_AI : CONTROL_COAST;
+    uint32 count = match_settings.participant_count;
+    if (count > VEHICLE_CAPACITY)
+        draft_unimplemented("Invalid participant count");
+    state->capacity = count;
+    state->damage = heap_allocate(count * 4, count * sizeof(*state->damage));
+    state->records = heap_allocate(count * 16, count * sizeof(*state->records));
+    if (count && (!state->damage || !state->records))
+        draft_unimplemented("Vehicle target allocation failed");
+    sint32 actor_id = (sint32)vehicle->vehicle.actor;
+    vehicle->vehicle.role = (sint8)(mode);
     sint32 phase = actor_id % 4;
     uint32 x = r_u16(vehicle + 1556);
     uint32 z = r_u16(vehicle + 1564);
-    w_u16(vehicle + 3334, phase);
-    w_u16(vehicle + 3336, phase);
-    w_u16(vehicle + 3340, 40);
-    w_u16(vehicle + 3342, 0);
-    w_u16(vehicle + 3352, 0);
-    w_u16(vehicle + 3354, 0);
-    w_u16(vehicle + 3392, 0);
-    w_u16(vehicle + 3706, 1000);
-    w_u16(vehicle + 3710, 1000);
-    w_u16(vehicle + 3348, x);
-    w_u16(vehicle + 3350, z);
-    uint32 model = sub_80015F2C(0);
-    w_u32(vehicle + 3396, model);
-    uint32 tree = r_u32(model + 36);
-    w_u16(vehicle + 3390, 0);
-    w_u16(vehicle + 3386, 0xFFFF);
-    w_u16(vehicle + 3388, 0xFFFF);
-    w_u16(vehicle + 3412, 0);
-    w_u16(vehicle + 3414, 0xFFFF);
-    w_u16(vehicle + 3418, 0xFFFF);
-    w_u8(vehicle + 3404, 0);
-    w_u8(vehicle + 3405, 0);
-    w_u16(vehicle + 3406, 0xFFFF);
-    w_u32(vehicle + 3400, tree);
-    if (r_s32(0x800D2E98) > 0)
+    vehicle->vehicle.assigned_phase = (sint16)(phase);
+    vehicle->vehicle.current_phase = (sint16)(phase);
+    vehicle->vehicle.recovery_timer = 40;
+    vehicle->vehicle.recovery_phase = 0;
+    vehicle->vehicle.predicted_location[0] = 0;
+    vehicle->vehicle.predicted_location[1] = 0;
+    vehicle->vehicle.predicted_speed = 0;
+    vehicle->vehicle.route_speed = 1000;
+    vehicle->vehicle.lookahead_distance = 1000;
+    vehicle->vehicle.location[0] = (sint16)(x);
+    vehicle->vehicle.location[1] = (sint16)(z);
+    state->layer = world_navigation_layer(0);
+    vehicle->vehicle.next_point = 0;
+    vehicle->vehicle.nearest_point = -1;
+    vehicle->vehicle.previous_point = -1;
+    state->action_timer = 0;
+    state->remote_timer = -1;
+    state->turbo_delay = -1;
+    vehicle->vehicle.jump_triggered = 0;
+    vehicle->vehicle.turbo_triggered = 0;
+    state->turbo_time = -1;
+    state->region = state->layer->regions;
+    for (uint32 index = 0; index < count; ++index)
     {
-        uint32 index = 0;
-        do
-        {
-            uint32 table = r_u32(vehicle + 3440);
-            w_u32(table + (index << 2), 0);
-            sint32 current_count = r_s32(0x800D2E98);
-            ++index;
-            if ((sint32)index >= current_count)
-                break;
-        } while (1);
+        state->damage[index] = 0;
     }
     uint32 total_weight = 0;
-    uint32 offset = 0;
-    uint32 group = vehicle;
-    w_u32(vehicle + 3684, 0);
-    w_u32(vehicle + 3688, 0);
-    w_u32(vehicle + 3692, 0);
-    w_u8(vehicle + 3700, 0);
-    do
+    state->target = NULL;
+    state->selected = NULL;
+    state->nearest = NULL;
+    state->attackers = 0;
+    for (uint32 group = 0; group < 12; ++group)
     {
-        uint32 resource = r_u32(vehicle + 4040);
-        uint32 tuning = r_u32(0x80089CBC);
-        uint32 resource_weight = r_u32(resource + offset + 140);
-        uint32 tuning_weight = r_u32(tuning + offset + 24);
+        const AI_ACTION_GROUP *tuning = &terrain.environment.groups[group];
+        AI_ACTION_GROUP *choices = &state->action_groups[group];
+        const AI_ACTION_GROUP *base = &vehicle->vehicle.profile->groups[group];
+        uint32 resource_weight = base->weight;
+        uint32 tuning_weight = tuning->weight;
         sint32 product = resource_weight * tuning_weight;
         sint32 weight = product / 100;
         total_weight += weight;
-        w_u32(group + 3444, weight);
+        choices->weight = weight;
         uint32 byte_total = 0;
         for (uint32 i = 0; i < 16; ++i)
         {
-            resource = r_u32(vehicle + 4040);
-            tuning = r_u32(0x80089CBC);
-            uint32 resource_byte = r_u8(resource + offset + i + 144);
-            uint32 tuning_byte = r_u8(tuning + offset + i + 28);
+            uint32 resource_byte = base->actions[i];
+            uint32 tuning_byte = tuning->actions[i];
             uint32 scaled = resource_byte * tuning_byte / 100;
-            w_u8(vehicle + offset + i + 3448, scaled);
+            choices->actions[i] = (uint8)scaled;
             byte_total += scaled & 255;
         }
         for (uint32 i = 0; i < 16; ++i)
         {
-            uint32 value = r_u8(vehicle + offset + i + 3448);
+            uint32 value = choices->actions[i];
             uint32 normalized = byte_total ? value * 100 / byte_total : 0xFFFFFFFF;
-            w_u8(vehicle + offset + i + 3448, normalized);
+            choices->actions[i] = (uint8)normalized;
         }
-        group += 20;
-        offset += 20;
-    } while ((sint32)group < (sint32)(vehicle + 240));
+    }
     for (uint32 i = 0; i < 12; ++i)
     {
-        uint32 weight = r_u32(vehicle + i * 20 + 3444);
+        uint32 weight = state->action_groups[i].weight;
         sint32 numerator = weight * 100;
         sint32 denominator = total_weight;
         uint32 normalized;
@@ -1139,7 +807,7 @@ uint32 sub_8001978C(uint32 vehicle, uint32 mode)
             normalized = 0x80000000;
         else
             normalized = numerator / denominator;
-        w_u32(vehicle + i * 20 + 3444, normalized);
+        state->action_groups[i].weight = normalized;
     }
     uint32 current_health = r_u32(vehicle + 4092);
     sint32 maximum_health = r_s32(vehicle + 4096);
@@ -1151,64 +819,58 @@ uint32 sub_8001978C(uint32 vehicle, uint32 mode)
         health_ratio = 0x80000000;
     else
         health_ratio = health_numerator / maximum_health;
-    w_u8(vehicle + 3329, 1);
-    w_u32(vehicle + 3324, 0);
-    w_u32(vehicle + 3320, 0x8001D888);
-    w_u16(vehicle + 3344, health_ratio);
-    uint32 difficulty = r_u32(0x800D2F10);
+    vehicle->vehicle.objective = 1;
+    state->saved_state = AI_STAY;
+    state->ai_state = AI_PURSUE;
+    state->health_ratio = (sint16)health_ratio;
+    uint32 difficulty = match_settings.difficulty;
     uint32 difficulty_case = difficulty == 0 ? 0 : difficulty == 1 ? 1 : 2;
-    if (!r_u32(0x800D2F2C))
+    if (!match_settings.game_type)
     {
-        uint32 tuning = r_u32(0x80089CBC);
-        uint32 value = r_u16(tuning + 290 + difficulty_case * 2);
-        w_u16(vehicle + 3916, value);
-        value = r_u8(tuning + 284 + difficulty_case * 2);
-        w_u8(vehicle + 3701, value);
+        state->health_threshold = terrain.environment.health_threshold[difficulty_case];
+        state->attacker_limit = (uint8)terrain.environment.attacker_limit[difficulty_case];
     }
     else
     {
-        w_u16(vehicle + 3916, difficulty_case == 0 ? 0 : difficulty_case == 1 ? 819 : 1229);
-        w_u8(vehicle + 3701, difficulty_case == 2 ? 2 : 1);
+        state->health_threshold = (sint16)(difficulty_case == 0 ? 0 : difficulty_case == 1 ? 819 : 1229);
+        state->attacker_limit = (uint8)(difficulty_case == 2 ? 2 : 1);
     }
-    uint32 resource = r_u32(vehicle + 4040);
-    uint32 tuning = r_u32(0x80089CBC);
-    sint32 resource_factor = r_s16(resource + 112 + difficulty_case * 2);
-    sint32 tuning_factor = r_s16(tuning + 264);
+    sint32 resource_factor = vehicle->vehicle.profile->delay_scale[difficulty_case];
+    sint32 tuning_factor = terrain.environment.action_delay_scale;
     sint32 factor = resource_factor * tuning_factor / 4096;
-    w_u16(vehicle + 3408, factor);
-    sint32 divisor = r_s16(tuning + 266);
+    state->action_delay = (uint16)factor;
+    sint32 divisor = terrain.environment.alternate_delay_divisor;
     sint32 numerator = (sint16)factor * 4096;
     sint32 scaled_factor = divisor ? numerator / divisor : numerator < 0 ? 1 : -1;
-    w_u16(vehicle + 3416, difficulty_case == 0 ? 22 : difficulty_case == 1 ? 15 : 4);
-    w_u16(vehicle + 3420, difficulty_case == 0 ? 0xFFFF : difficulty_case == 1 ? 225 : 150);
+    state->turbo_delay_range = (sint16)(difficulty_case == 0 ? 22 : difficulty_case == 1 ? 15 : 4);
+    state->command_range = (sint16)(difficulty_case == 0 ? 0xFFFF : difficulty_case == 1 ? 225 : 150);
     uint32 timing;
     if (difficulty_case == 0)
     {
-        w_u16(vehicle + 3424, 0xFFFF);
-        w_u16(vehicle + 3410, scaled_factor);
-        timing = r_u16(tuning + 278);
+        state->alternate_range = -1;
+        state->alternate_delay = (uint16)scaled_factor;
+        timing = terrain.environment.route_delay[0];
     }
     else
     {
-        w_u16(vehicle + 3410, scaled_factor);
-        sint32 random = sub_80039FD4();
-        divisor = r_s16(vehicle + 3420);
+        state->alternate_delay = (uint16)scaled_factor;
+        sint32 random = match_random();
+        divisor = state->command_range;
         sint32 remainder = divisor ? random % divisor : random;
-        w_u16(vehicle + 3424, difficulty_case == 1 ? 675 : 337);
-        w_u16(vehicle + 3422, remainder);
-        random = sub_80039FD4();
-        divisor = r_s16(vehicle + 3424);
+        state->alternate_range = (sint16)(difficulty_case == 1 ? 675 : 337);
+        state->command_timer = (sint16)remainder;
+        random = match_random();
+        divisor = state->alternate_range;
         remainder = divisor ? random % divisor : random;
-        tuning = r_u32(0x80089CBC);
-        w_u16(vehicle + 3426, (uint32)remainder + 225);
-        timing = r_u16(tuning + 278 + difficulty_case * 2);
+        state->alternate_timer = (sint16)((uint32)remainder + 225);
+        timing = terrain.environment.route_delay[difficulty_case];
     }
-    w_u16(vehicle + 3428, timing);
-    sint32 random = sub_80039FD4();
+    state->route_delay = (uint16)timing;
+    sint32 random = match_random();
     sint32 jitter = random % 300 / 4;
-    uint32 base_timing = r_u16(vehicle + 3428);
-    w_u16(vehicle + 3430, base_timing + jitter);
-    if (sub_80048078(11))
-        w_u8(vehicle + 3701, 8);
+    uint32 base_timing = state->route_delay;
+    state->route_timer = (uint16)(base_timing + jitter);
+    if (cheat_enabled(11))
+        state->attacker_limit = 8;
     return 8;
 }

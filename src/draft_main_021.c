@@ -9,8 +9,8 @@ extern uint32 draft_gte_read_data(uint32 index);
 extern void draft_gte_command(uint32 instruction);
 
 /* Unverified listing-derived control flow */
-uint32 sub_80038444(uint32 object, uint32 position, uint32 axis, uint32 width)
+uint32 skid_set_start(GAME_OBJECT *object, const VECTOR *position, const SVECTOR *axis, uint32 width)
 {
     FUNCTION_MARKER(0x80038444, "SCUS_942.49");
-    return sub_80038398(object + 4, object + 12, position, axis, width);
+    return skid_set_edge(&object->skid.vertices[0], &object->skid.vertices[1], position, axis, width);
 }

@@ -3,15 +3,7 @@
 
 /* Unverified C draft, no equivalence or build claim */
 
-uint32 sub_8004A66C(void)
-{
-    FUNCTION_MARKER(0x8004A66C, "SCUS_942.49");
-    sub_8004A5A0();
-    sub_8004A5D8(0x80089894);
-    return sub_8004A5D8(0x80089898);
-}
-
-uint32 sub_80049F50(uint32 *cursor)
+uint32 assets_align_cursor(uint32 *cursor)
 {
     FUNCTION_MARKER(0x80049F50, "SCUS_942.49");
     uint32 value = *cursor;
@@ -25,27 +17,6 @@ uint32 sub_80049F50(uint32 *cursor)
     return result;
 }
 
-/* sound-object destructor; the factory cleanup consumer discards its result */
-void sub_80038A10(uint32 object)
-{
-    FUNCTION_MARKER(0x80038A10, "SCUS_942.49");
-    sint32 voice = r_s32(object + 8);
-    if (voice >= 0)
-        sub_80040804(voice);
-}
-
-uint32 sub_8004A4E4(uint32 header, uint32 node)
-{
-    FUNCTION_MARKER(0x8004A4E4, "SCUS_942.49");
-    while (node != 0)
-    {
-        if (node == header)
-            return 1;
-        node = r_u32(node + 8);
-    }
-    return 0;
-}
-
 /* original 0x8002E668, complete MIPS and updater callback ABI reviewed */
 void sub_8002E668(uint32 object)
 {
@@ -55,21 +26,12 @@ void sub_8002E668(uint32 object)
     draft_indirect(callback, 1, object);
 }
 
-/* Original SCUS_942.49 0x80039FD4, complete MIPS and pseudocode reviewed */
-uint32 sub_80039FD4(void)
-{
-    FUNCTION_MARKER(0x80039FD4, "SCUS_942.49");
-    uint32 value = r_u32(0x80089DA0) * 1103515245 + 12345;
-    w_u32(0x80089DA0, value);
-    return (value >> 16) & 0x7FFF;
-}
-
 uint32 sub_80052978(void)
 {
     FUNCTION_MARKER(0x80052978, "SCUS_942.49");
-    uint32 players = r_u32(0x800D28B8);
-    uint32 others = r_u32(0x800D28BC);
-    uint32 extra = r_u32(0x800D2968);
+    uint32 players = menu_settings.local_players;
+    uint32 others = menu_settings.remote_players;
+    uint32 extra = menu_settings.tournament.allies;
     uint32 total = players + others + extra;
     return (sint32)total >= 2;
 }
@@ -104,35 +66,16 @@ uint32 sub_800607C4(void)
     return sub_800607E4(0u);
 }
 
-uint32 sub_8002C0F8(uint32 vehicle, uint32 pickup)
+uint32 sub_8002C0F8(GAME_OBJECT *vehicle, GAME_OBJECT *pickup)
 {
     FUNCTION_MARKER(0x8002C0F8, "SCUS_942.49");
     return sub_8002C050(vehicle, pickup, 0);
 }
 
-uint32 sub_80040DA8(uint32 owner, sint32 sample)
-{
-    FUNCTION_MARKER(0x80040DA8, "SCUS_942.49");
-    return sub_80040D40(owner, sample, sample);
-}
-
-uint32 sub_8002C138(uint32 vehicle, uint32 pickup)
+uint32 sub_8002C138(GAME_OBJECT *vehicle, GAME_OBJECT *pickup)
 {
     FUNCTION_MARKER(0x8002C138, "SCUS_942.49");
     return sub_8002C050(vehicle, pickup, 1);
-}
-
-uint32 sub_8004A1CC(uint32 node, uint32 list)
-{
-    FUNCTION_MARKER(0x8004A1CC, "SCUS_942.49");
-    uint32 head;
-    w_u32(node + 4, 0);
-    head = r_u32(list);
-    w_u32(node + 8, head);
-    if (head != 0)
-        w_u32(head + 4, node);
-    w_u32(list, node);
-    return head;
 }
 
 /* Select the base matrix for the matching vehicle attachment */
@@ -147,12 +90,6 @@ void sub_80056444(void)
 {
     FUNCTION_MARKER(0x80056444u, "SCUS_942.49");
     xport_bios_exit_critical();
-}
-
-uint32 sub_80040388(uint32 sample)
-{
-    FUNCTION_MARKER(0x80040388, "SCUS_942.49");
-    return r_s16(0x800D1FEC + sample * 16);
 }
 
 uint32 sub_8005AE74(uint32 a1)
@@ -180,32 +117,6 @@ uint32 sub_8005AE54(uint32 a1)
     return 56u;
 }
 
-uint32 sub_80040AD8(void)
-{
-    FUNCTION_MARKER(0x80040AD8, "SCUS_942.49");
-    uint32 count = r_u32(0x80089834);
-    w_u32(0x80089830, count);
-    return count;
-}
-
-uint32 sub_800435F0(void)
-{
-    FUNCTION_MARKER(0x800435F0, "SCUS_942.49");
-    return r_u32(0x80089858) - 1;
-}
-
-uint32 sub_80039FC8(void)
-{
-    FUNCTION_MARKER(0x80039FC8, "SCUS_942.49");
-    return r_u32(0x80089780);
-}
-
-void sub_80040898(uint32 a1)
-{
-    FUNCTION_MARKER(0x80040898u, "SCUS_942.49");
-    w_u32(0x8008982cu, a1);
-}
-
 /* Select the vehicle damage appearance */
 void sub_80025F0C(uint32 vehicle, uint32 damaged)
 {
@@ -225,78 +136,54 @@ void sub_80015904(void)
     FUNCTION_MARKER(0x80015904, "SCUS_942.49");
 }
 
-uint32 sub_8003E0FC(uint32 resource)
-{
-    FUNCTION_MARKER(0x8003E0FC, "SCUS_942.49");
-    uint32 header;
-    uint32 cursor;
-    uint32 size;
-    w_u32(0x80089DE0, resource ? resource : 0x8008980C);
-    header = r_u32(0x80089DE0);
-    cursor = header + 8;
-    w_u32(0x80089DE4, cursor);
-    cursor += r_u8(header) * 176;
-    w_u32(0x80089DE8, cursor);
-    cursor += r_u8(header + 1) * 128;
-    w_u32(0x80089DD8, cursor);
-    size = r_u8(header + 2) * 196;
-    w_u32(0x80089DDC, cursor + size);
-    return size;
-}
-
 /* Original SCUS_942.49 0x8001A8C4, complete MIPS and pseudocode reviewed */
-uint32 sub_8001A8C4(uint32 vehicle, uint32 target, uint32 metadata)
+uint32 vehicle_set_target(GAME_OBJECT *vehicle, GAME_OBJECT *target, TARGET_RECORD *metadata)
 {
     FUNCTION_MARKER(0x8001A8C4, "SCUS_942.49");
-    uint32 index = r_u32(0x800D2E98) - 1;
-    if ((sint32)index >= 0)
+    if (match_settings.participant_count > vehicle->vehicle.capacity)
+        draft_unimplemented("Invalid damage table size");
+    for (uint32 index = match_settings.participant_count; index > 0; --index)
     {
-        do
-        {
-            uint32 offset = index << 2;
-            uint32 table = r_u32(vehicle + 3440);
-            index -= 1;
-            w_u32(table + offset, 0);
-        } while ((sint32)index >= 0);
+        vehicle->vehicle.damage[index - 1] = 0;
     }
-    uint32 old_target = r_u32(vehicle + 3684);
+    GAME_OBJECT *old_target = vehicle->vehicle.target;
     if (old_target)
     {
-        uint32 users = r_u8(old_target + 3700);
-        w_u8(old_target + 3700, users - 1);
+        uint32 users = old_target->vehicle.attackers;
+        old_target->vehicle.attackers = (uint8)(users - 1);
     }
-    w_u32(vehicle + 3684, target);
-    w_u32(vehicle + 3688, metadata);
+    vehicle->vehicle.target = target;
+    vehicle->vehicle.selected = metadata;
     uint32 result;
     if (target)
     {
-        uint32 users = r_u8(target + 3700);
-        w_u8(target + 3700, users + 1);
-        uint32 current_target = r_u32(vehicle + 3684);
-        result = r_u16(current_target + 3386);
+        uint32 users = target->vehicle.attackers;
+        target->vehicle.attackers = (uint8)(users + 1);
+        GAME_OBJECT *current_target = vehicle->vehicle.target;
+        result = (uint16)current_target->vehicle.nearest_point;
     }
     else
         result = 0xFFFFFFFF;
-    w_u16(vehicle + 3702, result);
+    vehicle->vehicle.target_point = (sint16)(result);
     return result;
 }
 
 /* Original SCUS_942.49 0x8001C2E0, complete MIPS and pseudocode reviewed */
-void sub_8001C2E0(uint32 vehicle)
+void vehicle_refresh_target_route(GAME_OBJECT *vehicle)
 {
     FUNCTION_MARKER(0x8001C2E0, "SCUS_942.49");
-    sint32 saved_node = r_s16(vehicle + 3702);
+    sint32 saved_node = vehicle->vehicle.target_point;
     if (saved_node < 0)
         return;
-    uint32 target = r_u32(vehicle + 3684);
-    sint32 target_node = r_s16(target + 3386);
+    GAME_OBJECT *target = vehicle->vehicle.target;
+    sint32 target_node = target->vehicle.nearest_point;
     if (target_node < 0 || target_node == saved_node)
         return;
-    if (sub_8001BD70(vehicle, target_node))
+    if (vehicle_route_to_point(vehicle, target_node))
     {
-        target = r_u32(vehicle + 3684);
-        uint32 current_node = r_u16(target + 3386);
-        w_u16(vehicle + 3702, current_node);
+        target = vehicle->vehicle.target;
+        uint32 current_node = (uint16)target->vehicle.nearest_point;
+        vehicle->vehicle.target_point = (sint16)(current_node);
     }
 }
 
@@ -307,50 +194,19 @@ uint32 sub_80034750(uint32 object)
     {
         uint32 child = r_u32(object + 40 + (index << 2));
         if (child)
-            sub_8004A570(child);
+            object_request_removal(child);
     }
     uint32 voice = r_u32(object + 4);
     if (voice)
-        sub_8004A570(voice);
+        object_request_removal(voice);
     if (!r_u32(object))
     {
-        w_u8(0x80089D20, 255);
-        w_u8(0x80089D21, 255);
-        w_u8(0x80089D22, 255);
-        w_u32(0x80089838, 0);
+        frame_render.flash_red = (uint8)(255);
+        frame_render.flash_green = (uint8)(255);
+        frame_render.flash_blue = (uint8)(255);
+        frame_render.flash_enabled = 0;
     }
     return 255;
-}
-
-uint32 sub_8004A914(uint32 object)
-{
-    FUNCTION_MARKER(0x8004A914, "SCUS_942.49");
-    uint32 result = sub_8004A874(object);
-    uint32 cell = result;
-
-    if (cell != 0)
-    {
-        if (r_u32(cell + 12) == 0 && r_u32(cell + 16) == 0)
-        {
-            uint32 head = r_u32(0x8008989C);
-            w_u32(0x8008989C, cell);
-            w_u32(cell + 20, head);
-        }
-        if (r_u32(object + 44) != 0)
-        {
-            uint32 head = r_u32(cell + 12);
-            w_u32(object + 12, head);
-            w_u32(cell + 12, object);
-        }
-        result = r_u32(object + 36);
-        if (result != 0)
-        {
-            result = r_u32(cell + 16);
-            w_u32(object + 16, result);
-            w_u32(cell + 16, object);
-        }
-    }
-    return result;
 }
 
 uint32 sub_8004AF28(uint32 vehicle, uint32 projectile)
@@ -453,7 +309,7 @@ uint32 sub_80040028(void)
 }
 
 /* Original SCUS_942.49 0x8003177C, complete MIPS and pseudocode reviewed */
-uint32 sub_8003177C(uint32 vehicle, uint32 mode)
+uint32 sub_8003177C(GAME_OBJECT *vehicle, uint32 mode)
 {
     FUNCTION_MARKER(0x8003177C, "SCUS_942.49");
     uint32 object = r_u32(vehicle + 4256);
@@ -464,57 +320,11 @@ uint32 sub_8003177C(uint32 vehicle, uint32 mode)
     }
     else
     {
-        uint32 weapon = r_u32(vehicle + 3968);
+        uint32 weapon = vehicle->vehicle.input.weapon;
         uint32 created = sub_80033754(vehicle, weapon, mode);
         w_u32(vehicle + 4256, created);
     }
     return r_u32(vehicle + 4256);
-}
-
-uint32 sub_8003E7D4(void)
-{
-    FUNCTION_MARKER(0x8003E7D4, "SCUS_942.49");
-    uint32 i;
-    for (i = 0; i < 8; ++i)
-    {
-        uint32 record = 0x800D1C20 + i * 28;
-        w_u8(record, 0);
-        w_u8(record + 1, 0);
-        w_u8(record + 2, 0);
-        w_u32(record + 4, 0xFFFFFFFF);
-        w_u32(record + 8, 0xFFFFFFFF);
-        w_u32(record + 12, 0xFFFFFFFF);
-        w_u32(record + 16, 0xFFFFFFFF);
-        w_u16(record + 24, 0);
-        w_u32(record + 20, 0);
-        w_u16(record + 26, 255);
-    }
-    return 0;
-}
-
-uint32 sub_8004A1EC(uint32 node, uint32 list)
-{
-    FUNCTION_MARKER(0x8004A1EC, "SCUS_942.49");
-    uint32 previous = r_u32(node + 4);
-    uint32 next, value, head;
-    if (previous != 0)
-    {
-        next = r_u32(node + 8);
-        w_u32(previous + 8, next);
-    }
-    next = r_u32(node + 8);
-    if (next != 0)
-    {
-        value = r_u32(node + 4);
-        w_u32(next + 4, value);
-    }
-    head = r_u32(list);
-    if (head == node)
-    {
-        head = r_u32(node + 8);
-        w_u32(list, head);
-    }
-    return head;
 }
 
 /* reviewed SDK boundary: SpuWrite */
@@ -525,39 +335,22 @@ uint32 sub_80061764(uint32 source, uint32 bytes)
     return SpuWrite(psx_addr(source, count), count);
 }
 
-/* Original SCUS_942.49 0x80028A3C, complete MIPS and pseudocode reviewed */
-uint32 sub_80028A3C(uint32 links)
-{
-    FUNCTION_MARKER(0x80028A3C, "SCUS_942.49");
-    sub_80028B0C(links);
-    for (uint32 index = 0; index < 4; ++index)
-        sub_8004A570(r_u32(links + 4 + (index << 2)));
-    return 0;
-}
-
 uint32 sub_800452C4(void)
 {
     FUNCTION_MARKER(0x800452C4, "SCUS_942.49");
-    uint32 selection = r_u32(0x800D2F2C);
+    uint32 selection = match_settings.game_type;
     if (!selection)
-        return sub_800451B0();
+        return match_spawn_initial_wave();
     if (selection == 1)
-        return sub_8004524C();
+        return match_spawn_all();
     return 1;
 }
 
-uint32 sub_80033CB4(uint32 vehicle)
+uint32 sub_80033CB4(GAME_OBJECT *vehicle)
 {
     FUNCTION_MARKER(0x80033CB4, "SCUS_942.49");
-    uint32 weapon = r_u32(vehicle + 3968);
+    uint32 weapon = vehicle->vehicle.input.weapon;
     return weapon == 5 || weapon == 8 || weapon == 11 || (weapon == 15 && r_u32(vehicle + 4372) == 0x800321F4);
-}
-
-/* reviewed SDK comparison boundary for positive-sized settings blocks */
-uint32 sub_800565A4(uint32 first, uint32 second, uint32 bytes)
-{
-    FUNCTION_MARKER(0x800565A4, "SCUS_942.49");
-    return memcmp(psx_addr(first, bytes), psx_addr(second, bytes), bytes);
 }
 
 uint32 sub_800347F8(uint32 object)
@@ -578,13 +371,13 @@ uint32 sub_800347F8(uint32 object)
     return vacant;
 }
 
-uint32 sub_800470DC(uint32 vehicle)
+uint32 vehicle_is_registered(GAME_OBJECT *vehicle)
 {
     FUNCTION_MARKER(0x800470DC, "SCUS_942.49");
-    sint32 count = r_s32(0x800D340C);
+    sint32 count = (sint32)match_settings.registry.count;
     for (uint32 index = 0; (sint32)index < count; ++index)
     {
-        if (r_u32(0x800D3418 + index * 4) == vehicle)
+        if (match_settings.registry.vehicles[index] == vehicle)
             return 1;
     }
     return 0;
@@ -594,39 +387,19 @@ uint32 sub_800470DC(uint32 vehicle)
 uint32 sub_8002F774(uint32 object)
 {
     FUNCTION_MARKER(0x8002F774, "SCUS_942.49");
-    uint32 result = sub_800470DC(r_u32(object + 36));
-    return result ? result : sub_8004A570(object);
+    uint32 result = vehicle_is_registered(r_u32(object + 36));
+    return result ? result : object_request_removal(object);
 }
 
 /* Original SCUS_942.49 0x8001AE3C, complete MIPS and pseudocode reviewed */
-uint32 sub_8001AE3C(uint32 vehicle)
+AI_STATE vehicle_check_route_loss(GAME_OBJECT *vehicle)
 {
     FUNCTION_MARKER(0x8001AE3C, "SCUS_942.49");
-    if (r_s16(vehicle + 3386) >= 0)
-        return 0;
-    if (!r_u32(vehicle + 3324))
-    {
-        uint32 callback = r_u32(vehicle + 3320);
-        w_u32(vehicle + 3324, callback);
-    }
-    return 0x8001D390;
-}
-
-uint32 sub_8004A0BC(uint32 block, uint32 next)
-{
-    FUNCTION_MARKER(0x8004A0BC, "SCUS_942.49");
-    uint32 units = r_u32(block + 4);
-    uint32 result = block + (units << 3);
-    if (result == next)
-    {
-        uint32 next_units = r_u32(next + 4);
-        w_u32(block + 4, units + next_units);
-        result = r_u32(next);
-        w_u32(block, result);
-    }
-    else
-        w_u32(block, next);
-    return result;
+    if (vehicle->vehicle.nearest_point >= 0)
+        return AI_STAY;
+    if (!vehicle->vehicle.saved_state)
+        vehicle->vehicle.saved_state = vehicle->vehicle.ai_state;
+    return AI_OFF_ROUTE;
 }
 
 uint32 sub_80053E14(void)
@@ -635,16 +408,16 @@ uint32 sub_80053E14(void)
     uint32 controller;
     uint32 value;
 
-    if (r_u32(0x800D295C) == 0)
+    if (menu_settings.game_type == 0)
     {
-        uint32 linked = r_u32(0x800D296C);
+        uint32 linked = menu_settings.tournament.password_entered;
         if (linked)
             return linked;
     }
-    controller = r_u32(0x80089BEC);
-    value = sub_8004EB10(r_u32(0x800D28D0 + 4 * controller), 0, 15, 1);
-    controller = r_u32(0x80089BEC);
-    w_u32(0x800D28D0 + 4 * controller, value);
+    controller = menu_controller;
+    value = menu_adjust_value(menu_settings.vehicle_types[controller], 0, 15, 1);
+    controller = menu_controller;
+    menu_settings.vehicle_types[controller] = value;
     return sub_80053A3C(controller, controller);
 }
 
@@ -706,45 +479,4 @@ uint32 sub_80043858(uint32 command)
         sub_8005D468(0, 0);
         sub_8005FA24(30);
     }
-}
-
-uint32 sub_8003FEFC(uint32 output, uint32 target)
-{
-    FUNCTION_MARKER(0x8003FEFC, "SCUS_942.49");
-    sint32 closest = 0x7FFFFFFF;
-    sint32 initial_x = r_s16(0x8008981C);
-    sint32 initial_y = r_s16(0x8008981E);
-    sint32 initial_z = r_s16(0x80089820);
-    uint32 index;
-
-    w_u32(output, initial_x);
-    w_u32(output + 4, initial_y);
-    w_u32(output + 8, initial_z);
-    for (index = 0; index < 128; ++index)
-    {
-        uint32 table = r_u32(0x80089C98);
-        uint32 point = table + 0x2400 + index * 8;
-        if (r_u8(point + 6) == 1)
-        {
-            uint32 target_x = r_u32(target);
-            uint32 target_y = r_u32(target + 4);
-            sint32 point_x = r_s16(point);
-            uint32 target_z = r_u32(target + 8);
-            sint32 point_y = r_s16(point + 2);
-            sint32 point_z = r_s16(point + 4);
-            sint32 distance = sub_80015764(target_x - point_x, target_y - point_y, target_z - point_z);
-            if (distance < closest)
-            {
-                point = r_u32(0x80089C98) + 0x2400 + index * 8;
-                point_x = r_s16(point);
-                point_y = r_s16(point + 2);
-                point_z = r_s16(point + 4);
-                closest = distance;
-                w_u32(output, point_x);
-                w_u32(output + 4, point_y);
-                w_u32(output + 8, point_z);
-            }
-        }
-    }
-    return 0;
 }

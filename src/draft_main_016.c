@@ -9,10 +9,10 @@ extern uint32 draft_gte_read_data(uint32 index);
 extern void draft_gte_command(uint32 instruction);
 
 /* Initialize projectile ownership, label, position and velocity */
-uint32 sub_80026E28(uint32 object, const uint32 *parameters)
+uint32 sub_80026E28(GAME_OBJECT *object, const uint32 *parameters)
 {
     FUNCTION_MARKER(0x80026E28, "SCUS_942.49");
-    uint32 owner = parameters[0];
+    GAME_OBJECT *owner = parameters[0];
     const SVECTOR *position;
     sint16 x;
     sint16 y;
@@ -21,25 +21,13 @@ uint32 sub_80026E28(uint32 object, const uint32 *parameters)
     uint32 length;
     uint32 velocity[3];
     w_u32(object + 24, owner);
-    if (r_u32(owner - 48))
-    {
-        uint32 first = r_u32(0x800896E0);
-        uint32 second = r_u32(0x800896E4);
-        w_u32(object + 28, first);
-        w_u32(object + 32, second);
-    }
-    else if (r_s8(owner + 3328) == 1)
-    {
-        uint32 player = r_u32(owner + 3924) + 1;
-        sub_800496E0(object + 28, 0x800880C0, player);
-    }
+    if (owner->kind)
+        strcpy(object->shooter_name, "UNKNOWN");
+    else if (owner->vehicle.role == 1)
+        game_format(object->shooter_name, sizeof(object->shooter_name), "PLAYER %d", owner->vehicle.player + 1);
     else
-    {
-        uint32 kind = r_u32(owner + 3928);
-        uint32 name = r_u32(0x8007FE8C + (kind << 2));
-        strcpy((char *)psx_addr(object + 28, 16), (const char *)psx_addr(name, 16));
-    }
-    w_u32(object + 44, 0x800896E8);
+        strcpy(object->shooter_name, vehicle_names[owner->vehicle.type]);
+    object->weapon_name = "BULLET";
     position = (const SVECTOR *)psx_addr(parameters[1], sizeof(SVECTOR));
     x = position->vx;
     y = position->vy;

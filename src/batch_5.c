@@ -70,77 +70,43 @@ uint32 sub_80028F40(uint32 object, const uint32 *payload)
     uint32 parameter = (uint16)payload[6];
     uint32 maximum = first - (difference & ((sint32)difference >> 31));
     w_u16(object + 46, maximum);
-    uint32 resource = r_u32(0x80089CF0);
+    const EFFECT_ANIMATION *animation = &terrain.effect_animations[0];
     w_u32(object + 28, 0);
     w_u16(object + 18, 4);
     w_u32(object - 24, maximum);
-    w_u32(object + 48, resource);
     w_u16(object + 10, parameter);
-    uint32 frames = r_u16(resource);
+    uint32 frames = animation->count;
     w_u16(object + 34, 0);
     w_u16(object + 32, frames - 1);
-    sint32 signed_frames = r_s16(resource);
+    sint32 signed_frames = animation->count;
     uint32 divisor = signed_frames < 1 ? 1 : signed_frames;
     w_u16(object + 36, parameter / divisor);
     return 1;
 }
 
 /* canonical SCUS_942.49 0x80034CF4..0x80034EC0; full raw MIPS reviewed, no pseudocode export */
-uint32 sub_80034CF4(uint32 object, const uint32 *payload)
+uint32 sector_motion_initialize(GAME_OBJECT *object, const uint32 *payload)
 {
     FUNCTION_MARKER(0x80034CF4, "SCUS_942.49");
-    uint32 group = payload[0];
-    w_u32(object, group);
-    w_u16(object + 4, r_u8(group + 1));
-    uint32 selected = r_u8(group + 1);
-    uint32 row = group + selected * 72 + 8;
-    uint32 axis = row + 24;
-    w_u32(object + 12, 0);
-    w_u32(object + 20, 0);
-    w_u32(object + 8, 4096);
-    w_u32(object + 16, 4096);
-    w_u16(object + 24, 4096);
-    w_u32(object + 28, r_s16(row + 16));
-    w_u32(object + 32, r_s16(row + 18));
-    w_u32(object + 36, r_s16(row + 20));
-    uint32 value = r_u16(row + 24);
-    uint32 x = r_u32(object + 28);
-    uint32 z = r_u32(object + 36);
-    w_u16(object + 40, value);
-    w_u16(object + 46, r_u16(axis + 6));
-    w_u16(object + 52, r_u16(axis + 12));
-    w_u16(object + 42, r_u16(axis + 2));
-    w_u16(object + 48, r_u16(axis + 8));
-    w_u16(object + 54, r_u16(axis + 14));
-    w_u16(object + 44, r_u16(axis + 4));
-    w_u16(object + 50, r_u16(axis + 10));
-    w_u16(object + 56, r_u16(axis + 16));
-    w_u32(object + 60, r_u32(axis + 20));
-    w_u32(object + 64, r_u32(axis + 24));
-    value = r_u32(axis + 28);
-    uint32 y = r_u32(object + 32);
-    w_u32(object + 68, value);
-    w_u16(object - 20, x);
-    w_u16(object - 18, y);
-    w_u16(object - 16, z);
-    selected = r_u8(group + 1);
-    row = group + selected * 72;
-    uint32 age = r_u8(row + 19);
-    uint32 lifetime = 2;
-    if (age < 29)
-        lifetime = 30 - r_u8(row + 19);
-    w_u16(object + 6, lifetime);
-    w_u16(object + 88, 0);
-    w_u32(object + 72, 0);
-    w_u16(object + 76, 0);
-    selected = r_u8(group + 1);
-    row = group + selected * 72;
-    w_u8(object + 78, r_u8(row + 16) & 1);
-    selected = r_u8(group + 1);
-    row = group + selected * 72;
-    uint32 flags = r_u8(row + 16);
-    w_u32(object + 80, 0);
-    w_u32(object + 84, 0);
-    w_u8(object + 79, flags & 2);
+    if (payload[0] >= terrain.sector_count)
+        draft_unimplemented("Invalid sector motion");
+    WORLD_SECTOR *sector = &terrain.sectors[payload[0]];
+    const SECTOR_STAGE *stage = &sector->stages[sector->current];
+    SECTOR_MOTION *motion = &object->motion;
+    *motion = (SECTOR_MOTION){
+        .sector = sector,
+        .stage = stage,
+        .transform = psx_identity_matrix,
+        .period = stage->frequency < 29 ? 30 - stage->frequency : 2,
+        .rotating = stage->motion & 1,
+        .translating = stage->motion & 2
+    };
+    object->position[0] = stage->origin.vx;
+    object->position[1] = stage->origin.vy;
+    object->position[2] = stage->origin.vz;
+    for (uint32 axis = 0; axis < 3; ++axis)
+    {
+        motion->transform.t[axis] = object->position[axis];
+    }
     return 1;
 }

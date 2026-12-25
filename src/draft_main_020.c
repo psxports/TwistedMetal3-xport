@@ -9,63 +9,25 @@ extern uint32 draft_gte_read_data(uint32 index);
 extern void draft_gte_command(uint32 instruction);
 
 /* Unverified listing-derived control flow */
-uint32 sub_800522BC(uint32 frame, uint32 unused, uint32 y)
+uint32 menu_draw_game_type(uint32 unused, uint32 y)
 {
     FUNCTION_MARKER(0x800522BC, "SCUS_942.49");
-    uint32 selected = r_u32(0x800D295C);
-    return sub_8004E9B8(frame, y, 0x800522BC, 2, 0x80089918, selected, 3, 0);
+    uint32 selected = menu_settings.game_type;
+    return menu_draw_option(y, &detail_game_type, 2, menu_game_type_labels, selected, 3, 0);
 }
 
 /* Original leaf constructor omitted from the IDA function exports */
-uint32 sub_8002886C(uint32 object, const uint32 *payload)
-{
-    FUNCTION_MARKER(0x8002886C, "SCUS_942.49");
-    const sint16 *position = (const sint16 *)psx_addr(payload[0], 6);
-    const uint32 *parameter = (const uint32 *)psx_addr(payload[1], 4);
-    uint32 owner = payload[2];
-    sint32 x = position[0];
-    sint32 y = position[1];
-    sint32 z = position[2];
-    w_u16(object - 20, x);
-    w_u16(object - 18, y);
-    w_u16(object - 16, z);
-    uint32 value = *parameter;
-    w_u32(object + 4, owner);
-    w_u32(object - 24, value);
-    return 1;
-}
-
-/* Original leaf constructor omitted from the IDA function exports */
-uint32 sub_8002C2B4(uint32 object, const uint32 *payload)
+uint32 portal_initialize(GAME_OBJECT *object, const WORLD_OBJECT *record)
 {
     FUNCTION_MARKER(0x8002C2B4, "SCUS_942.49");
-    uint32 record = payload[0];
-    sint32 x = r_s16(record + 4);
-    sint32 y = r_s16(record + 6);
-    sint32 z = r_s16(record + 8);
-    w_u16(object - 20, x);
-    w_u16(object - 18, y);
-    w_u16(object - 16, z);
-    uint32 flags = r_u16(record + 2);
-    w_u32(object - 24, flags);
-    y = r_s16(record + 14);
-    z = r_s16(record + 16);
-    x = r_s16(record + 12);
-    w_u16(object + 4, z);
-    w_u16(object, x);
-    w_u16(object + 2, y);
-    x = r_s16(record + 20);
-    y = r_s16(record + 22);
-    z = r_s16(record + 24);
-    w_u16(object + 8, x);
-    w_u16(object + 10, y);
-    w_u16(object + 12, z);
-    w_u8(object + 7, 0);
+    object->portal = &record->portal;
+    memcpy(object->position, record->portal.position, sizeof(object->position));
+    object->radius = record->portal.radius;
     return 1;
 }
 
 /* Vehicle destruction pieces, blast effects and retirement */
-uint32 sub_80023628(uint32 object, uint32 origin)
+uint32 sub_80023628(GAME_OBJECT *object, uint32 origin)
 {
     FUNCTION_MARKER(0x80023628, "SCUS_942.49");
     uint32 position[4];
@@ -86,7 +48,6 @@ uint32 sub_80023628(uint32 object, uint32 origin)
     uint32 origin_x;
     uint32 origin_y;
     uint32 origin_z;
-    uint32 effect_resource;
 
     sub_8005BD24(matrix);
     sub_8005BDB4(matrix);
@@ -122,11 +83,11 @@ uint32 sub_80023628(uint32 object, uint32 origin)
             velocity[1] = 0 - velocity[1];
         velocity[1] <<= 2;
         VectorNormal((VECTOR *)velocity, (VECTOR *)velocity);
-        random_x = sub_80039FD4();
+        random_x = match_random();
         piece_x = velocity[0] * ((sint32)random_x % 1024 + 512);
-        random_y = sub_80039FD4();
+        random_y = match_random();
         piece_y = velocity[1] * ((sint32)random_y % 1024 + 512);
-        random_z = sub_80039FD4();
+        random_z = match_random();
         piece_z = velocity[2] * ((sint32)random_z % 1024 + 512);
         velocity[0] = piece_x;
         velocity[1] = piece_y;
@@ -146,7 +107,7 @@ uint32 sub_80023628(uint32 object, uint32 origin)
         mesh = r_u32(object) + offset;
         texture = r_u32(object + 12);
         material = r_u32(object + 24);
-        sub_8004A294(13, position_address, velocity_address, matrix, mesh, texture, material);
+        object_create(13, (const uint32[]){position_address, velocity_address, matrix, mesh, texture, material});
         model = r_u32(object);
         ++index;
         offset += 24;
@@ -159,15 +120,13 @@ uint32 sub_80023628(uint32 object, uint32 origin)
     effect_position.vy = origin_y;
     effect_position.vz = origin_z;
     sub_800276AC(effect_address, 0, radius, 0, 0, 0xFFFFFFFF);
-    effect_resource = r_u32(0x80089D14);
-    effect_resource = r_u32(effect_resource + 600);
-    sub_8004A294(9, effect_address, color_address, 80, 0x555, 128, 30, 0, 0, 0, effect_resource, 1, 512, 512, 1);
+    object_create(9, (const uint32[]){effect_address, color_address, 80, 0x555, 128, 30, 0, 0, 0, 5, 1, 512, 512, 1});
     effect_position.vy = (uint32)(uint16)effect_position.vy - ((sint32)radius >> 1);
     sub_800276AC(effect_address, 2, radius, 0, 0, 0xFFFFFFFE);
-    sub_8004A294(22, 21, 4, 1100);
-    if (r_s8(object + 3328) == 1)
-        sub_80047364(r_u32(object + 3924), 17);
-    return sub_8004A570(object);
+    object_create(22, &(const SOUND_SPAWN){.sample = 21, .flags = 4, .pitch = 1100});
+    if (object->vehicle.role == 1)
+        pad_player_feedback(object->vehicle.player, 17);
+    return object_request_removal(object);
 }
 
 /* Initialize a detached vehicle fragment */
@@ -219,17 +178,17 @@ uint32 sub_80036374(uint32 object, const uint32 *payload)
     w_u32(object + 88, stored_x);
     w_u32(object + 92, stored_y);
     w_u32(object + 96, stored_z);
-    sint32 random_x = sub_80039FD4();
-    sint32 random_y = sub_80039FD4();
-    sint32 random_z = sub_80039FD4();
+    sint32 random_x = match_random();
+    sint32 random_y = match_random();
+    sint32 random_z = match_random();
     SVECTOR axis;
     axis.vx = random_x % 128 - 64;
     axis.vy = random_y % 128 - 64;
     axis.vz = random_z % 128 - 64;
     VectorNormalSS(&axis, &axis);
-    sint32 random = sub_80039FD4();
+    sint32 random = match_random();
     sub_80014EA8(&axis.vx, random % 409, (MATRIX *)psx_addr(object + 36, 32));
-    random = sub_80039FD4();
+    random = match_random();
     w_u32(object + 100, random % 4 + 1);
     w_u32(object + 104, payload[3]);
     w_u32(object + 108, payload[4]);
@@ -241,7 +200,7 @@ uint32 sub_80036374(uint32 object, const uint32 *payload)
 uint32 sub_800365E8(uint32 object)
 {
     FUNCTION_MARKER(0x800365E8, "SCUS_942.49");
-    uint32 collision_words[8];
+    WORLD_HIT collision;
     sint16 point[4], effect[4];
     uint32 effect_address = DRAFT_LOCAL_ADDRESS(effect, sizeof(effect));
     uint32 vy = r_u32(object + 24);
@@ -274,29 +233,27 @@ uint32 sub_800365E8(uint32 object)
     point[0] = (sint16)x;
     point[1] = (sint16)y;
     point[2] = (sint16)z;
-    if (sub_80013484((const sint16 *)psx_addr(object, 6), point, 0, collision_words) == 1)
+    if (world_trace_segment((const sint16 *)psx_addr(object, 6), point, 0, &collision) == 1)
     {
         uint32 descriptor = r_u32(object + 104);
         uint32 vertices = r_u32(object + 112);
         uint32 radius = sub_8002612C(descriptor, vertices);
         uint32 diameter = radius << 1;
-        x = collision_words[0] + 2048;
-        y = collision_words[1] + 2048;
+        x = collision.position[0] + 2048;
+        y = collision.position[1] + 2048;
         effect[0] = (sint16)((sint32)x >> 12);
-        z = collision_words[2] + 2048;
+        z = collision.position[2] + 2048;
         effect[1] = (sint16)((sint32)y >> 12);
         effect[2] = (sint16)((sint32)z >> 12);
-        uint32 material = collision_words[5];
-        uint32 animations = r_u32(0x80089C94);
-        sint32 texture = r_s8(animations + material * 32);
+        uint32 material = collision.material;
+        sint32 texture = terrain.materials[material].kind;
         sub_800276AC(effect_address, 0, diameter, texture, 0, 0xFFFFFFFF);
         uint32 effect_y = (uint16)effect[1];
         effect[1] = effect_y - radius;
-        material = collision_words[5];
-        animations = r_u32(0x80089C94);
-        texture = r_s8(animations + material * 32);
+        material = collision.material;
+        texture = terrain.materials[material].kind;
         sub_800276AC(effect_address, 2, diameter, texture, 0, 0xFFFFFFFE);
-        return sub_8004A570(object);
+        return object_request_removal(object);
     }
     sint32 point_x = point[0];
     uint32 point_y = (uint16)point[1];
@@ -367,213 +324,94 @@ uint32 sub_8002612C(uint32 descriptor, uint32 vertices)
     return sub_8005B124(maximum);
 }
 
-/* Schedule vehicle respawn and account for remaining lives */
-void sub_80046AA8(uint32 id, uint32 player)
-{
-    FUNCTION_MARKER(0x80046AA8, "SCUS_942.49");
-    uint32 players, extra, total, index, record, lives;
-    uint32 donor = 0xFFFFFFFF;
-
-    if (id == r_u32(0x800D2E98))
-        return;
-    players = r_u32(0x800D2E90);
-    extra = r_u32(0x800D2F38);
-    total = players + extra;
-    if ((sint32)id >= (sint32)total)
-    {
-        for (index = 0; index < 128; ++index)
-        {
-            uint32 marker = r_u32(0x80089C98) + index * 8;
-            uint32 sector_index, sector;
-            sint32 capacity, occupied;
-            SVECTOR axis;
-            uint32 axis_address;
-            sint32 x, y, z;
-            if (r_u8(marker + 0x2406) != 4)
-                continue;
-            sector_index = r_u8(marker + 0x2407);
-            sector = r_u32(0x80089CA4) + sector_index * 316;
-            capacity = r_u8(sector);
-            occupied = r_u8(sector + 1);
-            if (occupied >= capacity - 1)
-                continue;
-            axis.vx = (sint32)sub_80039FD4() % 128 - 64;
-            axis.vy = (sint32)sub_80039FD4() % 128 - 64;
-            axis.vz = (sint32)sub_80039FD4() % 128 - 64;
-            axis_address = draft_local_address(&axis, sizeof(axis));
-            VectorNormalSS(&axis, &axis);
-            marker = r_u32(0x80089C98) + index * 8;
-            x = r_s16(marker + 0x2400);
-            y = r_s16(marker + 0x2402);
-            z = r_s16(marker + 0x2404);
-            sub_8004A294(12, 150, 0x800443DC, 8, id, 1, (uint32)x, (uint32)y, (uint32)z, (uint32)(sint32)axis.vx, (uint32)(sint32)axis.vy, (uint32)(sint32)axis.vz);
-        }
-        return;
-    }
-    if ((sint32)id >= (sint32)players)
-    {
-        uint32 count = r_u32(0x800D2E88);
-        index = 0;
-        while ((sint32)index < (sint32)count)
-        {
-            sub_8004179C(index, 0x800883D8);
-            count = r_u32(0x800D2E88);
-            ++index;
-        }
-    }
-    if (r_u32(0x800D2F34) == 0)
-    {
-        record = 0x800D2E88 + player * 144;
-        lives = r_u32(record + 0x184);
-        if ((sint32)lives <= 0)
-        {
-            sub_8004179C(player, 0x80088408);
-            w_u32(record + 0x190, 1);
-            return;
-        }
-        if ((sint32)lives >= 2)
-            sub_8004179C(player, 0x800883EC, lives);
-        else
-            sub_8004179C(player, 0x800883FC, lives);
-        record = 0x800D2E88 + player * 144;
-        lives = r_u32(record + 0x184);
-        w_u32(record + 0x184, lives - 1);
-    }
-    else
-    {
-        lives = 0;
-        players = r_u32(0x800D2E90);
-        extra = r_u32(0x800D2F38);
-        total = players + extra;
-        for (index = 0; (sint32)index < (sint32)total; ++index)
-        {
-            uint32 available = r_u32(0x800D300C + index * 144);
-            lives += available;
-            if ((sint32)available > 0 && index != player && donor == 0xFFFFFFFF)
-                donor = index;
-        }
-        if ((sint32)lives <= 0)
-        {
-            sub_8004179C(player, 0x80088408);
-            record = 0x800D2E88 + player * 144;
-            w_u32(record + 0x190, 1);
-            return;
-        }
-        if ((sint32)lives >= 2)
-            sub_8004179C(player, 0x800883EC, lives);
-        else
-            sub_8004179C(player, 0x800883FC, lives);
-        record = 0x800D2E88 + player * 144;
-        lives = r_u32(record + 0x184);
-        if ((sint32)lives > 0)
-            w_u32(record + 0x184, lives - 1);
-        else
-        {
-            record = 0x800D2E88 + donor * 144;
-            lives = r_u32(record + 0x184);
-            w_u32(record + 0x184, lives - 1);
-        }
-    }
-    sub_8004A294(12, 150, 0x800443DC, 8, id, 0, 0, 0, 0, 0, 0, 0);
-}
-
-uint32 sub_800415A8(uint32 player)
+uint32 hud_remove_message(uint32 player)
 {
     FUNCTION_MARKER(0x800415A8, "SCUS_942.49");
-    uint32 record = 0x800D23E8 + player * 200;
-    uint32 index = 1;
-    uint32 destination_offset = 0;
-    uint32 count;
-    if (r_s32(record) > 1)
+    HUD_MESSAGES *messages = &frame_render.messages[player];
+    for (uint32 i = 1; i < messages->count; ++i)
     {
-        do
-        {
-            sub_800567F4(record + 8 + destination_offset, record + 8 + (index << 6));
-            ++index;
-            destination_offset += 64;
-        } while ((sint32)index < r_s32(record));
+        strcpy(messages->lines[i - 1], messages->lines[i]);
     }
-    count = r_u32(record) - 1;
-    w_u32(record, count);
-    return count;
+    return --messages->count;
 }
 
-uint32 sub_800512BC(uint32 seed, uint32 level, uint32 vehicle, uint16 *output)
+uint32 password_generate(uint32 seed, uint32 level, uint32 vehicle, uint16 *output)
 {
     FUNCTION_MARKER(0x800512BC, "SCUS_942.49");
     uint32 result;
     seed += 3 * level + 24 * vehicle;
     do
     {
-        sub_800511CC(output, seed);
+        password_generate_buttons(output, seed);
         seed += 384;
-        result = sub_80048140(output);
+        result = password_is_cheat(output);
     } while (result != 0);
     return result;
 }
 
-uint32 sub_80047FF8(const uint16 *input, uint32 expected)
+uint32 cheat_matches(const uint16 *input, const uint16 *expected)
 {
     FUNCTION_MARKER(0x80047FF8, "SCUS_942.49");
-    uint32 value = input[0];
-    if (value != 0)
+    while (*input && *expected)
     {
-        do
-        {
-            uint32 reference = r_u16(expected);
-            uint32 swapped;
-            if (reference == 0)
-                break;
-            swapped = ((value & 0xAAAA) >> 1) | ((value & 0x5555) << 1);
-            reference = r_u16(expected);
-            if (swapped != reference)
-                break;
-            ++input;
-            value = input[0];
-            expected += 2;
-        } while (value != 0);
-        if (input[0] != 0)
+        uint32 value = *input++;
+        uint32 swapped = ((value & 0xAAAA) >> 1) | ((value & 0x5555) << 1);
+        if (swapped != *expected++)
             return 0;
     }
-    return r_u16(expected) == 0;
+    return !*input && !*expected;
 }
 
-uint32 sub_80048140(const uint16 *input)
+uint32 password_is_cheat(const uint16 *input)
 {
     FUNCTION_MARKER(0x80048140, "SCUS_942.49");
-    for (uint32 index = 0; index < 30; ++index)
+    for (uint32 index = 0; index < CHEAT_COUNT; ++index)
     {
-        uint32 expected = r_u32(0x8007EBC0 + index * 8);
-        if (sub_80047FF8(input, expected) != 0)
+        if (cheat_matches(input, cheat_codes[index]))
             return 1;
     }
     return 0;
 }
 
-uint32 sub_8004F6E0(uint32 mask, uint32 mode)
+const BUTTON_ICON *controls_find_icon(uint32 mask, uint32 mode)
 {
     FUNCTION_MARKER(0x8004F6E0, "SCUS_942.49");
+    static const BUTTON_ICON icons[18] = {
+        {0x0020, "a"},
+        {0x0010, "c"},
+        {0x0020, "d"},
+        {0x0010, "f"},
+        {0x0040, "h"},
+        {0x0080, "i"},
+        {0x8000, "k"},
+        {0x2000, "l"},
+        {0x1000, "m"},
+        {0x4000, "n"},
+        {0x0100, "o"},
+        {0x0800, "p"},
+        {0x0004, "q"},
+        {0x0008, "r"},
+        {0x0001, "s"},
+        {0x0002, "t"},
+        {0x0200, "u"},
+        {0x0400, "v"},
+    };
     for (uint32 index = 0; index < 18; ++index)
     {
-        uint32 record = 0x80080C1C + 12 * index;
-        if ((r_u16(record) & mask) == 0)
+        const BUTTON_ICON *icon = &icons[index];
+        if ((icon->mask & mask) == 0)
             continue;
-        uint32 kind = r_u8(record + 8);
-        if (mode == 1)
-        {
-            if (kind - 104 < 2)
-                continue;
-        }
-        else if (kind == 97 || kind == 102)
+        char kind = icon->label[0];
+        if (mode == 1 ? (kind == 'h' || kind == 'i') : (kind == 'a' || kind == 'f'))
             continue;
-        return record;
+        return icon;
     }
-    return 0;
+    return NULL;
 }
 
-uint32 sub_8004F78C(uint32 mask, uint32 mode)
+const char *controls_icon_label(uint32 mask, uint32 mode)
 {
     FUNCTION_MARKER(0x8004F78C, "SCUS_942.49");
-    uint32 record = sub_8004F6E0(mask & 0xFFFF, mode);
-    return record ? r_u32(record + 4) : 0;
+    const BUTTON_ICON *icon = controls_find_icon(mask & 0xFFFF, mode);
+    return icon ? icon->label : NULL;
 }

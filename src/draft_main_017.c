@@ -20,7 +20,7 @@ uint32 sub_8004B638(uint32 vehicle, uint32 effect)
     sint16 direction[3];
     uint32 force[3];
 
-    sub_800239C0(vehicle, attacker, magnitude, 0, 0);
+    vehicle_apply_damage(vehicle, attacker, magnitude, 0, 0);
     direction[0] = r_s16(effect + 8);
     direction[1] = r_s16(effect + 14);
     direction[2] = r_s16(effect + 20);

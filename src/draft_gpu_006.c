@@ -17,12 +17,12 @@ uint32 sub_80030EA0(uint32 object, uint32 state)
 uint32 sub_80046ECC(uint32 index, uint32 context)
 {
     FUNCTION_MARKER(0x80046ECC, "SCUS_942.49");
-    uint32 result = r_u32(0x800D2F30);
+    uint32 result = match_settings.in_progress;
     if (result != 0)
     {
-        result = (sint32)index < r_s32(0x800D2E90);
+        result = (sint32)index < (sint32)match_settings.human_players;
         if (result != 0)
-            result = sub_8004179C(context, 0x80088418, context);
+            result = hud_message(context, "YOU LOST THE MATCH");
     }
     return result;
 }
@@ -36,61 +36,53 @@ uint32 sub_8002E61C(uint32 object, uint32 mode)
     return sub_800276AC(object + 8, 0, size, mode, 0, 0xFFFFFFFF);
 }
 
-uint32 sub_800404CC(uint32 sample, uint32 channel, uint32 pitch, uint32 left, uint32 right)
-{
-    FUNCTION_MARKER(0x800404CC, "SCUS_942.49");
-    return sub_800403DC(sample, 0, channel, pitch, left, right);
-}
-
-uint32 sub_80038480(uint32 object, uint32 position, uint32 axis, uint32 width)
+uint32 skid_set_end(GAME_OBJECT *object, const VECTOR *position, const SVECTOR *axis, uint32 width)
 {
     FUNCTION_MARKER(0x80038480, "SCUS_942.49");
-    return sub_80038398(object + 20, object + 28, position, axis, width);
+    return skid_set_edge(&object->skid.vertices[2], &object->skid.vertices[3], position, axis, width);
 }
 
-uint32 sub_8004EB10(uint32 value, uint32 minimum, uint32 maximum, uint32 wrap)
+uint32 menu_adjust_value(uint32 value, uint32 minimum, uint32 maximum, uint32 wrap)
 {
     FUNCTION_MARKER(0x8004EB10, "SCUS_942.49");
-    uint32 controller = r_u32(0x80089BEC);
-    uint32 input = r_u16(0x800D1D08 + 24 * controller);
+    uint32 controller = menu_controller;
+    uint32 input = pad_inputs[controller].pressed;
     if ((input & 0x2000) && (wrap || (sint32)value < (sint32)maximum))
     {
         ++value;
-        sub_8004A294(22, 18, 0);
+        object_create(22, &(const SOUND_SPAWN){.sample = 18, .flags = 0});
     }
     if ((sint32)maximum < (sint32)value)
         value = minimum;
-    controller = r_u32(0x80089BEC);
-    input = r_u16(0x800D1D08 + 24 * controller);
+    controller = menu_controller;
+    input = pad_inputs[controller].pressed;
     if ((input & 0x8000) && (wrap || (sint32)minimum < (sint32)value))
     {
         --value;
-        sub_8004A294(22, 18, 0);
+        object_create(22, &(const SOUND_SPAWN){.sample = 18, .flags = 0});
     }
     if ((sint32)value < (sint32)minimum)
         value = maximum;
     return value;
 }
 
-uint32 sub_800523C4(uint32 context, uint32 unused, uint32 y)
+uint32 menu_draw_player_count(uint32 unused, uint32 y)
 {
     FUNCTION_MARKER(0x800523C4, "SCUS_942.49");
     char labels[4][8];
-    uint32 addresses[4];
-    uint32 count = sub_8005230C();
+    const char *strings[4];
+    uint32 count = menu_player_capacity();
     /* every positive enumeration result is at most four */
     for (uint32 index = 0; (sint32)index < (sint32)count; ++index)
     {
-        uint32 label = draft_local_address(labels[index], sizeof(labels[index]));
-        sub_800496E0(label, 0x80089C80, index + 1);
-        addresses[index] = label;
+        game_format(labels[index], sizeof(labels[index]), "%d", index + 1);
+        strings[index] = labels[index];
     }
-    uint32 strings = draft_local_address(addresses, sizeof(addresses));
-    uint32 selected = r_u32(0x800D28B8) - 1;
+    uint32 selected = menu_settings.local_players - 1;
     /* skip an uninitialized label while menu settings are being normalized */
     if ((sint32)selected >= 0 && ((sint32)count <= 0 || selected >= count))
         selected = 0xFFFFFFFF;
-    return sub_8004E9B8(context, y, 0x800523C4, count, strings, selected, 3, 0);
+    return menu_draw_option(y, &detail_player_count, count, strings, selected, 3, 0);
 }
 
 /* Detect a fatal terrain surface at any vehicle particle */
@@ -102,44 +94,103 @@ uint32 sub_80023BFC(uint32 vehicle)
     {
         uint32 particle = vehicle + 1592 + index * 112;
         uint32 surface;
-        uint32 table;
         sub_8001F668(particle);
         surface = r_u8(vehicle + 1687 + index * 112);
-        table = r_u32(0x80089C94);
-        if (r_s8(table + surface * 32) == 7)
+        if ((uint32)surface >= terrain.material_count)
+            draft_unimplemented("Invalid surface material");
+        if (terrain.materials[surface].kind == 7)
         {
             uint32 health = r_u32(vehicle + 4092);
-            return sub_800239C0(vehicle, 0, health, 0, 0x8008805C);
+            return vehicle_apply_damage(vehicle, 0, health, 0, "FELL TO DEATH");
         }
     }
     return 0;
 }
 
-uint32 sub_80048590(uint32 asset)
+uint32 assets_load_vehicle(uint8 *buffer, uint32 bytes)
 {
     FUNCTION_MARKER(0x80048590, "SCUS_942.49");
-    uint32 index = r_u32(0x80089E34);
-    uint32 positions = 0x8007ECB0 + index * 8;
-    uint32 image_offset, image, x, y, old_x, old_y;
-    uint32 sound_offset, object_offset, sound;
-    w_u32(0x8008A3EC + index * 8, asset);
-    image_offset = r_u32(asset + 16);
-    x = r_u32(positions);
-    y = r_u32(positions + 4);
-    image = asset + image_offset;
-    old_x = r_u16(image);
-    old_y = r_u16(image + 2);
-    sub_80026C08(asset, old_x, old_y, x & 0xFFFF, y & 0xFFFF);
-    w_u16(image, x);
-    w_u16(image + 2, y);
-    sub_80048304(image);
-    index = r_u32(0x80089E34);
-    sound_offset = r_u32(asset + 20);
-    w_u32(0x80089E34, index + 1);
-    object_offset = r_u32(asset);
-    sound = sub_80040AEC(asset + sound_offset);
-    w_u8(asset + object_offset + 55, sound);
-    return r_u32(asset + 16);
+    static const uint16 positions[16][2] = {
+        {640, 0}, {832, 0}, {640, 64}, {832, 64},
+        {640, 128}, {832, 128}, {640, 192}, {832, 192},
+        {256, 256}, {448, 256}, {256, 320}, {448, 320},
+        {256, 384}, {448, 384}, {256, 448}, {448, 448}
+    };
+    uint32 index = assets.vehicle_count;
+    if (index >= 16 || bytes < 24)
+        draft_unimplemented("Invalid car resource");
+    uint32 image_offset, sound_offset;
+    memcpy(&image_offset, buffer + 16, sizeof(image_offset));
+    memcpy(&sound_offset, buffer + 20, sizeof(sound_offset));
+    if (image_offset < 24 || sound_offset > bytes || image_offset + 8ULL > sound_offset)
+        draft_unimplemented("Invalid car texture span");
+    assets.vehicles[index].data = buffer;
+    uint8 *image = buffer + image_offset;
+    PSX_RECT rect;
+    memcpy(&rect, image, sizeof(rect));
+    uint16 x = positions[index][0], y = positions[index][1];
+    vehicle_load_models(&assets.vehicles[index], image_offset, (uint16)rect.x, (uint16)rect.y, x, y);
+    rect.x = x;
+    rect.y = y;
+    memcpy(image, &rect, sizeof(rect));
+    assets_upload_rectangle(image, sound_offset - image_offset);
+    index = assets.vehicle_count;
+    assets.vehicle_count = index + 1;
+    uint32 start, end;
+    memcpy(&start, buffer, sizeof(start));
+    memcpy(&end, buffer + 4, sizeof(end));
+    if (start < 24 || start > end || end > image_offset || (start != end && end - start < 424))
+        draft_unimplemented("Invalid vehicle profile");
+    VEHICLE_RESOURCE *car = &assets.vehicles[index];
+    car->has_profile = start != end;
+    VEHICLE_PROFILE *profile = &car->profile;
+    if (car->has_profile)
+    {
+        const uint8 *data = buffer + start;
+        _Static_assert(sizeof(AI_ACTION_GROUP) == 20, "CAR action layout");
+        memcpy(&profile->radar, data + 0, sizeof(profile->radar));
+        memcpy(&profile->drive_mode, data + 3, sizeof(profile->drive_mode));
+        memcpy(&profile->particle_size, data + 4, sizeof(profile->particle_size));
+        memcpy(&profile->wheel_size, data + 6, sizeof(profile->wheel_size));
+        memcpy(&profile->extent, data + 8, sizeof(profile->extent));
+        memcpy(&profile->base_force, data + 20, sizeof(profile->base_force));
+        memcpy(&profile->drive_force, data + 24, sizeof(profile->drive_force));
+        memcpy(&profile->mass, data + 28, sizeof(profile->mass));
+        memcpy(&profile->brake_base, data + 32, sizeof(profile->brake_base));
+        memcpy(&profile->brake_gain, data + 40, sizeof(profile->brake_gain));
+        memcpy(&profile->scale_y, data + 44, sizeof(profile->scale_y));
+        memcpy(&profile->scale_x, data + 46, sizeof(profile->scale_x));
+        memcpy(&profile->scale_z, data + 48, sizeof(profile->scale_z));
+        memcpy(&profile->pitch_base, data + 50, sizeof(profile->pitch_base));
+        memcpy(&profile->pitch_gain, data + 52, sizeof(profile->pitch_gain));
+        memcpy(&profile->engine_sample, data + 54, sizeof(profile->engine_sample));
+        memcpy(&profile->special_sample, data + 55, sizeof(profile->special_sample));
+        memcpy(&profile->volume_base, data + 56, sizeof(profile->volume_base));
+        memcpy(&profile->volume_gain, data + 58, sizeof(profile->volume_gain));
+        memcpy(&profile->attack, data + 60, sizeof(profile->attack));
+        memcpy(&profile->defense, data + 62, sizeof(profile->defense));
+        memcpy(&profile->material, data + 64, sizeof(profile->material));
+        memcpy(&profile->health, data + 66, sizeof(profile->health));
+        memcpy(&profile->acceleration, data + 84, sizeof(profile->acceleration));
+        memcpy(&profile->braking, data + 85, sizeof(profile->braking));
+        memcpy(&profile->route_speed, data + 86, sizeof(profile->route_speed));
+        memcpy(&profile->prediction, data + 88, sizeof(profile->prediction));
+        memcpy(&profile->avoidance_radius, data + 90, sizeof(profile->avoidance_radius));
+        memcpy(&profile->sight_range, data + 92, sizeof(profile->sight_range));
+        memcpy(&profile->pursuit_range, data + 104, sizeof(profile->pursuit_range));
+        memcpy(&profile->close_range, data + 106, sizeof(profile->close_range));
+        memcpy(&profile->delay_scale, data + 112, sizeof(profile->delay_scale));
+        memcpy(&profile->attack_angle, data + 120, sizeof(profile->attack_angle));
+        memcpy(&profile->attack_range, data + 128, sizeof(profile->attack_range));
+        memcpy(&profile->damage_threshold, data + 134, sizeof(profile->damage_threshold));
+        memcpy(&profile->groups, data + 140, sizeof(profile->groups));
+        memcpy(&profile->attack_zone, data + 380, sizeof(profile->attack_zone));
+        memcpy(&profile->turbo_gain, data + 422, sizeof(profile->turbo_gain));
+    }
+    uint32 sound = sound_append_vehicle_bank(buffer + sound_offset, bytes - sound_offset);
+    if (car->has_profile)
+        profile->special_sample = (uint8)sound;
+    return image_offset;
 }
 
 void sub_800284C8(uint32 object)
@@ -147,28 +198,30 @@ void sub_800284C8(uint32 object)
     /* Original destructor immediately returns */
 }
 
-void sub_8002C32C(uint32 object)
+void sub_8002C32C(GAME_OBJECT *object)
 {
     /* Original update immediately returns */
 }
 
 /* Type 13 textured geometry render callback */
-uint32 sub_8003680C(uint32 object, uint32 ordering_table, uint32 *cursor, uint32 end, uint32 view_matrix)
+uint32 sub_8003680C(uint32 object, uint32 *ordering_table, uint32 **cursor, uint32 *end, MATRIX *view_matrix)
 {
     FUNCTION_MARKER(0x8003680C, "SCUS_942.49");
     uint32 descriptor = r_u32(object + 0x68);
     uint32 group = descriptor + 8;
     uint32 required = (uint32)r_s16(group + 2) * 40;
-    uint32 matrix[8], matrix_address, vertex, scratch, face, bucket;
+    uint32 matrix[8], matrix_address, vertex, scratch, face, *bucket;
     sint32 depth, count;
     uint32 index, result;
-    if (*cursor + required >= end)
+    if (required >= (uint32)(end - *cursor) * 4)
         return required;
     sub_8005B8D4();
     matrix_address = DRAFT_LOCAL_ADDRESS(matrix, sizeof(matrix));
     sub_8005B614(view_matrix, object + 0x44, matrix_address);
     for (index = 0; index < 8; ++index)
+    {
         xport_gte_write_control(index, matrix[index]);
+    }
     xport_gte_write_data(0, r_u32(object));
     xport_gte_write_data(1, r_u32(object + 4));
     xport_gte_execute(0x480012);
@@ -177,10 +230,10 @@ uint32 sub_8003680C(uint32 object, uint32 ordering_table, uint32 *cursor, uint32
     if (depth > 0)
     {
         depth >>= 2;
-        sint32 limit = r_s32(0x80089DD0);
+        sint32 limit = (sint32)frame_render.ordering_count;
         if (depth >= limit)
             depth = (sint32)((uint32)limit - 1);
-        bucket = ordering_table + (uint32)depth * 4;
+        bucket = ordering_table + depth;
         descriptor = r_u32(object + 0x68);
         if (!r_u8(descriptor + 22))
         {
@@ -192,7 +245,9 @@ uint32 sub_8003680C(uint32 object, uint32 ordering_table, uint32 *cursor, uint32
             sub_8005B614(matrix_address, 0x8007e550, matrix_address);
         }
         for (index = 0; index < 8; ++index)
+        {
             xport_gte_write_control(index, matrix[index]);
+        }
         count = r_s16(group + 6);
         sint32 vertex_offset = r_s16(group + 4);
         vertex = r_u32(object + 112) + (uint32)vertex_offset * 8;
@@ -200,10 +255,14 @@ uint32 sub_8003680C(uint32 object, uint32 ordering_table, uint32 *cursor, uint32
         for (; count > 0; count -= 3)
         {
             for (index = 0; index < 6; ++index)
+            {
                 xport_gte_write_data(index, r_u32(vertex + index * 4));
+            }
             xport_gte_execute(0x280030);
             for (index = 0; index < 3; ++index)
+            {
                 w_u32(scratch + index * 4, xport_gte_read_data(12 + index));
+            }
             vertex += 24;
             scratch += 12;
         }
@@ -214,122 +273,118 @@ uint32 sub_8003680C(uint32 object, uint32 ordering_table, uint32 *cursor, uint32
         for (; count > 0; --count, face += 20)
         {
             uint32 command = r_u8(face + 3) & 0x7f;
-            uint32 packet, size, length;
+            uint32 *packet;
             result = 0x2c;
             if (command != 0x24 && command != 0x2c)
                 continue;
             uint32 vertex_count = command == 0x24 ? 3 : 4;
             uint32 indices[4], projected[4];
             for (index = 0; index < vertex_count; ++index)
+            {
                 indices[index] = r_u8(face + 16 + index);
+            }
             packet = *cursor;
             for (index = 0; index < vertex_count; ++index)
+            {
                 projected[index] = r_u32(0x1F800000 + 4 * indices[index]);
+            }
             for (index = 0; index < vertex_count; ++index)
-                w_u32(packet + 8 + index * 8, projected[index]);
+            {
+                packet[2 + 2 * index] = projected[index];
+            }
             uint32 uv0 = r_u32(face + 4);
             uint32 uv1 = r_u32(face + 8);
             uint16 uv2 = r_u16(face + 12);
             uint16 uv3;
             if (command == 0x2c)
                 uv3 = r_u16(face + 14);
-            w_u32(packet + 4, (command << 24) | 0x0060707F);
-            w_u32(packet + 12, uv0);
-            w_u32(packet + 20, uv1);
-            w_u16(packet + 28, uv2);
+            packet[1] = (command << 24) | 0x0060707F;
+            packet[3] = uv0;
+            packet[5] = uv1;
+            packet[7] = (packet[7] & 0xFFFF0000u) | (uint16)uv2;
             if (command == 0x2c)
-                w_u16(packet + 36, uv3);
-            size = command == 0x24 ? 32 : 40;
-            length = command == 0x24 ? 0x07000000 : 0x09000000;
-            *cursor = *cursor + size;
-            result = (r_u32(bucket) & 0x00FFFFFF) | length;
-            w_u32(packet, result);
-            w_u32(bucket, packet & 0x00FFFFFF);
+                packet[9] = (packet[9] & 0xFFFF0000u) | (uint16)uv3;
+            setlen(packet, command == 0x24 ? 7 : 9);
+            *cursor = packet + (command == 0x24 ? 8 : 10);
+            AddPrim(bucket, packet);
+            result = packet[0];
         }
     }
     sub_8005B978();
     return result;
 }
 
-/* Timer callback constructor */
-uint32 sub_8003614C(uint32 object, const uint32 *payload)
+uint32 timer_initialize(GAME_OBJECT *object, const uint32 *payload)
 {
     FUNCTION_MARKER(0x8003614C, "SCUS_942.49");
-    w_u32(object, payload[0]);
-    w_u32(object + 4, payload[1]);
-    uint32 count_word = payload[2];
-    w_u32(object + 8, count_word);
-    if ((sint32)count_word > 0)
+    GAME_TIMER *timer = &object->timer;
+    timer->remaining = payload[0];
+    timer->action = (TIMER_ACTION)payload[1];
+    timer->count = payload[2];
+    if (timer->count > 8)
+        draft_unimplemented("Invalid timer payload");
+    for (uint32 index = 0; index < timer->count; ++index)
     {
-        uint32 index = 0;
-        do
-        {
-            uint32 argument = payload[(12 + (index << 2)) / 4];
-            ++index;
-            w_u32(object + 8 + (index << 2), argument);
-            count_word = r_u32(object + 8);
-        } while ((sint32)index < (sint32)count_word);
+        timer->arguments[index] = payload[index + 3];
     }
     return 1;
 }
 
-/* Invoke the saved arguments before marking the timer object for deletion */
-uint32 sub_800361A8(uint32 object)
+/* dispatch before requesting removal */
+uint32 timer_update(GAME_OBJECT *object)
 {
     FUNCTION_MARKER(0x800361A8, "SCUS_942.49");
-    uint32 timer = r_u32(object) - 1;
-    w_u32(object, timer);
-    if ((sint32)timer > 0)
-        return timer;
-    uint32 count = r_u32(object + 8);
+    GAME_TIMER *timer = &object->timer;
+    --timer->remaining;
+    if ((sint32)timer->remaining > 0)
+        return timer->remaining;
+    uint32 count = timer->count;
     if (count <= 8)
     {
         uint32 arguments[8];
-        for (uint32 index = 4; index < count; ++index)
-            arguments[index] = r_u32(object + 12 + index * 4);
-        for (uint32 index = 0; index < count && index < 4; ++index)
-            arguments[index] = r_u32(object + 12 + index * 4);
-        uint32 callback = r_u32(object + 4);
-        switch (count)
+        for (uint32 index = 0; index < count; ++index)
         {
-            case 0:
-                /* this branch leaves the timer pointer in the first argument */
-                draft_indirect(callback, 1, object);
+            arguments[index] = timer->arguments[index];
+        }
+        switch (timer->action)
+        {
+            case TIMER_REQUEST_MODE:
+                XASSERT(count == 1);
+                match_request_mode(arguments[0]);
                 break;
-            case 1:
-                draft_indirect(callback, 1, arguments[0]);
+            case TIMER_SET_FLAG:
+                XASSERT(count == 2);
+                match_set_timed_flag((MATCH_TIMED_FLAG)arguments[0], arguments[1]);
                 break;
-            case 2:
-                draft_indirect(callback, 2, arguments[0], arguments[1]);
+            case TIMER_GROUP_VISIBILITY:
+                XASSERT(count == 3);
+                if (arguments[0] >= terrain.sector_count)
+                    draft_unimplemented("Invalid delayed sector visibility");
+                world_set_stage_visibility(&terrain.sectors[arguments[0]], arguments[1], (uint8)arguments[2]);
                 break;
-            case 3:
-                draft_indirect(callback, 3, arguments[0], arguments[1], arguments[2]);
+            case TIMER_PLAY_MUSIC:
+                XASSERT(count == 4 && arguments[0] == 2);
+                music_play(arguments[0], (MUSIC_MODE)arguments[1], &arguments[2]);
                 break;
-            case 4:
-                draft_indirect(callback, 4, arguments[0], arguments[1], arguments[2], arguments[3]);
+            case TIMER_SPAWN_EFFECTS:
+                XASSERT(count == 5);
+                sub_800276F0((sint16)arguments[0], (sint16)arguments[1], (sint16)arguments[2], arguments[3], arguments[4]);
                 break;
-            case 5:
-                draft_indirect(callback, 5, arguments[0], arguments[1], arguments[2], arguments[3], arguments[4]);
-                break;
-            case 6:
-                draft_indirect(callback, 6, arguments[0], arguments[1], arguments[2], arguments[3], arguments[4], arguments[5]);
-                break;
-            case 7:
-                draft_indirect(callback, 7, arguments[0], arguments[1], arguments[2], arguments[3], arguments[4], arguments[5], arguments[6]);
-                break;
-            case 8:
-                draft_indirect(callback, 8, arguments[0], arguments[1], arguments[2], arguments[3], arguments[4], arguments[5], arguments[6], arguments[7]);
+            case TIMER_SPAWN_VEHICLE:
+                XASSERT(count == 8);
+                match_spawn_vehicle(arguments[0], arguments[1], arguments[2], arguments[3],
+                                    arguments[4], arguments[5], arguments[6], arguments[7]);
                 break;
         }
     }
-    return sub_8004A570(object);
+    return object_request_removal(object);
 }
 
 /* Draw a vertically centered list of text entries */
-uint32 sub_80045B84(uint32 context, uint32 font, uint32 strings, sint32 count, uint32 center_y)
+uint32 hud_draw_centered_lines(const HUD_FONT *font, const char *const *strings, sint32 count, uint32 center_y)
 {
     FUNCTION_MARKER(0x80045B84, "SCUS_942.49");
-    uint32 height = r_u8(font + 20);
+    uint32 height = font->line_height;
     uint32 step = height + (height >> 1);
     uint32 half = count / 2;
     uint32 y;
@@ -349,17 +404,15 @@ uint32 sub_80045B84(uint32 context, uint32 font, uint32 strings, sint32 count, u
     uint32 index = 0;
     do
     {
-        uint32 line = strings + index * 4;
-        if (r_u32(line))
+        const char *text = strings[index];
+        if (text)
         {
-            uint32 colors = r_u32(0x80089CBC);
-            uint32 red = r_u8(colors + 3);
-            uint32 green = r_u8(colors + 4);
-            uint32 blue = r_u8(colors + 5);
-            uint32 text = r_u32(line);
-            sub_80049284(text, font, 160, y, context, context + 88, 22, red, green, blue, 2, 2);
+            uint32 red = terrain.environment.text.red;
+            uint32 green = terrain.environment.text.green;
+            uint32 blue = terrain.environment.text.blue;
+            hud_draw_text(text, font, 160, y, frame_render.draw->ordering, 22, red, green, blue, 2, 2);
         }
-        height = r_u8(font + 20);
+        height = font->line_height;
         ++index;
         y += height + (height >> 1);
     } while ((sint32)index < count);
@@ -367,29 +420,22 @@ uint32 sub_80045B84(uint32 context, uint32 font, uint32 strings, sint32 count, u
 }
 
 /* Generate five button masks while preserving the gameplay RNG state */
-void sub_800511CC(uint16 *output, uint32 seed)
+void password_generate_buttons(uint16 *output, uint32 seed)
 {
     FUNCTION_MARKER(0x800511CC, "SCUS_942.49");
-    uint32 saved_state = sub_8003A008();
-    sub_80039FFC(seed);
+    uint32 saved_state = match_random_state();
+    match_seed_random(seed);
     uint32 index = 0;
     while (index < 5)
     {
-        uint32 button = 1 << (sub_80039FD4() & 15);
+        uint32 button = 1 << (match_random() & 15);
         if (button == 0x200 || button == 0x400)
             continue;
-        output[(2 * index) / 2] = button;
+        output[index] = (uint16)button;
         ++index;
     }
     output[5] = 0;
-    sub_80039FFC(saved_state);
-}
-
-/* Read the current gameplay RNG state */
-uint32 sub_8003A008(void)
-{
-    FUNCTION_MARKER(0x8003A008, "SCUS_942.49");
-    return r_u32(0x80089DA0);
+    match_seed_random(saved_state);
 }
 
 void sub_80031774(uint32 object)
@@ -399,7 +445,7 @@ void sub_80031774(uint32 object)
 }
 
 /* Original SCUS_942.49 0x800321F4, complete MIPS and pseudocode reviewed */
-uint32 sub_800321F4(uint32 vehicle, uint32 mode)
+uint32 sub_800321F4(GAME_OBJECT *vehicle, uint32 mode)
 {
     FUNCTION_MARKER(0x800321F4, "SCUS_942.49");
     uint32 active = r_u32(vehicle + 4368);
@@ -414,9 +460,9 @@ uint32 sub_800321F4(uint32 vehicle, uint32 mode)
         SVECTOR position = {0};
         uint32 matrix_address = draft_local_address(&matrix, sizeof(matrix));
         uint32 position_address = draft_local_address(&position, sizeof(position));
-        uint32 target = sub_8002E964(mode, vehicle, &matrix);
+        GAME_OBJECT *target = vehicle_aim_weapon(mode, vehicle, &matrix);
         sub_80026B88(vehicle, 2, &position);
-        uint32 created = sub_8004A294(8, 15, 16, vehicle, target, position_address, matrix_address, mode);
+        uint32 created = object_create(8, (const uint32[]){15, 16, vehicle, target, position_address, matrix_address, mode});
         if (created)
         {
             w_u16(created + 324, 0);
@@ -434,8 +480,7 @@ uint32 sub_800321F4(uint32 vehicle, uint32 mode)
             w_u32(vehicle + 4368, created);
         }
     }
-    uint32 resource = r_u32(vehicle + 4040);
-    uint32 sound = r_u8(resource + 55);
-    sub_8004A294(22, sound, 5, vehicle, 1200);
+    uint32 sound = vehicle->vehicle.profile->special_sample;
+    object_create(22, &(const SOUND_SPAWN){.sample = sound, .flags = 5, .owner = vehicle, .pitch = 1200});
     return r_u32(vehicle + 4368);
 }

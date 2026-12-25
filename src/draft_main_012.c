@@ -9,80 +9,63 @@ extern uint32 draft_gte_read_data(uint32 index);
 extern void draft_gte_command(uint32 instruction);
 
 /* canonical SCUS_942.49 0x80045CF4; complete MIPS and pseudocode reviewed */
-uint32 sub_80045CF4(uint32 context)
+uint32 match_draw_tournament_status(void)
 {
     FUNCTION_MARKER(0x80045CF4, "SCUS_942.49");
-    uint32 text_storage[16];
-    uint32 lines[4];
+    char text[64];
+    const char *lines[4];
     uint16 buttons[16];
     char label[40];
-    uint32 text = draft_local_address(text_storage, sizeof(text_storage));
-    uint32 list = draft_local_address(lines, sizeof(lines));
-    /* five button glyphs fit the label; the longest battle title uses nineteen bytes */
-    if (r_u32(0x800D2F54))
+    if (match_settings.tournament.boss_pending)
     {
-        lines[0] = 0x80088270;
+        lines[0] = "PREPARE TO";
         lines[1] = text;
-        uint32 total = r_u32(0x800D2E98);
-        uint32 type = r_u32(0x800D2EA0 + total * 4);
-        uint32 name = r_u32(0x8007FE8C + type * 4);
-        sub_800496E0(text, 0x8008827C, name);
-        return sub_80045CD0(context, 0x8007F11C, list, 2);
+        uint32 total = match_settings.participant_count;
+        uint32 type = match_settings.vehicle_types[total];
+        const char *name = vehicle_names[type];
+        game_format(text, sizeof(text), "BATTLE %s", name);
+        return hud_draw_status_lines(&title_font, lines, 2);
     }
-    if (r_u32(0x800D2F40))
+    if (match_settings.tournament.completed)
     {
-        uint32 first = r_u32(0x80088288);
-        uint32 second = r_u32(0x8008828C);
-        uint32 third = r_u32(0x80088290);
-        text_storage[0] = first;
-        text_storage[1] = second;
-        text_storage[2] = third;
-        first = r_u32(0x80088294);
-        second = r_u32(0x80088298);
-        sint16 ending = r_s16(0x8008829C);
-        text_storage[3] = first;
-        text_storage[4] = second;
-        memcpy((uint8 *)text_storage + 20, &ending, sizeof(ending));
-        ((uint8 *)text_storage)[22] = r_s8(0x8008829E);
-        uint32 players = r_u32(0x800D2E90);
-        uint32 others = r_u32(0x800D2F38);
-        lines[0] = text;
+        uint32 players = match_settings.human_players;
+        uint32 others = match_settings.tournament.allies;
+        lines[0] = "YOU WON TWISTED METAL!";
         if (players + others == 1)
         {
-            if (r_u32(0x800D2F10))
-                return sub_80045CD0(context, 0x8007F11C, list, 1);
-            lines[1] = 0x800882E4;
-            lines[2] = 0x800882CC;
-            return sub_80045CD0(context, 0x8007F11C, list, 3);
+            if (match_settings.difficulty)
+                return hud_draw_status_lines(&title_font, lines, 1);
+            lines[1] = "PLAY A HARDER DIFFICULTY";
+            lines[2] = "TO SEE ENDING MOVIES";
+            return hud_draw_status_lines(&title_font, lines, 3);
         }
-        lines[1] = 0x800882A0;
-        if (r_u32(0x800D2F10))
+        lines[1] = "PLAY SINGLE PLAYER";
+        if (match_settings.difficulty)
         {
-            lines[2] = 0x800882CC;
-            return sub_80045CD0(context, 0x8007F11C, list, 3);
+            lines[2] = "TO SEE ENDING MOVIES";
+            return hud_draw_status_lines(&title_font, lines, 3);
         }
-        lines[2] = 0x800882B4;
-        lines[3] = 0x800882CC;
-        return sub_80045CD0(context, 0x8007F11C, list, 4);
+        lines[2] = "ON A HARDER DIFFICULTY";
+        lines[3] = "TO SEE ENDING MOVIES";
+        return hud_draw_status_lines(&title_font, lines, 4);
     }
-    if (r_u32(0x800D2F44))
+    if (match_settings.tournament.stage_cleared)
     {
-        memset(lines, 0, 8);
-        uint32 stage = r_u32(0x800D2E9C) + 1;
-        lines[0] = 0x80088300;
+        uint32 stage = match_settings.stage + 1;
+        lines[0] = "PREPARE FOR";
         if (stage == 7)
-            lines[1] = 0x8008830C;
+            lines[1] = "THE FINAL BATTLE";
         else
-            lines[1] = r_u32(0x8007FE6C + stage * 4);
-        sub_80045CD0(context, 0x8007F11C, list, 2);
-        uint32 players = r_u32(0x800D2E90);
-        uint32 others = r_u32(0x800D2F38);
+            lines[1] = stage_names[stage];
+        hud_draw_status_lines(&title_font, lines, 2);
+        uint32 players = match_settings.human_players;
+        uint32 others = match_settings.tournament.allies;
         if ((sint32)(players + others) >= 2)
             return 0;
-        uint32 difficulty = r_u32(0x800D2F10);
-        stage = r_u32(0x800D2E9C);
-        uint32 type = r_u32(0x800D2EA0);
-        sub_800512BC(difficulty, stage + 1, type, buttons);
+        uint32 difficulty = match_settings.difficulty;
+        stage = match_settings.stage;
+        uint32 type = match_settings.vehicle_types[0];
+        password_generate(difficulty, stage + 1, type, buttons);
         uint32 button = buttons[0];
         label[0] = 0;
         if (button)
@@ -91,25 +74,25 @@ uint32 sub_80045CF4(uint32 context)
             do
             {
                 button = buttons[index];
-                uint32 mode = r_u8(0x800D1D0D);
-                uint32 name = sub_8004F78C(button, mode);
+                uint32 mode = pad_inputs[0].profile;
+                const char *name = controls_icon_label(button, mode);
                 if (name)
-                    sub_800566D4(draft_local_address(label, sizeof(label)), name);
+                    strcat(label, name);
                 ++index;
             } while (buttons[index]);
         }
-        return sub_80049284(draft_local_address(label, sizeof(label)), 0x8007F264, 160, 180, context, context + 88, 4);
+        return hud_draw_text(label, &button_font, 160, 180, frame_render.draw->ordering, 4);
     }
-    uint32 regeneration = r_u32(0x800D2F48);
+    uint32 regeneration = match_settings.tournament.regeneration_notice;
     if (!regeneration)
         return regeneration;
-    lines[0] = 0x80088320;
-    lines[1] = 0x80088330;
-    return sub_80045CD0(context, 0x8007F11C, list, 2);
+    lines[0] = "REGENERATION";
+    lines[1] = "ACTIVATED";
+    return hud_draw_status_lines(&title_font, lines, 2);
 }
 
-uint32 sub_80045CD0(uint32 context, uint32 font, uint32 lines, sint32 count)
+uint32 hud_draw_status_lines(const HUD_FONT *font, const char *const *lines, sint32 count)
 {
     FUNCTION_MARKER(0x80045CD0, "SCUS_942.49");
-    return sub_80045B84(context, font, lines, count, 120);
+    return hud_draw_centered_lines(font, lines, count, 120);
 }

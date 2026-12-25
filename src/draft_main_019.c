@@ -15,6 +15,6 @@ uint32 sub_8004B5DC(uint32 vehicle, uint32 effect)
     if (r_u32(effect) == vehicle)
         return 0;
     sub_8004B500(vehicle, 0);
-    sub_800239C0(vehicle, 0, r_u16(effect + 18), 0, 0);
+    vehicle_apply_damage(vehicle, 0, r_u16(effect + 18), 0, 0);
     return 1;
 }

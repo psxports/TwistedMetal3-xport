@@ -5,7 +5,7 @@ extern uint32 draft_gte_read_data(uint32 index);
 extern void draft_gte_command(uint32 instruction);
 
 /* Original SCUS_942.49 0x8003231C, complete MIPS and pseudocode reviewed */
-uint32 sub_8003231C(uint32 object)
+uint32 sub_8003231C(GAME_OBJECT *object)
 {
     FUNCTION_MARKER(0x8003231C, "SCUS_942.49");
     if (r_u16(object + 110))
@@ -16,7 +16,7 @@ uint32 sub_8003231C(uint32 object)
         uint16 remaining = r_u16(object + 110) - 1;
         w_u16(object + 110, remaining);
         w_u32(object + 148, age);
-        return remaining ? age : sub_8004A570(object);
+        return remaining ? age : object_request_removal(object);
     }
     uint32 target = r_u32(object + 88);
     if (target && !r_u32(target - 48))
@@ -62,13 +62,13 @@ uint32 sub_8003231C(uint32 object)
     w_u32(object + 148, age);
     if (lifetime < age)
     {
-        w_u32(object + 68, 0);
+        object->projectile_hit.material = 0;
         return sub_8002DEA4(object);
     }
     return age;
 }
 
-uint32 sub_800324D0(uint32 object, uint32 ordering_table, uint32 *cursor, uint32 end, uint32 view)
+uint32 sub_800324D0(uint32 object, uint32 *ordering_table, uint32 **cursor, uint32 *end, MATRIX *view)
 {
     FUNCTION_MARKER(0x800324D0, "SCUS_942.49");
     uint32 result = r_u16(object + 110);
@@ -88,9 +88,9 @@ uint32 sub_800324D0(uint32 object, uint32 ordering_table, uint32 *cursor, uint32
     if (depth > 0)
     {
         sint32 bucket = depth >> 2;
-        sint32 limit = r_s32(0x80089DD0);
+        sint32 limit = (sint32)frame_render.ordering_count;
         uint32 index = bucket < limit ? bucket : (uint32)limit - 1;
-        uint32 entry = ordering_table + (index << 2);
+        uint32 *entry = ordering_table + index;
         sint32 group = r_s16(object + 324);
         sub_8002B00C(geometry, group, entry, cursor, end);
     }
@@ -111,24 +111,23 @@ uint32 sub_800325E0(uint32 object)
     position.vz = r_s16(object - 16);
     uint32 color = 0x104060;
     uint32 owner = r_u32(object + 160);
-    uint32 geometry = r_u32(0x80089D14);
     uint32 finish = r_u32(0x80089D34);
-    uint32 texture = r_u32(geometry + 80);
+    uint32 texture = 0;
     uint32 start = r_u32(0x80089D30);
     uint32 position_address = draft_local_address(&position, sizeof(position));
     uint32 color_address = draft_local_address(&color, sizeof(color));
-    sub_8004A294(9, position_address, color_address, 80, 1024, 384, 20, owner, 0, 0, texture, 1, start, finish, 1);
+    object_create(9, (const uint32[]){position_address, color_address, 80, 1024, 384, 20, owner, 0, 0, texture, 1, start, finish, 1});
     position.vy -= 200;
     sub_8002F2A8(position_address);
     owner = r_u32(object + 160);
-    uint32 result = sub_800470DC(owner);
+    uint32 result = vehicle_is_registered(owner);
     if (result)
-        return sub_80033E94(owner, r_u8(object + 327));
+        return vehicle_consume_ammo(owner, r_u8(object + 327));
     return result;
 }
 
 /* Original SCUS_942.49 0x8002B00C, complete MIPS and pseudocode reviewed */
-uint32 sub_8002B00C(uint32 model, uint32 group_index, uint32 bucket, uint32 *cursor, uint32 end)
+uint32 sub_8002B00C(uint32 model, uint32 group_index, uint32 *bucket, uint32 **cursor, uint32 *end)
 {
     FUNCTION_MARKER(0x8002B00C, "SCUS_942.49");
     sint32 group = (sint16)group_index;
@@ -138,11 +137,11 @@ uint32 sub_8002B00C(uint32 model, uint32 group_index, uint32 bucket, uint32 *cur
     uint32 descriptor = header + 36 + group * 24;
     sint32 capacity_count = r_s16(descriptor + 2);
     uint32 first_primitive = r_u16(descriptor);
-    uint32 packet_limit = *cursor + capacity_count * 40;
+    uint32 required = (uint32)(capacity_count * 40);
     uint32 vertex_count_word = r_u16(descriptor + 6);
     uint32 first_vertex = r_u16(descriptor + 4);
     uint32 primitive_count_word = r_u16(descriptor + 2);
-    if (packet_limit >= end)
+    if (required >= (uint32)(end - *cursor) * 4)
         return 0;
     uint32 vertex = vertex_base + (sint16)first_vertex * 8;
     uint32 scratch = 0x1F800000;
@@ -150,10 +149,14 @@ uint32 sub_8002B00C(uint32 model, uint32 group_index, uint32 bucket, uint32 *cur
     while (remaining_vertices > 0)
     {
         for (uint32 reg = 0; reg < 6; ++reg)
+        {
             xport_gte_write_data(reg, r_u32(vertex + reg * 4));
+        }
         xport_gte_execute(0x4A280030);
         for (uint32 reg = 0; reg < 3; ++reg)
+        {
             w_u32(scratch + reg * 4, xport_gte_read_data(12 + reg));
+        }
         remaining_vertices -= 3;
         vertex += 24;
         scratch += 12;
@@ -193,30 +196,34 @@ uint32 sub_8002B00C(uint32 model, uint32 group_index, uint32 bucket, uint32 *cur
                 uint32 indices[4];
                 uint32 screen[4];
                 for (uint32 i = 0; i < corners; ++i)
+                {
                     indices[i] = r_u8(primitive + 16 + i);
-                uint32 packet = *cursor;
+                }
+                uint32 *packet = *cursor;
                 for (uint32 i = 0; i < corners; ++i)
+                {
                     screen[i] = r_u32(0x1F800000 + indices[i] * 4);
+                }
                 for (uint32 i = 0; i < corners; ++i)
-                    w_u32(packet + 8 + i * 8, screen[i]);
+                {
+                    packet[2 + 2 * i] = screen[i];
+                }
                 uint32 uv0 = r_u32(primitive + 4);
                 uint32 uv1 = r_u32(primitive + 8);
                 sint32 uv2 = r_s16(primitive + 12);
                 sint32 uv3;
                 if (corners == 4)
                     uv3 = r_s16(primitive + 14);
-                w_u32(packet + 12, uv0);
-                w_u32(packet + 20, uv1);
-                w_u16(packet + 28, uv2);
+                packet[3] = uv0;
+                packet[5] = uv1;
+                packet[7] = (packet[7] & 0xFFFF0000u) | (uint16)uv2;
                 if (corners == 4)
-                    w_u16(packet + 36, uv3);
-                uint32 old_link = r_u32(bucket);
-                w_u32(packet, (old_link & 0xFFFFFF) | (corners == 4 ? 0x09000000 : 0x07000000));
-                w_u32(bucket, packet & 0xFFFFFF);
+                    packet[9] = (packet[9] & 0xFFFF0000u) | (uint16)uv3;
+                setlen(packet, corners == 4 ? 9 : 7);
+                AddPrim(bucket, packet);
                 uint32 command = r_u8(primitive + 3) & 0x7F;
-                w_u32(packet + 4, (command << 24) | 0x00808080);
-                uint32 next_packet = *cursor + (corners == 4 ? 40 : 32);
-                *cursor = next_packet;
+                packet[1] = (command << 24) | 0x00808080;
+                *cursor = packet + (corners == 4 ? 10 : 8);
             }
         }
         --count;

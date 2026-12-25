@@ -59,6 +59,19 @@ APP_SOURCES := \
 	$(PROJECT_ROOT)/src/draft_pad_7.c \
 	$(PROJECT_ROOT)/src/draft_pad_8.c \
 	$(PROJECT_ROOT)/src/game_ai_callbacks.c \
+	$(PROJECT_ROOT)/src/game_frame.c \
+	$(PROJECT_ROOT)/src/game_camera.c \
+	$(PROJECT_ROOT)/src/game_object.c \
+	$(PROJECT_ROOT)/src/game_music.c \
+	$(PROJECT_ROOT)/src/game_pickup.c \
+	$(PROJECT_ROOT)/src/game_contacts.c \
+	$(PROJECT_ROOT)/src/game_sound.c \
+	$(PROJECT_ROOT)/src/game_heap.c \
+	$(PROJECT_ROOT)/src/game_assets.c \
+	$(PROJECT_ROOT)/src/game_world.c \
+	$(PROJECT_ROOT)/src/game_settings.c \
+	$(PROJECT_ROOT)/src/game_match.c \
+	$(PROJECT_ROOT)/src/game_pad.c \
 	$(PROJECT_ROOT)/src/game_main.c \
 	$(PROJECT_ROOT)/src/game_movie.c \
 	$(PROJECT_ROOT)/src/game_native_adapters.c \

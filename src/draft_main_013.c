@@ -9,7 +9,7 @@ extern uint32 draft_gte_read_data(uint32 index);
 extern void draft_gte_command(uint32 instruction);
 
 /* Record a vehicle hit by the target's forward lunge */
-uint32 sub_800222C4(uint32 vehicle, uint32 target)
+uint32 sub_800222C4(GAME_OBJECT *vehicle, GAME_OBJECT *target)
 {
     FUNCTION_MARKER(0x800222C4, "SCUS_942.49");
     if (r_s32(target + 4384) <= 0)
@@ -52,23 +52,20 @@ uint32 sub_800222C4(uint32 vehicle, uint32 target)
     closing += direction_z * relative_z;
     if ((sint32)closing <= 0)
         return 0;
-    uint32 node = r_u32(target + 4392);
-    while (node)
+    for (HIT_TARGET *node = target->vehicle.hits; node; node = node->next)
     {
-        if (r_u32(node) == vehicle)
+        if (node->vehicle == vehicle)
             return 0;
-        node = r_u32(node + 4);
     }
-    uint32 created = sub_8004A000(8);
+    HIT_TARGET *created = heap_allocate(8, sizeof(*created));
     if (created)
     {
-        w_u32(created, vehicle);
-        uint32 head = r_u32(target + 4392);
-        w_u32(created + 4, head);
-        w_u32(target + 4392, created);
-        uint32 kind = r_u32(target + 3928);
-        uint32 name = r_u32(0x8007FE8C + (kind << 2));
-        sub_800239C0(vehicle, target, 600, 0, 0x8008802C, name);
+        created->vehicle = vehicle;
+        created->next = target->vehicle.hits;
+        target->vehicle.hits = created;
+        uint32 kind = target->vehicle.type;
+        const char *name = vehicle_names[kind];
+        vehicle_apply_damage(vehicle, target, 600, 0, "KILLED BY %s'S LUNGE", name);
     }
     return 0;
 }

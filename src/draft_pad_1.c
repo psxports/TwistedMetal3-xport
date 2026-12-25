@@ -1,4 +1,5 @@
 #include "game_draft_support.h"
+#include <stdlib.h>
 #include "game_draft_signatures.h"
 
 /* Original SCUS_942.49 0x8002C334, complete MIPS and pseudocode reviewed */
@@ -709,13 +710,6 @@ void sub_8003A070(void)
     uint32 peer_pause;
     uint32 local_clock, peer_clock;
     uint32 local_checksum, peer_checksum;
-    uint32 pause_renderer;
-    uint32 peer_pause_address = DRAFT_LOCAL_ADDRESS(&peer_pause, sizeof(peer_pause));
-    uint32 local_clock_address = DRAFT_LOCAL_ADDRESS(&local_clock, sizeof(local_clock));
-    uint32 peer_clock_address = DRAFT_LOCAL_ADDRESS(&peer_clock, sizeof(peer_clock));
-    uint32 local_checksum_address = DRAFT_LOCAL_ADDRESS(&local_checksum, sizeof(local_checksum));
-    uint32 peer_checksum_address = DRAFT_LOCAL_ADDRESS(&peer_checksum, sizeof(peer_checksum));
-    uint32 pause_renderer_address = DRAFT_LOCAL_ADDRESS(&pause_renderer, sizeof(pause_renderer));
 
     uint32 crt_guard = r_u32(0x80087ce8);
     if (crt_guard == 0)
@@ -733,8 +727,8 @@ void sub_8003A070(void)
     sub_80060794(0);
     sub_80039F84(0, 0, 1024, 512, 0, 0, 0);
     uint32 startup_index = 0;
-    sub_8003E660();
-    sub_80044018();
+    pad_initialize();
+    settings_initialize();
     sub_80040028();
     sub_800408A4(16);
 #if defined(AP_WEB)
@@ -745,209 +739,204 @@ void sub_8003A070(void)
     sub_800562C0(0, 0);
 #endif
     sub_800562C0(1, 1);
-    uint32 audio_mode = r_u32(0x800d2eec);
-    loading_environment = 2;
+    uint32 audio_mode = match_settings.options.music_volume;
+    loading_environment = ASSET_LEGAL;
     sub_800408A4(audio_mode);
-    sub_80043584();
+    music_read_toc();
     sub_80039F84(0, 0, 1024, 512, 0, 0, 0);
-    sub_80040898(r_u32(0x800d2ee8));
-    uint32 startup_record = 0x800d1dc0;
+    sound_set_effects_volume(match_settings.options.sound_volume);
+    GAME_CAMERA *startup_record = frame_render.cameras;
     do
     {
-        w_u32(startup_record + 96, 0);
-        w_u32(startup_record + 100, 3);
+        startup_record->reset = 0;
+        startup_record->mode = 3;
         startup_index += 1;
-        startup_record += 108;
+        ++startup_record;
     } while ((sint32)startup_index < 5);
 
     for (;;)
     {
-        sub_8004352C();
-        sub_8003E7D4();
+        frame_clock_disconnect();
+        pad_stop_feedback();
         DrawSync(0);
-        sub_8004A66C();
-        if (r_u32(0x800d2f5c) != 0xffffffff)
+        objects_clear();
+        if (match_settings.tournament.ending_movie != 0xffffffff)
         {
             sub_80039F84(0, 0, 1024, 512, 0, 0, 0);
             sub_800408A4(16);
-            sub_800562C0(r_u32(0x800d2f5c), 0);
-            sub_800408A4(r_u32(0x800d2eec));
+            sub_800562C0(match_settings.tournament.ending_movie, 0);
+            sub_800408A4(match_settings.options.music_volume);
             sub_80039F84(0, 0, 1024, 512, 0, 0, 0);
-            w_u32(0x800d2f5c, 0xffffffff);
-            w_u32(0x800d2f18, 0);
-            uint32 saved_state = sub_80049EE8();
-            sub_80040238(0x8007ed3c, saved_state, 0);
+            match_settings.tournament.ending_movie = 0xffffffff;
+            match_settings.flow.current_mode = 0;
+            uint32 bytes = asset_files[ASSET_TITLE].bytes;
+            uint32 capacity = (bytes + 2048) & ~2047u;
+            TIM_VIEW screen = {malloc(capacity), bytes};
+            if (!screen.data)
+                draft_unimplemented("Cannot allocate loading screen");
+            assets_load_file(ASSET_TITLE, screen.data, capacity, NULL);
             DISPENV display_environment;
             SetDefDispEnv(&display_environment, 0, 0, 320, 240);
-            uint32 screen_x = r_u16(0x800d2ee0);
-            uint32 screen_y = r_u16(0x800d2ee4);
+            uint32 screen_x = (uint16)match_settings.options.screen_x;
+            uint32 screen_y = (uint16)match_settings.options.screen_y;
             display_environment.screen.w = 256;
             display_environment.screen.h = 256;
             display_environment.screen.x = screen_x;
             display_environment.screen.y = screen_y;
             PutDispEnv(&display_environment);
             DrawSync(0);
-            saved_state = sub_80049EE8();
-            sub_80048448(saved_state);
+            tim_upload(screen);
+            free(screen.data);
         }
-        sub_80044D64();
-        if (r_u32(0x800d2f24) != 0)
+        match_apply_settings();
+        if (match_settings.flow.reset_display != 0)
         {
             sub_80039F84(0, 240, 1024, 272, 0, 0, 0);
             sub_80039F84(640, 0, 384, 512, 0, 0, 0);
-            uint32 saved_state = sub_80049EE8();
-            uint32 environment_index = loading_environment;
-            sub_80040238(0x8007ed34 + (environment_index << 3), saved_state, 0);
+            uint32 bytes = asset_files[loading_environment].bytes;
+            uint32 capacity = (bytes + 2048) & ~2047u;
+            TIM_VIEW screen = {malloc(capacity), bytes};
+            if (!screen.data)
+                draft_unimplemented("Cannot allocate loading screen");
+            assets_load_file(loading_environment, screen.data, capacity, NULL);
             sub_80039F84(0, 0, 1024, 512, 0, 0, 0);
-            saved_state = sub_80049EE8();
-            sub_80048448(saved_state);
-            loading_environment = 1;
-            sub_80048BAC();
+            tim_upload(screen);
+            free(screen.data);
+            loading_environment = ASSET_TITLE;
+            assets_load_stage();
         }
-        sub_80049FC4();
-        sub_800408A4(r_u32(0x800d2eec));
-        if (r_u32(0x800d2f2c) == 0)
+        heap_reset(1);
+        sub_800408A4(match_settings.options.music_volume);
+        if (match_settings.game_type == 0)
         {
-            uint32 previous = sub_800435F0();
-            uint32 parameter = r_u32(0x800d2e9c);
-            sub_800435FC(2, 0x8003a014, previous + parameter - 8, parameter);
+            uint32 previous = music_track_count();
+            uint32 parameter = match_settings.stage;
+            music_play(2, MUSIC_WITH_INTRO, (const uint32[]){previous + parameter - 8, parameter});
         }
         else
         {
             uint32 parameter;
-            if (r_u32(0x800d2f20) == 2)
+            if (match_settings.flow.display_mode == 2)
                 parameter = 8;
             else
-                parameter = r_u32(0x800d2e9c);
-            sub_800435FC(1, 0x8003a048, parameter);
+                parameter = match_settings.stage;
+            music_play(1, MUSIC_STAGE, (const uint32[]){parameter});
         }
-        sub_800407B0();
+        sound_stop_all();
         uint32 state_player = 0;
-        if ((sint32)r_u32(0x800d2e88) > 0)
+        if ((sint32)match_settings.local_players > 0)
         {
-            uint32 source = 0x800d2e88;
-            uint32 destination = 0x800d1dc0;
+            GAME_CAMERA *destination = frame_render.cameras;
             do
             {
-                w_u32(destination + 92, 0);
-                uint32 value = r_u32(source + 384);
-                source += 144;
+                destination->orbit = 0;
+                uint32 value = match_settings.players[state_player].controls.camera;
                 ++state_player;
-                w_u32(destination + 100, value);
-                uint32 count = r_u32(0x800d2e88);
-                destination += 108;
+                destination->mode = value;
+                uint32 count = match_settings.local_players;
+                ++destination;
                 if ((sint32)state_player >= (sint32)count)
                     break;
             } while (1);
         }
-        sub_8003DA08(0x8008acc8);
-        sub_80041B8C();
+        frame_buffers_init();
+        hud_reset_messages();
         sub_8002C334();
-        sub_800157E8();
-        sub_80012E48();
+        world_init_navigation();
+        world_spawn_objects();
         sub_800452C4();
-        if (r_u32(0x800d2e8c) != 0)
+        if (match_settings.remote_players != 0)
         {
-            sub_800473BC(0, 5);
-            if (sub_80047C44(r_u32(0x800d2e90), 0) == 0)
+            serial_set_timeout(0, (SERIAL_TIMEOUT_CONFIG){NULL, 5, NULL, 0});
+            if (serial_handshake(match_settings.human_players, 0) == 0)
             {
                 for (uint32 screen = 0; screen < 2; ++screen)
                 {
                     DRAWENV draw_environment;
                     SetDefDrawEnv(&draw_environment, screen * 320, 0, 320, 240);
                     PutDrawEnv(&draw_environment);
-                    uint32 renderer = sub_8003DB80(0x8008acc8);
+                    frame_advance();
                     for (uint32 index = 0; index < 3; ++index)
                     {
-                        uint32 packet = renderer + 0x20bc4 + index * 4;
-                        uint32 packet_tag = r_u32(packet);
-                        uint32 head_tag = r_u32(renderer + 88);
-                        w_u32(packet, (packet_tag & 0xff000000) | (head_tag & 0x00ffffff));
-                        head_tag = r_u32(renderer + 88);
-                        w_u32(renderer + 88, (head_tag & 0xff000000) | (packet & 0x00ffffff));
+                        AddPrim(frame_render.draw->ordering, &frame_render.draw->layers[index]);
                     }
-                    uint32 colour_address = r_u32(0x80089cbc);
-                    uint32 red = r_u8(colour_address + 3);
-                    uint32 glyph_height = r_u8(0x8007f018);
-                    uint32 green = r_u8(colour_address + 4);
+                    uint32 red = terrain.environment.text.red;
+                    uint32 glyph_height = small_font.line_height;
+                    uint32 green = terrain.environment.text.green;
                     uint32 y = 120 - (glyph_height >> 1) - glyph_height;
-                    uint32 blue = r_u8(colour_address + 5);
-                    sub_80049284(0x800881c0, 0x8007f004, 160, y, renderer, renderer + 88, 22, red, green, blue, 2u, 2u);
-                    colour_address = r_u32(0x80089cbc);
-                    red = r_u8(colour_address + 3);
-                    glyph_height = r_u8(0x8007f018);
-                    green = r_u8(colour_address + 4);
+                    uint32 blue = terrain.environment.text.blue;
+                    hud_draw_text("WAITING FOR", &small_font, 160, y, frame_render.draw->ordering, 22, red, green, blue, 2u, 2u);
+                    red = terrain.environment.text.red;
+                    glyph_height = small_font.line_height;
+                    green = terrain.environment.text.green;
                     y = (glyph_height >> 1) + 120;
-                    blue = r_u8(colour_address + 5);
-                    sub_80049284(0x800881cc, 0x8007f004, 160, y, renderer, renderer + 88, 22, red, green, blue, 2u, 2u);
-                    sub_8004D344(renderer, 0x80089984);
-                    DrawOTag((uint32 *)psx_addr(renderer + 0x2054, sizeof(uint32)));
+                    blue = terrain.environment.text.blue;
+                    hud_draw_text("OTHER CONSOLE", &small_font, 160, y, frame_render.draw->ordering, 22, red, green, blue, 2u, 2u);
+                    menu_draw_help(&menu_help[HELP_QUIT]);
+                    DrawOTag(&frame_render.draw->ordering[2047]);
                     DrawSync(0);
                 }
                 for (;;)
                 {
                     /* keep cancellation responsive while waiting for a peer */
                     VSync(0);
-                    if (sub_80047C44(r_u32(0x800d2e90), 0) != 0)
+                    if (serial_handshake(match_settings.human_players, 0) != 0)
                         break;
-                    if (r_u32(0x800d2f1c) != 0)
+                    if (match_settings.flow.requested_mode != 0)
                         break;
-                    sub_8003EDC0(0x800d1d00, 8);
-                    if ((r_u16(0x800d1d08) & 16) != 0)
+                    pad_poll(8);
+                    if ((pad_inputs[0].pressed & 16) != 0)
                     {
-                        uint32 cancellation = r_u32(0x800d2ef4) != 0 ? 1 : 4;
-                        w_u32(0x800d2f1c, cancellation);
+                        uint32 cancellation = match_settings.options.in_game_menu != 0 ? 1 : 4;
+                        match_settings.flow.requested_mode = cancellation;
                     }
                 }
             }
-            sub_800473BC(1, 0x8007ea0c, 5u);
+            serial_set_timeout(1, (SERIAL_TIMEOUT_CONFIG){&frame_clock.ticks, 5, NULL, 0});
         }
-        sub_8003EDC0(0x800d1d00, 8);
-        sub_8003EDC0(0x800d1d00, 8);
-        sub_8003EDC0(0x800d1d00, 8);
-        uint32 player_count = r_u32(0x800d2e88);
-        uint32 last_packet = 0x800d1d00 + (player_count - 1) * 24;
-        sint8 last_identifier = r_s8(last_packet + 14);
+        pad_poll(8);
+        pad_poll(8);
+        pad_poll(8);
+        uint32 player_count = match_settings.local_players;
+        sint8 last_identifier = (sint8)pad_inputs[player_count - 1].port;
         if (last_identifier != -1 && (sint32)player_count > 0)
         {
             uint32 player = 0;
-            uint32 packet = 0x800d1d00;
+            const PAD_INPUT *packet = pad_inputs;
             do
             {
-                uint32 identifier = r_u8(packet + 14);
-                w_u8(0x80089788 + player, identifier);
-                uint32 count = r_u32(0x800d2e88);
+                uint32 identifier = packet->port;
+                saved_pad_ids[player] = (uint8)identifier;
+                uint32 count = match_settings.local_players;
                 ++player;
-                packet += 24;
+                ++packet;
                 if ((sint32)player >= (sint32)count)
                     break;
             } while (1);
         }
-        if (r_u32(0x800d2f20) != 0 || r_u32(0x800d2e8c) != 0)
+        if (match_settings.flow.display_mode != 0 || match_settings.remote_players != 0)
         {
-            sub_8003E6D8();
+            pad_reset_inputs();
         }
-        if ((sint32)r_u32(0x800d2e88) > 0)
+        if ((sint32)match_settings.local_players > 0)
         {
             uint32 player = 0;
-            uint32 record = 0x800d2e88;
             do
             {
                 uint32 enabled = 0;
-                if (r_u32(0x800d2f18) == 3)
-                    enabled = r_u32(record + 0x178) != 0;
-                sub_8003E728(player, enabled);
-                uint32 count = r_u32(0x800d2e88);
+                if (match_settings.flow.current_mode == 3)
+                    enabled = match_settings.players[player].controls.vibration != 0;
+                pad_enable_feedback(player, enabled);
+                uint32 count = match_settings.local_players;
                 ++player;
-                record += 144;
                 if ((sint32)player >= (sint32)count)
                     break;
             } while (1);
         }
         peer_pause = 0;
-        sub_800434F0();
-        uint32 main_cancellation = r_u32(0x800d2f1c);
-        w_u32(0x80089780, 0);
+        frame_clock_reset();
+        uint32 main_cancellation = match_settings.flow.requested_mode;
+        match_iteration = 0;
         uint32 main_render_this_iteration = 1;
         if (main_cancellation == 0)
         {
@@ -955,87 +944,88 @@ void sub_8003A070(void)
             {
                 if (main_render_this_iteration != 0)
                 {
-                    uint32 renderer = sub_8003DB80(0x8008acc8);
-                    pause_renderer = renderer;
+                    frame_advance();
                 }
-                sub_8003EDC0(0x800d1d00, 4);
-                if (r_u32(0x800d2f20) == 0)
+                pad_poll(4);
+                if (match_settings.flow.display_mode == 0)
                 {
-                    uint32 mode = r_u32(0x800d2f18);
+                    uint32 mode = match_settings.flow.current_mode;
                     if (mode - 1 < 2)
                     {
-                        uint32 pressed = r_u16(0x800d1d08) & 0x800;
-                        if (pressed != 0 || (mode == 1 && r_u32(0x800d1d10) >= 1800))
+                        uint32 pressed = pad_inputs[0].pressed & 0x800;
+                        if (pressed != 0 || (mode == 1 && pad_inputs[0].idle_frames >= 1800))
                         {
-                            if (r_u32(0x800d2ef4) != 0)
+                            if (match_settings.options.in_game_menu != 0)
                             {
                                 if (pressed != 0)
-                                    w_u32(0x800d2f20, 1);
+                                    match_settings.flow.display_mode = 1;
                                 else
-                                    w_u32(0x800d2f1c, 1);
+                                    match_settings.flow.requested_mode = 1;
                             }
                             else
                             {
-                                w_u32(0x800d2f1c, 4);
+                                match_settings.flow.requested_mode = 4;
                             }
-                            uint32 buttons = r_u16(0x800d1d08);
-                            w_u32(0x800d1d10, 0);
-                            w_u16(0x800d1d08, buttons & 0xf7ff);
+                            uint32 buttons = pad_inputs[0].pressed;
+                            pad_inputs[0].idle_frames = 0;
+                            pad_inputs[0].pressed = (uint16)(buttons & 0xf7ff);
                         }
                     }
                     else
                     {
-                        uint32 count = r_u32(0x800d2e88);
+                        uint32 count = match_settings.local_players;
                         if ((sint32)count > 0)
                         {
                             uint32 player = 0;
-                            uint32 packet = 0x800d1d00;
+                            const PAD_INPUT *packet = pad_inputs;
                             do
                             {
-                                uint32 changed = r_u16(packet + 8) & 0x800;
+                                uint32 changed = packet->pressed & 0x800;
                                 if (changed == 0)
                                 {
-                                    sint8 saved = r_s8(0x80089788 + player);
-                                    sint8 current = r_s8(packet + 14);
+                                    sint8 saved = (sint8)saved_pad_ids[player];
+                                    sint8 current = (sint8)packet->port;
                                     if (saved != current)
                                         changed = 1;
-                                    else if (r_u32(packet + 20) >= 10)
+                                    else if (packet->disconnected_frames >= 10)
                                         changed = 1;
                                 }
-                                if (changed != 0 && r_u32(0x800d2f18) == 3)
+                                if (changed != 0 && match_settings.flow.current_mode == 3)
                                 {
-                                    w_u32(0x800d2f14, player + 1);
+                                    match_settings.pause_player = player + 1;
                                     break;
                                 }
                                 ++player;
-                                packet += 24;
+                                ++packet;
                                 if ((sint32)player >= (sint32)count)
                                     break;
                             } while (1);
                         }
                     }
                 }
-                if (r_u32(0x800d2e8c) != 0 && r_u32(0x800d2f18) == 3)
+                if (match_settings.remote_players != 0 && match_settings.flow.current_mode == 3)
                 {
-                    uint32 first_check = sub_80039FC8();
+                    uint32 first_check = match_get_iteration();
                     local_clock = first_check;
-                    uint32 second_check = sub_8003A008();
+                    uint32 second_check = match_random_state();
                     local_checksum = second_check;
                     for (;;)
                     {
                         /* original receive-ownership repair: TM3-MAIN-SERIAL-001 */
-                        uint32 serial_role = r_u32(0x800D3470);
-                        uint32 success = sub_80047630(0x800d2f14, 4, peer_pause_address, 4);
-                        if (success != 0 && (serial_role == 1 || serial_role == 2) && r_u32(0x800d2f14) == 0 && peer_pause == 0)
+                        uint32 serial_role = serial_get_role();
+                        uint32 success = serial_transfer(&match_settings.pause_player, 4, &peer_pause, 4);
+                        if (success != 0 && (serial_role == 1 || serial_role == 2) && match_settings.pause_player == 0 && peer_pause == 0)
                         {
-                            uint32 local_count = r_u32(0x800d2e88);
-                            uint32 other_count = r_u32(0x800d2e8c);
-                            success = sub_80047630(0x800d1d00, local_count * 24, 0x800d1d00 + local_count * 24, other_count * 24);
+                            uint32 local_count = match_settings.local_players;
+                            uint32 other_count = match_settings.remote_players;
+                            if (local_count > 4 || other_count > 4)
+                                draft_unimplemented("Invalid Link input count");
+                            success = serial_transfer(pad_inputs, local_count * 24, pad_inputs + local_count, other_count * 24);
                             if (success != 0)
                             {
-                                success = sub_80047630(local_clock_address, 4, peer_clock_address, 4);
+                                success = serial_transfer(&local_clock, 4, &peer_clock, 4);
                                 if (success != 0)
-                                    success = sub_80047630(local_checksum_address, 4, peer_checksum_address, 4);
+                                    success = serial_transfer(&local_checksum, 4, &peer_checksum, 4);
                             }
                         }
                         else
@@ -1044,190 +1034,189 @@ void sub_8003A070(void)
                         }
                         if (success == 0)
                         {
-                            if (r_u32(0x800d2f1c) != 0)
+                            if (match_settings.flow.requested_mode != 0)
                                 break;
                             uint32 other_changed = peer_pause;
-                            uint32 result = sub_80039EC0(pause_renderer_address, other_changed);
+                            uint32 result = pause_run(other_changed);
                             if (result == 5)
                             {
-                                uint32 cancellation = r_u32(0x800d2ef4) != 0 ? 1 : 4;
-                                w_u32(0x800d2f1c, cancellation);
+                                uint32 cancellation = match_settings.options.in_game_menu != 0 ? 1 : 4;
+                                match_settings.flow.requested_mode = cancellation;
                             }
                             continue;
                         }
-                        if (r_u32(0x800d2f1c) != 0)
+                        if (match_settings.flow.requested_mode != 0)
                             break;
                         uint32 received = peer_clock;
                         uint32 sent = local_clock;
                         if (received != sent)
                         {
-                            sub_8004664C(1);
+                            match_handle_link_error(1);
                         }
                         else
                         {
                             received = peer_checksum;
                             sent = local_checksum;
                             if (received != sent)
-                                sub_8004664C(2);
+                                match_handle_link_error(2);
                         }
                         break;
                     }
                 }
-                else if (r_u32(0x800d2f14) != 0)
+                else if (match_settings.pause_player != 0)
                 {
-                    uint32 result = sub_80039EC0(pause_renderer_address, 0);
+                    uint32 result = pause_run(0);
                     if (result == 5)
                     {
-                        uint32 cancellation = r_u32(0x800d2ef4) != 0 ? 1 : 4;
-                        w_u32(0x800d2f1c, cancellation);
+                        uint32 cancellation = match_settings.options.in_game_menu != 0 ? 1 : 4;
+                        match_settings.flow.requested_mode = cancellation;
                     }
                 }
-                sub_8004AA74();
-                if ((sint32)r_u32(0x800d2e88) > 0)
+                objects_update();
+                if ((sint32)match_settings.local_players > 0)
                 {
                     uint32 player = 0;
-                    uint32 packet = 0x800d1d00;
-                    uint32 record = 0x800d1dc0;
+                    const PAD_INPUT *packet = pad_inputs;
+                    GAME_CAMERA *record = frame_render.cameras;
                     do
                     {
-                        sub_8003F24C(record, packet);
-                        packet += 24;
-                        uint32 count = r_u32(0x800d2e88);
+                        camera_update(record, packet);
+                        ++packet;
+                        uint32 count = match_settings.local_players;
                         ++player;
-                        record += 108;
+                        ++record;
                         if ((sint32)player >= (sint32)count)
                             break;
                     } while (1);
                 }
-                sub_80040F1C();
-                sub_8003AEBC();
-                sub_80041BE0();
+                sound_mix_voices();
+                world_animate_texture();
+                hud_tick_messages();
                 if (main_render_this_iteration == 0)
                 {
                     VSync(0);
                 }
                 else
                 {
-                    sub_8003DCCC();
-                    sub_8003DF8C();
+                    frame_render_views();
+                    frame_wait();
                 }
-                uint32 main_special_mode = r_u32(0x800d2f20);
+                uint32 main_special_mode = match_settings.flow.display_mode;
                 if (main_special_mode != 0)
                 {
                     sub_8004C73C();
                 }
-                else if ((sint32)r_u32(0x800d2e88) > 0)
+                else if ((sint32)match_settings.local_players > 0)
                 {
                     uint32 player = 0;
-                    uint32 packet = 0x800d1d00;
-                    uint32 record = 0x800d1dc0;
-                    uint32 game_record = 0x800d2e88;
+                    const PAD_INPUT *packet = pad_inputs;
+                    GAME_CAMERA *record = frame_render.cameras;
                     do
                     {
-                        if ((r_u16(packet + 8) & 0x100) != 0)
+                        if ((packet->pressed & 0x100) != 0)
                         {
-                            uint32 selection = r_u32(record + 100) + 1;
-                            w_u32(record + 100, selection);
+                            uint32 selection = record->mode + 1;
+                            record->mode = selection;
                             if (selection >= 4)
-                                w_u32(record + 100, 0);
-                            w_u32(record + 96, 1);
+                                record->mode = 0;
+                            record->reset = 1;
                         }
                         else
                         {
-                            w_u32(record + 96, 0);
+                            record->reset = 0;
                         }
-                        uint32 selection = r_u32(record + 100);
-                        record += 108;
-                        packet += 24;
+                        uint32 selection = record->mode;
+                        ++record;
+                        ++packet;
                         ++player;
-                        w_u32(game_record + 384, selection);
-                        uint32 count = r_u32(0x800d2e88);
-                        game_record += 144;
+                        match_settings.players[player - 1].controls.camera = selection;
+                        uint32 count = match_settings.local_players;
                         if ((sint32)player >= (sint32)count)
                             break;
                     } while (1);
                 }
-                if (main_special_mode == 0 && r_u32(0x800d2f18) - 1 < 2)
+                if (main_special_mode == 0 && match_settings.flow.current_mode - 1 < 2)
                 {
                     uint32 toggle_render = 0;
                     uint32 player = 0;
-                    if ((sint32)r_u32(0x800d2e88) > 0)
+                    if ((sint32)match_settings.local_players > 0)
                     {
-                        uint32 packet = 0x800d1d00;
-                        uint32 record = 0x800d1dc0;
+                        const PAD_INPUT *packet = pad_inputs;
+                        GAME_CAMERA *record = frame_render.cameras;
                         do
                         {
-                            uint32 selected = r_u32(record + 104);
+                            GAME_OBJECT *selected = record->vehicle;
                             if (selected == 0)
                             {
-                                if ((r_u16(packet + 8) & 12) != 0)
+                                if ((packet->pressed & 12) != 0)
                                 {
-                                    uint32 first = r_u32(0x800d3418);
-                                    w_u32(record + 96, 1);
-                                    w_u32(record + 104, first);
+                                    GAME_OBJECT *first = match_settings.registry.vehicles[0];
+                                    record->reset = 1;
+                                    record->vehicle = first;
                                 }
                             }
                             else
                             {
-                                uint32 length = r_u32(0x800d340c);
+                                uint32 length = match_settings.registry.count;
                                 uint32 index = 0;
                                 if ((sint32)length > 0)
                                 {
                                     do
                                     {
-                                        if (selected == r_u32(0x800d3418 + index * 4))
+                                        if (selected == match_settings.registry.vehicles[index])
                                             break;
                                         ++index;
                                     } while ((sint32)index < (sint32)length);
                                 }
-                                if ((r_u16(packet + 8) & 4) != 0)
+                                if ((packet->pressed & 4) != 0)
                                 {
                                     --index;
                                     if ((sint32)index < 0)
-                                        index = r_u32(0x800d340c) - 1;
+                                        index = match_settings.registry.count - 1;
                                 }
-                                if ((r_u16(packet + 8) & 8) != 0)
+                                if ((packet->pressed & 8) != 0)
                                 {
-                                    length = r_u32(0x800d340c);
+                                    length = match_settings.registry.count;
                                     ++index;
                                     if ((sint32)index >= (sint32)length)
                                         index = 0;
                                 }
-                                uint32 previous = r_u32(record + 104);
-                                uint32 next = r_u32(0x800d3418 + index * 4);
+                                XASSERT(index < VEHICLE_CAPACITY);
+                                GAME_OBJECT *previous = record->vehicle;
+                                GAME_OBJECT *next = match_settings.registry.vehicles[index];
                                 if (previous != next)
                                 {
-                                    w_u32(record + 104, next);
-                                    w_u32(record + 96, 1);
+                                    record->vehicle = next;
+                                    record->reset = 1;
                                 }
                             }
-                            if ((r_u16(packet) & 2) != 0)
-                                w_u32(record + 92, r_u32(record + 92) - 16);
-                            if ((r_u16(packet) & 1) != 0)
-                                w_u32(record + 92, r_u32(record + 92) + 16);
-                            if ((r_u16(packet) & 0x8000) != 0)
+                            if ((packet->buttons & 2) != 0)
+                                record->orbit = record->orbit - 16;
+                            if ((packet->buttons & 1) != 0)
+                                record->orbit = record->orbit + 16;
+                            if ((packet->buttons & 0x8000) != 0)
                             {
                                 VSync(0);
                                 VSync(0);
                                 VSync(0);
                             }
-                            uint32 buttons = r_u16(packet);
+                            uint32 buttons = packet->buttons;
                             if ((buttons & 0x2000) != 0)
                                 toggle_render = 1;
                             if ((buttons & 0x4000) != 0)
                             {
-                                sub_800407B0();
+                                sound_stop_all();
                                 do
                                 {
                                     VSync(0);
-                                    sub_8003EDC0(0x800d1d00, 8);
+                                    pad_poll(8);
                                     VSync(0);
-                                } while ((r_u16(packet) & 0x4000) != 0);
+                                } while ((packet->buttons & 0x4000) != 0);
                             }
-                            packet += 24;
-                            uint32 count = r_u32(0x800d2e88);
+                            ++packet;
+                            uint32 count = match_settings.local_players;
                             ++player;
-                            record += 108;
+                            ++record;
                             if ((sint32)player >= (sint32)count)
                                 break;
                         } while (1);
@@ -1237,539 +1226,339 @@ void sub_8003A070(void)
                     else
                         main_render_this_iteration = 1;
                 }
-                sub_800459B8();
-                uint32 iteration = r_u32(0x80089780);
-                uint32 cancellation = r_u32(0x800d2f1c);
-                w_u32(0x80089780, iteration + 1);
+                match_update_outcome();
+                uint32 iteration = match_iteration;
+                uint32 cancellation = match_settings.flow.requested_mode;
+                match_iteration = iteration + 1;
                 /* repeat the inner loop only when cancellation is zero */
                 if (cancellation != 0)
                     break;
             }
         }
-        sub_800407B0();
+        sound_stop_all();
         nullsub_6();
     }
 }
 
 /* Unverified draft; TODO items require later review */
-uint32 sub_8004D838(uint32 frame)
+uint32 menu_draw(void)
 {
     FUNCTION_MARKER(0x8004D838, "SCUS_942.49");
     uint32 text_x_storage;
-    for (uint32 packet = 0; packet != 3; ++packet)
+    FRAME_PACKETS *draw = frame_render.draw;
+    MENU_PACKETS *packets = &draw->menu;
+    for (uint32 layer = 0; layer < 3; ++layer)
     {
-        uint32 address = frame + 134084 + 4 * packet;
-        uint32 tag = r_u32(address);
-        uint32 head = r_u32(frame + 88);
-        w_u32(address, (tag & 0xFF000000) | (head & 0xFFFFFF));
-        head = r_u32(frame + 88);
-        w_u32(frame + 88, (head & 0xFF000000) | (address & 0xFFFFFF));
+        AddPrim(draw->ordering, &draw->layers[layer]);
     }
-    uint32 menu = r_u32(0x80089BE4);
-    sint32 title_y = r_s16(menu + 4);
-    if (menu == 0x8007FF14)
+    MENU_PAGE *menu = menu_state.page;
+    sint32 title_y = menu->title_y;
+    if (menu == &menu_pages[PAGE_ROOT])
     {
-        uint32 record = 0x800D3920;
-        do
+        static const uint8 palette[8][3] = {
+            {255, 128, 128}, {255, 192, 128}, {255, 255, 128}, {128, 128, 128},
+            {128, 171, 255}, {149, 128, 255}, {123, 73, 149}, {64, 64, 64}
+        };
+        for (uint32 corner = 0; corner < 4; ++corner)
         {
-            uint32 red = r_u8(record);
-            uint32 target_red = r_u8(record + 3);
-            if (red == target_red)
+            uint8 *current = menu_state.logo[corner].current;
+            uint8 *target = menu_state.logo[corner].target;
+            uint32 *velocity = menu_state.logo[corner].velocity;
+            if (current[0] == target[0] && current[1] == target[1] && current[2] == target[2])
             {
-                uint32 green = r_u8(record + 1);
-                uint32 target_green = r_u8(record + 4);
-                if (green == target_green)
+                const uint8 *color = palette[match_random() % 8];
+                memcpy(target, color, 3);
+                for (uint32 channel = 0; channel < 3; ++channel)
                 {
-                    uint32 blue = r_u8(record + 2);
-                    uint32 target_blue = r_u8(record + 5);
-                    if (blue == target_blue)
-                    {
-                        sint32 random = (sint32)sub_80039FD4();
-                        uint32 palette = 0x80080C04 + (uint32)(random % 8) * 3;
-                        uint32 color = r_u8(palette);
-                        w_u8(record + 3, color);
-                        color = r_u8(palette + 1);
-                        w_u8(record + 4, color);
-                        color = r_u8(palette + 2);
-                        target_red = r_u8(record + 3);
-                        w_u8(record + 5, color);
-                        red = r_u8(record);
-                        sint32 difference = (sint32)target_red - (sint32)red;
-                        for (uint32 channel = 0; channel != 3; ++channel)
-                        {
-                            if (channel != 0)
-                            {
-                                uint32 target = r_u8(record + channel + 3);
-                                uint32 current = r_u8(record + channel);
-                                difference = (sint32)target - (sint32)current;
-                            }
-                            uint32 mode = r_u32(0x800D2F20);
-                            sint32 factor = mode == 2 ? 204 : 136;
-                            sint32 velocity = (difference * factor + 2048) >> 12;
-                            uint32 velocity_address = record + 8 + 4 * channel;
-                            w_u32(velocity_address, (uint32)velocity);
-                            if (r_u32(velocity_address) == 0)
-                            {
-                                uint32 target = r_u8(record + channel + 3);
-                                uint32 current = r_u8(record + channel);
-                                difference = (sint32)target - (sint32)current;
-                                sint32 direction = (difference > 0) - (difference < 0);
-                                w_u32(velocity_address, (uint32)direction);
-                            }
-                        }
-                    }
+                    sint32 difference = target[channel] - current[channel];
+                    sint32 factor = match_settings.flow.display_mode == 2 ? 204 : 136;
+                    sint32 step = (difference * factor + 2048) >> 12;
+                    if (!step)
+                        step = (difference > 0) - (difference < 0);
+                    velocity[channel] = (uint32)step;
                 }
             }
-            for (uint32 channel = 0; channel != 3; ++channel)
+            for (uint32 channel = 0; channel < 3; ++channel)
             {
-                uint32 current = r_u8(record + channel);
-                uint32 target = r_u8(record + channel + 3);
-                uint32 velocity_address = record + 8 + 4 * channel;
-                uint32 velocity = r_u32(velocity_address);
-                sint32 difference = (sint32)current - (sint32)target;
+                sint32 difference = current[channel] - target[channel];
                 uint32 distance = difference < 0 ? (uint32)-difference : (uint32)difference;
-                uint32 sign = 0 - (velocity >> 31);
-                uint32 magnitude = (velocity ^ sign) - sign;
+                uint32 sign = 0u - (velocity[channel] >> 31);
+                uint32 magnitude = (velocity[channel] ^ sign) - sign;
                 if ((sint32)distance < (sint32)magnitude)
-                    w_u8(record + channel, target);
+                    current[channel] = target[channel];
                 else
-                {
-                    uint32 increment = r_u8(velocity_address);
-                    w_u8(record + channel, current + increment);
-                }
+                    current[channel] = (uint8)(current[channel] + (uint8)velocity[channel]);
             }
-            record += 20;
-        } while (record < 0x800D3970);
-        uint32 color = r_u8(0x800D3920);
-        uint32 background_tag = r_u32(frame + 134136);
-        w_u8(frame + 134140, color);
-        color = r_u8(0x800D3921);
-        w_u8(frame + 134141, color);
-        color = r_u8(0x800D3922);
-        w_u8(frame + 134142, color);
-        color = r_u8(0x800D3934);
-        w_u8(frame + 134152, color);
-        color = r_u8(0x800D3935);
-        w_u8(frame + 134153, color);
-        color = r_u8(0x800D3936);
-        w_u8(frame + 134154, color);
-        color = r_u8(0x800D3948);
-        w_u8(frame + 134164, color);
-        uint32 head = r_u32(frame + 134088);
-        color = r_u8(0x800D3949);
-        background_tag = (background_tag & 0xFF000000) | (head & 0xFFFFFF);
-        w_u8(frame + 134165, color);
-        color = r_u8(0x800D394A);
-        head = r_u32(frame + 134088);
-        w_u8(frame + 134166, color);
-        color = r_u8(0x800D395C);
-        head = (head & 0xFF000000) | ((frame + 134136) & 0xFFFFFF);
-        w_u8(frame + 134176, color);
-        color = r_u8(0x800D395D);
-        w_u8(frame + 134177, color);
-        uint32 end_tag = r_u32(frame + 134188);
-        color = r_u8(0x800D395E);
-        w_u32(frame + 134088, head);
-        uint32 end_head = r_u32(frame + 134088);
-        w_u32(frame + 134136, background_tag);
-        end_tag = (end_tag & 0xFF000000) | (head & 0xFFFFFF);
-        end_head = (end_head & 0xFF000000) | ((frame + 134188) & 0xFFFFFF);
-        w_u32(frame + 134188, end_tag);
-        w_u8(frame + 134178, color);
-        w_u32(frame + 134088, end_head);
+        }
+        POLY_GT4 *poly = &packets->logo;
+        const uint8 *color = menu_state.logo[0].current;
+        setRGB0(poly, color[0], color[1], color[2]);
+        color = menu_state.logo[1].current;
+        setRGB1(poly, color[0], color[1], color[2]);
+        color = menu_state.logo[2].current;
+        setRGB2(poly, color[0], color[1], color[2]);
+        color = menu_state.logo[3].current;
+        setRGB3(poly, color[0], color[1], color[2]);
+        AddPrim(&draw->layers[1], poly);
+        AddPrim(&draw->layers[1], &packets->logo_shadow);
     }
-    else if (r_u32(menu))
+    else if (menu->title)
     {
         uint32 center = 160;
-        if (r_u32(0x800D2F20) == 2 && sub_8004C6C0(menu))
+        if (match_settings.flow.display_mode == 2 && menu_vehicle_category(menu))
             center = 240;
-        uint32 current_menu = r_u32(0x80089BE4);
-        uint32 title = r_u32(current_menu);
-        uint32 title_width = sub_80049238(&text_x_storage, 0x8007F11C, title, 2 * center);
+        MENU_PAGE *current_menu = menu_state.page;
+        const char *title = current_menu->title;
+        uint32 title_width = sub_80049238(&text_x_storage, &title_font, title, 2 * center);
         uint32 title_x = text_x_storage;
-        uint32 world = r_u32(0x80089CBC);
-        current_menu = r_u32(0x80089BE4);
-        uint32 red = r_u8(world + 6);
-        uint32 green = r_u8(world + 7);
-        uint32 blue = r_u8(world + 8);
-        title = r_u32(current_menu);
+        current_menu = menu_state.page;
+        uint32 red = terrain.environment.title.red;
+        uint32 green = terrain.environment.title.green;
+        uint32 blue = terrain.environment.title.blue;
+        title = current_menu->title;
         uint32 edge_y = (uint32)title_y - 1;
-        sub_80049284(title, 0x8007F11C, title_x, (uint32)title_y, frame, frame + 134088, 18, red, green, blue, 1u, 1u);
+        hud_draw_text(title, &title_font, title_x, (uint32)title_y, &draw->layers[1], 18, red, green, blue, 1u, 1u);
 
         title_x = (uint16)text_x_storage;
-        w_u16(frame + 134238, edge_y - 2);
-        w_u16(frame + 134246, edge_y - 2);
         uint32 left = title_x - 12;
         uint32 right = title_x + title_width + 12;
-        w_u16(frame + 134236, left);
-        w_u16(frame + 134244, right);
-        w_u16(frame + 134252, left);
-        uint32 height = r_u8(0x8007F130);
-        uint32 first_left = r_u16(frame + 134236);
-        w_u16(frame + 134260, right);
-        w_u16(frame + 134254, edge_y + ((height + 4) >> 1) - 2);
-        height = r_u8(0x8007F130);
-        w_u16(frame + 134272, left);
-        w_u16(frame + 134262, edge_y + ((height + 4) >> 1) - 2);
-        height = r_u8(0x8007F130);
-        w_u16(frame + 134280, right);
-        w_u16(frame + 134274, edge_y + ((height + 4) >> 1) - 2);
-        height = r_u8(0x8007F130);
-        w_u16(frame + 134288, left);
-        w_u16(frame + 134282, edge_y + ((height + 4) >> 1) - 2);
-        height = r_u8(0x8007F130);
-        w_u16(frame + 134296, right);
-        uint32 half_height = (height + 4) >> 1;
-        w_u16(frame + 134290, edge_y + half_height - 2 + half_height);
-        uint32 edge_left = r_u16(frame + 134236);
-        height = r_u8(0x8007F130);
-        uint32 edge_right = r_u16(frame + 134260);
-        w_u16(frame + 134322, 1);
-        w_u16(frame + 134316, edge_left - 1);
-        uint32 edge_top = r_u16(frame + 134238);
-        w_u16(frame + 134320, edge_right - first_left + 1);
-        edge_left = r_u16(frame + 134316);
-        uint32 edge_width = r_u16(frame + 134320);
-        w_u16(frame + 134318, edge_top - 1);
-        half_height = (height + 4) >> 1;
-        w_u16(frame + 134298, edge_y + half_height - 2 + half_height);
-        w_u16(frame + 134332, edge_left + edge_width);
-
-        uint32 background_tag = r_u32(frame + 134228);
-        uint32 head_low = r_u32(frame + 134088);
-        uint32 head_high = r_u32(frame + 134088);
-        uint32 middle_tag = r_u32(frame + 134264);
-        uint32 saved_top = r_u16(frame + 134318);
-        uint32 title_top = r_u16(frame + 134238);
-        edge_width = r_u16(frame + 134320);
-        edge_left = r_u16(frame + 134316);
-        background_tag = (background_tag & 0xFF000000) | (head_low & 0xFFFFFF);
-        uint32 background_head = (head_high & 0xFF000000) | ((frame + 134228) & 0xFFFFFF);
-        middle_tag = (middle_tag & 0xFF000000) | (background_head & 0xFFFFFF);
-        uint32 lower_bottom = r_u16(frame + 134298);
-        uint32 bottom_tag = r_u32(frame + 134300);
-        w_u16(frame + 134334, saved_top);
-        uint32 upper_bottom = r_u16(frame + 134290);
-        w_u16(frame + 134336, 1);
-        w_u16(frame + 134354, 1);
-        w_u32(frame + 134088, background_head);
-        w_u16(frame + 134352, edge_width);
-        w_u16(frame + 134364, edge_left);
-        w_u16(frame + 134368, 1);
-        w_u32(frame + 134228, background_tag);
-        w_u32(frame + 134264, middle_tag);
-        height = lower_bottom - title_top + 1;
-        uint32 first_x = r_u16(frame + 134236);
-        w_u16(frame + 134338, height);
-        edge_top = r_u16(frame + 134318);
-        height = r_u16(frame + 134338);
-        w_u16(frame + 134350, upper_bottom);
-        w_u16(frame + 134348, first_x);
-        uint32 middle_head = r_u32(frame + 134088);
-        w_u16(frame + 134366, edge_top + 1);
-        w_u16(frame + 134370, height);
-        middle_head = (middle_head & 0xFF000000) | ((frame + 134264) & 0xFFFFFF);
-        w_u32(frame + 134088, middle_head);
-        uint32 bottom_head = r_u32(frame + 134088);
-        bottom_tag = (bottom_tag & 0xFF000000) | (middle_head & 0xFFFFFF);
-        w_u32(frame + 134300, bottom_tag);
-        bottom_head = (bottom_head & 0xFF000000) | ((frame + 134300) & 0xFFFFFF);
-        w_u32(frame + 134088, bottom_head);
-        uint32 edge_packet = frame + 134308;
-        for (uint32 edge = 0; edge != 4; ++edge)
+        uint32 top = edge_y - 2;
+        uint32 half_height = (title_font.line_height + 4) >> 1;
+        uint32 bottom = top + 2 * half_height;
+        for (uint32 index = 0; index < 2; ++index)
         {
-            uint32 tag = r_u32(edge_packet);
-            uint32 head = r_u32(frame + 134088);
-            w_u32(edge_packet, (tag & 0xFF000000) | (head & 0xFFFFFF));
-            head = r_u32(frame + 134088);
-            w_u32(frame + 134088, (head & 0xFF000000) | (edge_packet & 0xFFFFFF));
-            edge_packet += 16;
+            POLY_G4 *poly = &packets->title[index];
+            for (uint32 corner = 0; corner < 4; ++corner)
+            {
+                poly->p[corner].xy.x = (sint16)((corner & 1) ? right : left);
+                poly->p[corner].xy.y = (sint16)(top + (index + (corner >> 1)) * half_height);
+            }
+            AddPrim(&draw->layers[1], poly);
+        }
+        AddPrim(&draw->layers[1], &packets->title_mode);
+        TILE *edges = packets->title_edges;
+        setXY0(&edges[0], left - 1, top - 1);
+        setWH(&edges[0], right - left + 1, 1);
+        setXY0(&edges[1], right, top - 1);
+        setWH(&edges[1], 1, bottom - top + 1);
+        setXY0(&edges[2], left, bottom);
+        setWH(&edges[2], right - left + 1, 1);
+        setXY0(&edges[3], left - 1, top);
+        setWH(&edges[3], 1, bottom - top + 1);
+        for (uint32 edge = 0; edge < 4; ++edge)
+        {
+            AddPrim(&draw->layers[1], &edges[edge]);
         }
     }
-    menu = r_u32(0x80089BE4);
-    sint32 selected = r_s8(menu + 21);
+    menu = menu_state.page;
+    sint32 selected = menu->selected;
     uint32 help_index = selected == -1 ? 0 : (uint32)selected;
-    uint32 help = r_u32(menu + 28 * help_index + 32);
+    const MENU_HELP *help = menu->items[help_index].help;
     if (help)
-        sub_8004D344(frame, help);
-    menu = r_u32(0x80089BE4);
-    uint32 count = r_u8(menu + 20);
-    uint32 y = (uint32)r_s16(menu + 8);
+        menu_draw_help(help);
+    menu = menu_state.page;
+    uint32 count = menu->count;
+    uint32 y = (uint32)menu->y;
     if (count)
     {
         uint32 index = 0;
-        uint32 row_offset = 0;
         do
         {
-            sint32 x = r_s16(menu + 6);
+            sint32 x = menu->x;
             if (x == -1)
             {
-                uint32 title = r_u32(menu + row_offset + 24);
-                sub_80049238(&text_x_storage, 0x8007F004, title, 320);
+                const char *title = menu->items[index].title;
+                sub_80049238(&text_x_storage, &small_font, title, 320);
             }
             else
                 text_x_storage = x;
-            uint32 current_menu = r_u32(0x80089BE4);
-            uint32 predicate = r_u32(current_menu + row_offset + 48);
-            uint32 enabled = predicate == 0 ? 1 : draft_indirect(predicate, 0u);
+            MENU_PAGE *current_menu = menu_state.page;
+            uint32 (*predicate)(void) = current_menu->items[index].enabled;
+            uint32 enabled = predicate ? predicate() : 1;
             if (enabled)
             {
-                current_menu = r_u32(0x80089BE4);
+                current_menu = menu_state.page;
                 uint32 text_x = text_x_storage;
-                selected = r_s8(current_menu + 21);
-                sint32 link_index = r_s8(current_menu + 21);
-                uint32 link = r_u32(current_menu + 28 * (uint32)link_index + 28);
-                uint32 title = r_u32(current_menu + row_offset + 24);
-                sub_8004D628(title, text_x, y, index, (uint32)selected, 64, link != 0, 0x8007F004, frame);
+                selected = current_menu->selected;
+                /* with no selection the original link load aliases the page title */
+                uint32 link = selected == -1 ? current_menu->title != NULL : current_menu->items[selected].target != NULL;
+                const char *title = current_menu->items[index].title;
+                menu_draw_label(title, text_x, y, index, (uint32)selected, 64, link != 0, &small_font);
             }
             else
             {
                 uint32 text_x = text_x_storage;
-                uint32 world = r_u32(0x80089CBC);
-                uint32 red = r_u8(world + 3) >> 1;
-                uint32 green = r_u8(world + 4) >> 1;
-                uint32 blue = r_u8(world + 5) >> 1;
-                current_menu = r_u32(0x80089BE4);
-                uint32 title = r_u32(current_menu + row_offset + 24);
-                sub_80049284(title, 0x8007F004, text_x, y, frame, frame + 134088, 3, red, green, blue);
+                uint32 red = terrain.environment.text.red >> 1;
+                uint32 green = terrain.environment.text.green >> 1;
+                uint32 blue = terrain.environment.text.blue >> 1;
+                current_menu = menu_state.page;
+                const char *title = current_menu->items[index].title;
+                hud_draw_text(title, &small_font, text_x, y, &draw->layers[1], 3, red, green, blue);
             }
-            current_menu = r_u32(0x80089BE4);
-            selected = r_s8(current_menu + 21);
-            if (index == (uint32)selected || r_u32(current_menu + row_offset + 40))
+            current_menu = menu_state.page;
+            selected = current_menu->selected;
+            if (index == (uint32)selected || current_menu->items[index].always_draw)
             {
-                uint32 detail = r_u32(current_menu + row_offset + 44);
+                const MENU_DETAIL *detail = current_menu->items[index].detail;
                 if (detail)
                 {
-                    uint32 title = r_u32(current_menu + row_offset + 24);
-                    uint32 width = sub_80049130(0x8007F004, title);
-                    current_menu = r_u32(0x80089BE4);
+                    const char *title = current_menu->items[index].title;
+                    uint32 width = hud_text_width(&small_font, title);
+                    current_menu = menu_state.page;
                     uint32 text_x = text_x_storage;
-                    detail = r_u32(current_menu + row_offset + 44);
-                    draft_indirect(detail, 3u, frame, text_x + width, y);
+                    detail = current_menu->items[index].detail;
+                    if (detail->draw)
+                        detail->draw(text_x + width, y);
+                    else if (detail->render)
+                        detail->render(text_x + width, y);
+                    else
+                        detail->draw_frame();
                 }
             }
-            row_offset += 28;
             ++index;
-            menu = r_u32(0x80089BE4);
-            uint32 font_height = r_u8(0x8007F018);
-            uint32 spacing = r_u8(menu + 10);
-            count = r_u8(menu + 20);
+            menu = menu_state.page;
+            uint32 font_height = small_font.line_height;
+            uint32 spacing = menu->spacing;
+            count = menu->count;
             y += font_height + spacing;
         } while (index < count);
     }
-    uint32 mode = r_u32(0x800D2F20);
-    uint32 packet_offsets[5];
-    uint32 packet_count;
-    if (mode == 2)
+    if (match_settings.flow.display_mode == 2)
     {
-        menu = r_u32(0x80089BE4);
-        uint32 category = sub_8004C6C0(menu);
-        if (category == 0)
-            return category;
-        packet_offsets[0] = 134696;
-        packet_offsets[1] = 134732;
-        packet_offsets[2] = 134768;
-        packet_offsets[3] = 134668;
-        packet_offsets[4] = 134688;
-        packet_count = 5;
+        if (!menu_vehicle_category(menu_state.page))
+            return 0;
+        AddPrim(draw->ordering, &packets->dividers[0]);
+        AddPrim(draw->ordering, &packets->dividers[1]);
+        AddPrim(draw->ordering, &packets->divider_mode);
+        AddPrim(draw->ordering, &packets->portrait);
+        AddPrim(draw->ordering, &packets->portrait_mode);
     }
     else
     {
-        packet_offsets[0] = 134096;
-        packet_offsets[1] = 134112;
-        packet_offsets[2] = 134128;
-        packet_count = 3;
+        AddPrim(draw->ordering, &packets->overlay[0]);
+        AddPrim(draw->ordering, &packets->overlay[1]);
+        AddPrim(draw->ordering, &packets->overlay_mode);
     }
-    uint32 head = 0;
-    for (uint32 packet = 0; packet != packet_count; ++packet)
-    {
-        uint32 address = frame + packet_offsets[packet];
-        uint32 tag = r_u32(address);
-        if (packet == 0)
-            head = r_u32(frame + 88);
-        w_u32(address, (tag & 0xFF000000) | (head & 0xFFFFFF));
-        head = r_u32(frame + 88);
-        head = (head & 0xFF000000) | (address & 0xFFFFFF);
-        w_u32(frame + 88, head);
-    }
-    return head;
+    return draw->ordering[0];
 }
 
 /* Unverified draft; TODO items require later review */
 uint32 sub_8004C73C(void)
 {
     FUNCTION_MARKER(0x8004C73C, "SCUS_942.49");
-    if (r_u32(0x80089C00))
+    if (menu_state.entered)
     {
-        uint32 first = r_u32(0x800D2910);
-        uint32 second = r_u32(0x800D2914);
-        uint32 third = r_u32(0x800D2918);
-        w_u32(0x800D3700, first);
-        w_u32(0x800D3704, second);
-        w_u32(0x800D3708, third);
-        first = r_u32(0x800D291C);
-        second = r_u32(0x800D2920);
-        third = r_u32(0x800D2924);
-        w_u32(0x800D370C, first);
-        w_u32(0x800D3710, second);
-        w_u32(0x800D3714, third);
-        first = r_u32(0x800D2928);
-        w_u32(0x800D3718, first);
-        first = r_u32(0x800D2EE0);
-        second = r_u32(0x800D2EE4);
-        third = r_u32(0x800D2EE8);
-        uint32 fourth = r_u32(0x800D2EEC);
-        w_u32(0x800D2910, first);
-        w_u32(0x800D2914, second);
-        w_u32(0x800D2918, third);
-        w_u32(0x800D291C, fourth);
-        first = r_u32(0x800D2EF0);
-        second = r_u32(0x800D2EF4);
-        third = r_u32(0x800D2EF8);
-        w_u32(0x800D2920, first);
-        w_u32(0x800D2924, second);
-        w_u32(0x800D2928, third);
-        for (uint32 controller = 0; controller < 4; ++controller)
-        {
-            uint32 source = 0x800D29BC + controller * 144;
-            uint32 destination = 0x800D3720 + controller * 128;
-            for (uint32 block = 0; block < 8; ++block)
-            {
-                first = r_u32(source);
-                second = r_u32(source + 4);
-                third = r_u32(source + 8);
-                fourth = r_u32(source + 12);
-                w_u32(destination, first);
-                w_u32(destination + 4, second);
-                w_u32(destination + 8, third);
-                w_u32(destination + 12, fourth);
-                source += 16;
-                destination += 16;
-            }
-            source = 0x800D2F8C + controller * 144;
-            destination = 0x800D29BC + controller * 144;
-            for (uint32 block = 0; block < 8; ++block)
-            {
-                first = r_u32(source);
-                second = r_u32(source + 4);
-                third = r_u32(source + 8);
-                fourth = r_u32(source + 12);
-                w_u32(destination, first);
-                w_u32(destination + 4, second);
-                w_u32(destination + 8, third);
-                w_u32(destination + 12, fourth);
-                source += 16;
-                destination += 16;
-            }
-        }
+        settings_begin_edit();
     }
-    uint32 leave_root = r_u16(0x800D1D08) & 0x800;
+    uint32 leave_root = pad_inputs[0].pressed & 0x800;
     if (!leave_root)
     {
-        uint32 mode = r_u32(0x800D2F20);
-        uint32 elapsed = r_u32(0x800D1D10);
+        uint32 mode = match_settings.flow.display_mode;
+        uint32 elapsed = pad_inputs[0].idle_frames;
         leave_root = mode == 2 ? elapsed >= 0x4B0 : elapsed >= 0x708;
     }
     if (leave_root)
     {
-        uint32 menu = r_u32(0x80089BE4);
-        if (menu == 0x8007FF14 && r_u32(0x800D2F20) != 2)
+        MENU_PAGE *menu = menu_state.page;
+        if (menu == &menu_pages[PAGE_ROOT] && match_settings.flow.display_mode != 2)
         {
-            w_u32(0x800D1D10, 0);
-            w_u32(0x800D2F20, 0);
+            pad_inputs[0].idle_frames = 0;
+            match_settings.flow.display_mode = 0;
             w_u32(0x80089BFC, 0);
             return 0;
         }
     }
-    uint32 menu = r_u32(0x80089BE4);
-    uint32 callback = r_u32(menu + 16);
-    if (callback)
-        draft_indirect(callback, 0u);
-    menu = r_u32(0x80089BE4);
-    sint32 selected = r_s8(menu + 21);
+    MENU_PAGE *menu = menu_state.page;
+    const MENU_ACTION *action = &menu->action;
+    if (action->run)
+        action->run();
+    else if (action->update)
+        action->update();
+    else if (action->route)
+        action->route();
+    menu = menu_state.page;
+    sint32 selected = menu->selected;
     uint32 selected_index = selected == -1 ? 0 : (uint32)selected;
-    callback = r_u32(menu + 28 * selected_index + 36);
-    if (callback)
-        draft_indirect(callback, 0u);
-    uint32 controller = r_u32(0x80089BEC);
-    uint32 input = 0x800D1D00 + controller * 24;
+    action = &menu->items[selected_index].action;
+    if (action->run)
+        action->run();
+    else if (action->update)
+        action->update();
+    else if (action->route)
+        action->route();
+    else if (action->sound)
+        action->sound();
+    uint32 (*callback)(void);
+    uint32 controller = menu_controller;
+    PAD_INPUT *input = &pad_inputs[controller];
     uint32 sound;
-    if (r_u16(input + 10) & 0x40)
+    if (input->released & 0x40)
     {
-        menu = r_u32(0x80089BE4);
-        selected = r_s8(menu + 21);
+        menu = menu_state.page;
+        selected = menu->selected;
         selected_index = selected == -1 ? 0 : (uint32)selected;
-        uint32 target = r_u32(menu + 28 * selected_index + 28);
+        MENU_PAGE *target = menu->items[selected_index].target;
         if (!target)
             goto finish_navigation;
         uint32 changed = 0;
-        if (target == 0x800D36E0 && menu != 0x8007FF9C)
+        if (target == &menu_pages[PAGE_START] && menu != &menu_pages[PAGE_WAIT_START])
         {
-            changed = sub_800565A4(0x800D2910, 0x800D3700, 28) != 0;
-            uint32 current = 0x800D29BC;
-            uint32 backup = 0x800D3720;
-            for (uint32 index = 0; index < 4; ++index)
-            {
-                if (sub_800565A4(current, backup, 128))
-                    changed = 1;
-                backup += 128;
-                current += 144;
-            }
+            changed = settings_changed();
         }
         if (changed && save_settings() != 1)
             goto finish_navigation;
-        if (sub_800474AC())
+        if (serial_get_role())
         {
-            menu = r_u32(0x80089BE4);
-            target = r_u32(menu + 28 * selected_index + 28);
-            if (target == 0x800D36E0 && menu != 0x8007FF9C)
+            menu = menu_state.page;
+            target = menu->items[selected_index].target;
+            if (target == &menu_pages[PAGE_START] && menu != &menu_pages[PAGE_WAIT_START])
             {
-                w_u32(0x8007FFA8, menu);
-                target = 0x8007FF9C;
+                menu_pages[PAGE_WAIT_START].parent = menu;
+                target = &menu_pages[PAGE_WAIT_START];
                 goto switch_menu;
             }
         }
-        menu = r_u32(0x80089BE4);
-        target = r_u32(menu + 28 * selected_index + 28);
+        menu = menu_state.page;
+        target = menu->items[selected_index].target;
     switch_menu:
-        w_u32(0x80089BE4, target);
-        sub_8003EDC0(0x800D1D00, 8);
-        sub_8003EDC0(0x800D1D00, 8);
-        sub_8003EDC0(0x800D1D00, 8);
+        menu_state.page = target;
+        pad_poll(8);
+        pad_poll(8);
+        pad_poll(8);
         sound = 17;
         goto play_navigation_sound;
     }
-    if ((r_u16(input + 8) & 0x10) && r_u32(0x80089BE8))
+    if ((input->pressed & 0x10) && menu_state.back_enabled)
     {
-        menu = r_u32(0x80089BE4);
-        uint32 parent = r_u32(menu + 12);
+        menu = menu_state.page;
+        MENU_PAGE *parent = menu->parent;
         if (!parent)
             goto finish_navigation;
-        w_u32(0x80089BE4, parent);
-        sub_8003EDC0(0x800D1D00, 8);
-        sub_8003EDC0(0x800D1D00, 8);
-        sub_8003EDC0(0x800D1D00, 8);
+        menu_state.page = parent;
+        pad_poll(8);
+        pad_poll(8);
+        pad_poll(8);
         sound = 19;
         goto play_navigation_sound;
     }
-    menu = r_u32(0x80089BE4);
-    if (r_s8(menu + 21) == -1)
+    menu = menu_state.page;
+    if (menu->selected == -1)
         goto finish_navigation;
-    controller = r_u32(0x80089BEC);
-    uint32 pressed = r_u16(0x800D1D08 + controller * 24);
+    controller = menu_controller;
+    uint32 pressed = pad_inputs[controller].pressed;
     if (pressed & 0x1000)
     {
         for (;;)
         {
-            menu = r_u32(0x80089BE4);
-            selected = r_s8(menu + 21);
-            uint32 raw_selected = r_u8(menu + 21);
-            uint32 previous = selected ? raw_selected - 1 : r_u8(menu + 20) - 1;
-            w_u8(menu + 21, previous);
-            menu = r_u32(0x80089BE4);
-            selected = r_s8(menu + 21);
-            callback = r_u32(menu + 28 * (uint32)selected + 48);
-            if (!callback || draft_indirect(callback, 0u))
+            menu = menu_state.page;
+            selected = menu->selected;
+            uint32 raw_selected = (uint8)menu->selected;
+            uint32 previous = selected ? raw_selected - 1 : menu->count - 1;
+            menu->selected = (sint8)previous;
+            menu = menu_state.page;
+            selected = menu->selected;
+            callback = menu->items[selected].enabled;
+            if (!callback || callback())
                 break;
         }
     }
@@ -1779,133 +1568,133 @@ uint32 sub_8004C73C(void)
             goto finish_navigation;
         do
         {
-            menu = r_u32(0x80089BE4);
-            uint32 count = r_u8(menu + 20);
-            selected = r_s8(menu + 21);
-            uint32 raw_selected = r_u8(menu + 21);
-            w_u8(menu + 21, selected == (sint32)(count - 1) ? 0 : raw_selected + 1);
-            menu = r_u32(0x80089BE4);
-            selected = r_s8(menu + 21);
-            callback = r_u32(menu + 28 * (uint32)selected + 48);
-        } while (callback && !draft_indirect(callback, 0u));
+            menu = menu_state.page;
+            uint32 count = menu->count;
+            selected = menu->selected;
+            uint32 raw_selected = (uint8)menu->selected;
+            menu->selected = selected == (sint32)(count - 1) ? 0 : (sint8)(raw_selected + 1);
+            menu = menu_state.page;
+            selected = menu->selected;
+            callback = menu->items[selected].enabled;
+        } while (callback && !callback());
     }
     sound = 18;
 play_navigation_sound:
-    sub_8004A294(22, sound, 0);
+    object_create(22, &(const SOUND_SPAWN){.sample = sound, .flags = 0});
 finish_navigation:
-    menu = r_u32(0x80089BE4);
-    if (menu == 0x800D36E0)
-        w_u32(0x800D2F1C, 3);
+    menu = menu_state.page;
+    if (menu == &menu_pages[PAGE_START])
+        match_settings.flow.requested_mode = 3;
     else
     {
-        uint32 mode = r_u32(0x800D2F20);
+        uint32 mode = match_settings.flow.display_mode;
         if (mode == 2)
             goto check_demo_timeout;
-        if (menu == 0x8007FF14 && (r_u16(0x800D1D00) & 0xF) == 15)
+        if (menu == &menu_pages[PAGE_ROOT] && (pad_inputs[0].buttons & 0xF) == 15)
         {
-            w_u32(0x800D2F1C, 4);
+            match_settings.flow.requested_mode = 4;
             goto check_finish;
         }
-        if (r_u32(0x800D2F20) != 2)
+        if (match_settings.flow.display_mode != 2)
             goto check_finish;
     check_demo_timeout:
-        menu = r_u32(0x80089BE4);
-        if (menu == 0x8007FF14)
+        menu = menu_state.page;
+        if (menu == &menu_pages[PAGE_ROOT])
         {
-            mode = r_u32(0x800D2F20);
-            uint32 elapsed = r_u32(0x800D1D10);
+            mode = match_settings.flow.display_mode;
+            uint32 elapsed = pad_inputs[0].idle_frames;
             if (mode == 2 ? elapsed >= 0x4B0 : elapsed >= 0x708)
-                w_u32(0x800D2F1C, 1);
+                match_settings.flow.requested_mode = 1;
         }
     }
 check_finish:
-    if (r_u32(0x800D2F1C))
+    if (match_settings.flow.requested_mode)
     {
-        w_u32(0x800D1D10, 0);
-        w_u32(0x80089BE4, 0x8007FF14);
-        w_u32(0x80089BEC, 0);
-        w_u32(0x80089BF4, 0xFFFFFFFF);
-        w_u32(0x800D2F20, 0);
+        pad_inputs[0].idle_frames = 0;
+        menu_state.page = &menu_pages[PAGE_ROOT];
+        menu_controller = 0;
+        assets.displayed_vehicle = 0xFFFFFFFF;
+        match_settings.flow.display_mode = 0;
         w_u32(0x80089BFC, 0);
-        w_u32(0x80089C00, 1);
+        menu_state.entered = 1;
         return 1;
     }
-    menu = r_u32(0x80089BE4);
-    selected = r_s8(menu + 21);
-    if (selected != -1 && r_u32(menu + 28 * (uint32)selected + 48))
+    menu = menu_state.page;
+    selected = menu->selected;
+    if (selected != -1 && menu->items[selected].enabled)
     {
         for (;;)
         {
-            selected = r_s8(menu + 21);
-            callback = r_u32(menu + 28 * (uint32)selected + 48);
-            if (draft_indirect(callback, 0u))
+            selected = menu->selected;
+            callback = menu->items[selected].enabled;
+            if (callback())
                 break;
-            menu = r_u32(0x80089BE4);
-            uint32 count = r_u8(menu + 20);
-            selected = r_s8(menu + 21);
-            uint32 raw_selected = r_u8(menu + 21);
-            w_u8(menu + 21, selected == (sint32)(count - 1) ? 0 : raw_selected + 1);
-            menu = r_u32(0x80089BE4);
-            selected = r_s8(menu + 21);
-            if (!r_u32(menu + 28 * (uint32)selected + 48))
+            menu = menu_state.page;
+            uint32 count = menu->count;
+            selected = menu->selected;
+            uint32 raw_selected = (uint8)menu->selected;
+            menu->selected = selected == (sint32)(count - 1) ? 0 : (sint8)(raw_selected + 1);
+            menu = menu_state.page;
+            selected = menu->selected;
+            if (!menu->items[selected].enabled)
                 break;
         }
     }
-    if (r_u32(0x800D2F20) == 2)
+    if (match_settings.flow.display_mode == 2)
     {
-        if (r_u32(0x80089C00))
-            w_u32(0x80089C0C, 0);
-        menu = r_u32(0x80089BE4);
-        if (sub_8004C6C0(menu))
+        if (menu_state.entered)
+            menu_state.previous = NULL;
+        menu = menu_state.page;
+        if (menu_vehicle_category(menu))
         {
-            if (!r_u32(0x80089C08))
+            if (!menu_state.preview_active)
             {
-                w_u32(0x800D2EFC, 1);
+                match_settings.layouts[0] = 1;
                 sub_80057750(0);
-                sub_8003CD8C(0x8008ACC8);
-                sub_8003D0A8(0x8008ACC8);
-                sub_8003D0A8(0x800AE450);
-                w_u32(0x80089C08, 1);
+                frame_configure_views();
+                frame_init_hud_packets(&frame_packets[0]);
+                frame_init_hud_packets(&frame_packets[1]);
+                menu_state.preview_active = 1;
             }
-            menu = r_u32(0x80089BE4);
+            menu = menu_state.page;
             uint32 player;
-            if (sub_8004C6C0(menu) == 1)
-                player = r_u32(0x80089BEC);
+            if (menu_vehicle_category(menu) == 1)
+                player = menu_controller;
             else
             {
-                uint32 local = r_u32(0x800D28B8);
-                uint32 remote = r_u32(0x800D28BC);
-                uint32 opponent = r_u32(0x80089BF0);
+                uint32 local = menu_settings.local_players;
+                uint32 remote = menu_settings.remote_players;
+                uint32 opponent = menu_state.opponent;
                 player = local + remote + opponent;
             }
-            uint32 vehicle = r_u32(0x800D28D0 + player * 4);
-            uint32 previous = r_u32(0x80089BF4);
-            if (previous != vehicle)
+            uint32 vehicle = menu_settings.vehicle_types[player];
+            if (vehicle >= 14)
+                draft_unimplemented("Invalid menu portrait");
+            if (assets.displayed_vehicle != vehicle)
             {
-                uint32 image = r_u32(0x800D3D80 + vehicle * 4);
-                sub_80048448(image);
-                w_u32(0x80089BF4, vehicle);
+                tim_upload(assets.menu.portraits[vehicle]);
+                assets.displayed_vehicle = vehicle;
             }
         }
         else
         {
-            if (r_u32(0x80089C08))
+            if (menu_state.preview_active)
             {
-                w_u32(0x800D2EFC, 0);
+                match_settings.layouts[0] = 0;
                 sub_80057750(0);
-                sub_8003CD8C(0x8008ACC8);
-                sub_8003D0A8(0x8008ACC8);
-                sub_8003D0A8(0x800AE450);
-                w_u32(0x80089C08, 0);
+                frame_configure_views();
+                frame_init_hud_packets(&frame_packets[0]);
+                frame_init_hud_packets(&frame_packets[1]);
+                menu_state.preview_active = 0;
             }
-            uint32 previous_menu = r_u32(0x80089C0C);
-            menu = r_u32(0x80089BE4);
+            MENU_PAGE *previous_menu = menu_state.previous;
+            menu = menu_state.page;
             if (previous_menu == menu)
                 goto finish;
-            w_u32(0x800D1E28, 0);
-            sint32 angle = (sint32)sub_80039FD4() % 4096;
-            uint32 radius = (uint32)((sint32)sub_80039FD4() % 5976 + 1024);
-            sint32 height = (sint32)sub_80039FD4() % 1024 - 2048;
+            frame_render.cameras[0].vehicle = 0;
+            sint32 angle = (sint32)match_random() % 4096;
+            uint32 radius = (uint32)((sint32)match_random() % 5976 + 1024);
+            sint32 height = (sint32)match_random() % 1024 - 2048;
             uint32 position[3];
             uint32 sine = sub_8005AF24((uint32)angle);
             position[0] = (uint32)((sint32)(radius * sine + 2048) >> 12);
@@ -1913,18 +1702,18 @@ check_finish:
             position[1] = (uint32)height;
             position[2] = (uint32)((sint32)(radius * cosine + 2048) >> 12);
             uint32 target[3] = {0, 0, 0};
-            sub_8003EFA0(0x800D1DC0, position, target);
+            camera_look_at(&frame_render.cameras[0], position, target);
         }
-        uint32 previous_menu = r_u32(0x80089C0C);
-        menu = r_u32(0x80089BE4);
+        MENU_PAGE *previous_menu = menu_state.previous;
+        menu = menu_state.page;
         if (previous_menu != menu)
-            w_u32(0x80089C0C, menu);
+            menu_state.previous = menu;
     }
 finish:
 {
-    uint32 entered = r_u32(0x80089C00);
+    uint32 entered = menu_state.entered;
     if (entered)
-        w_u32(0x80089C00, 0);
+        menu_state.entered = 0;
     return entered;
 }
 }

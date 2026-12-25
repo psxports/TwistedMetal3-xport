@@ -99,6 +99,19 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="..\..\game_frame.c" />
+    <ClCompile Include="..\..\game_camera.c" />
+    <ClCompile Include="..\..\game_object.c" />
+    <ClCompile Include="..\..\game_music.c" />
+    <ClCompile Include="..\..\game_pickup.c" />
+    <ClCompile Include="..\..\game_contacts.c" />
+    <ClCompile Include="..\..\game_sound.c" />
+    <ClCompile Include="..\..\game_heap.c" />
+    <ClCompile Include="..\..\game_assets.c" />
+    <ClCompile Include="..\..\game_world.c" />
+    <ClCompile Include="..\..\game_settings.c" />
+    <ClCompile Include="..\..\game_match.c" />
+    <ClCompile Include="..\..\game_pad.c" />
     <ClCompile Include="..\..\game_main.c" />
     <ClCompile Include="..\..\..\..\xport\src\psx.c" />
     <ClCompile Include="..\..\..\..\xport\src\psx_gpu.c" />

@@ -1,33 +1,36 @@
 #include "batch.h"
 
-sint32 sub_8004F7C4(uint16 buttons, uint32 mode)
+sint32 controls_icon_character(uint16 buttons, uint32 mode)
 {
     FUNCTION_MARKER(0x8004F7C4, "SCUS_942.49");
-    uint32 binding = sub_8004F6E0(buttons, mode);
-    return binding ? r_s8(binding + 8) : -1;
+    const BUTTON_ICON *icon = controls_find_icon(buttons, mode);
+    return icon ? icon->label[0] : -1;
 }
 
-uint32 sub_8004F7FC(uint32 frame)
+uint32 controls_draw_bindings(void)
 {
     FUNCTION_MARKER(0x8004F7FC, "SCUS_942.49");
-    uint32 controller = r_u32(0x80089BEC);
-    uint32 input = 0x800D1D00 + controller * 24;
-    uint32 disabled = r_u32(input + 20);
+    uint32 controller = menu_controller;
+    PAD_INPUT *input = &pad_inputs[controller];
+    uint32 disabled = input->disconnected_frames;
     if (disabled)
         return disabled;
-    uint32 preset = r_u8(input + 13);
-    uint32 binding = 0x800D29BE + controller * 144 + preset * 38;
+    uint32 preset = input->profile;
+    XASSERT(preset < 3);
+    const CONTROL_PROFILE *profile = &menu_settings.players[controller].controls.profiles[preset];
     for (uint32 item = 0; item < 12; ++item)
     {
-        uint32 mask = r_u16(binding);
+        uint32 mask = profile->buttons[item];
         uint32 count = 0;
         for (uint32 bit = 0; bit < 16; ++bit)
+        {
             count += (mask >> bit) & 1;
+        }
         uint32 displayed_button = 0;
         if (count)
         {
-            uint32 ordinal = (sub_80039FC8() / 10) % count + 1;
-            mask = r_u16(binding);
+            uint32 ordinal = (match_get_iteration() / 10) % count + 1;
+            mask = profile->buttons[item];
             uint32 found = 0;
             for (uint32 bit = 0; bit < 16; ++bit)
             {
@@ -43,67 +46,66 @@ uint32 sub_8004F7FC(uint32 frame)
         uint32 label_x = column * 160;
         if (!column)
             label_x += 16;
-        uint32 primary_height = r_u8(0x8007F258);
-        uint32 alternate_height = r_u8(0x8007F270);
+        uint32 primary_height = compact_font.height;
+        uint32 alternate_height = button_font.height;
         uint32 line_height = (primary_height < alternate_height ? alternate_height : primary_height) + 4;
         uint32 label_y = (item % 6) * line_height + 64;
-        uint32 selected = r_u32(0x80089E48);
-        uint32 tint = r_u32(0x80089C18) ? 0xFFFF : 0x840;
-        sub_8004D628(r_u32(0x8007FEE4 + item * 4), label_x, label_y, item, selected, tint, 1, 0x8007F24C, frame);
-        controller = r_u32(0x80089BEC);
-        uint32 mode = r_u8(0x800D1D0D + controller * 24);
-        uint32 name = sub_8004F78C(displayed_button, mode);
-        uint32 font = name ? 0x8007F264 : 0x8007F004;
-        uint32 half_width = ((uint32)r_u8(font + 13) + 16) >> 1;
+        uint32 selected = selected_binding;
+        uint32 tint = capturing_binding ? 0xFFFF : 0x840;
+        menu_draw_label(menu_binding_labels[item], label_x, label_y, item, selected, tint, 1, &compact_font);
+        controller = menu_controller;
+        uint32 mode = pad_inputs[controller].profile;
+        const char *name = controls_icon_label(displayed_button, mode);
+        const HUD_FONT *font = name ? &button_font : &small_font;
+        uint32 half_width = ((uint32)font->width + 16) >> 1;
         uint32 name_x = label_x - (column ? 16 : 32) + 160 - half_width;
-        sint32 height = r_u8(font + 12);
-        sint32 base_height = r_u8(0x8007F258);
+        sint32 height = font->height;
+        sint32 base_height = compact_font.height;
         uint32 name_y = label_y - (uint32)((height - base_height) / 2);
         if (name)
-            sub_80049284(name, font, name_x, name_y, frame, frame + 0x20BC8, 0);
+            hud_draw_text(name, font, name_x, name_y, &frame_render.draw->layers[1], 0);
         else
-            sub_80049284(0x80089C54, font, name_x, name_y, frame, frame + 0x20BC8, 18, 128u, 128u, 0u, 1u, 1u);
-        binding += 2;
+            hud_draw_text("?", font, name_x, name_y, &frame_render.draw->layers[1], 18, 128u, 128u, 0u, 1u, 1u);
     }
     return 0;
 }
 
-uint32 sub_8004FB4C(void)
+uint32 controls_toggle_vibration(void)
 {
     FUNCTION_MARKER(0x8004FB4C, "SCUS_942.49");
-    uint32 controller = r_u32(0x80089BEC);
-    uint32 value = r_u32(0x800D2A30 + controller * 144);
-    value = sub_8004EB10(value, 0, 1, 1);
-    controller = r_u32(0x80089BEC);
-    w_u32(0x800D2A30 + controller * 144, value);
+    uint32 controller = menu_controller;
+    uint32 value = menu_settings.players[controller].controls.vibration;
+    value = menu_adjust_value(value, 0, 1, 1);
+    controller = menu_controller;
+    menu_settings.players[controller].controls.vibration = value;
     return value;
 }
 
-uint32 sub_8004FC1C(void)
+uint32 controls_toggle_compact_hud(void)
 {
     FUNCTION_MARKER(0x8004FC1C, "SCUS_942.49");
-    uint32 controller = r_u32(0x80089BEC);
-    uint32 value = r_u32(0x800D2A34 + controller * 144);
-    value = sub_8004EB10(value, 0, 1, 1);
-    controller = r_u32(0x80089BEC);
-    w_u32(0x800D2A34 + controller * 144, value);
+    uint32 controller = menu_controller;
+    uint32 value = menu_settings.players[controller].controls.compact_hud;
+    value = menu_adjust_value(value, 0, 1, 1);
+    controller = menu_controller;
+    menu_settings.players[controller].controls.compact_hud = value;
     return value;
 }
 
-void sub_8004FBB4(uint32 frame, uint32 unused, uint32 y)
+void controls_draw_vibration(uint32 unused, uint32 y)
 {
     FUNCTION_MARKER(0x8004FBB4, "SCUS_942.49");
-    uint32 controller = r_u32(0x80089BEC);
-    uint32 value = r_u32(0x800D2A30 + controller * 144);
-    sub_8004E9B8(frame, y, 0x8004FBB4, 2, 0x800898B0, value, 3, 0);
+    uint32 controller = menu_controller;
+    uint32 value = menu_settings.players[controller].controls.vibration;
+    menu_draw_option(y, &detail_controls_draw_vibration, 2, menu_switch_labels, value, 3, 0);
 }
 
-void sub_8004FC84(uint32 frame, uint32 unused, uint32 y)
+void controls_draw_compact_hud(uint32 unused, uint32 y)
 {
     FUNCTION_MARKER(0x8004FC84, "SCUS_942.49");
-    uint32 controller = r_u32(0x80089BEC);
-    uint32 value = r_u32(0x800D2A34 + controller * 144);
-    sub_8004E9B8(frame, y, 0x8004FC84, 2, 0x800898B0, value, 3, 0);
+    uint32 controller = menu_controller;
+    uint32 value = menu_settings.players[controller].controls.compact_hud;
+    menu_draw_option(y, &detail_controls_draw_compact_hud, 2, menu_switch_labels, value, 3, 0);
 }
 
 uint32 sub_8005006C(uint32 text)
@@ -165,43 +167,42 @@ uint32 sub_80050098(uint32 text, uint32 x, uint32 y)
     return characters;
 }
 
-void sub_80051328(sint32 entered, uint32 menu)
+void menu_enter_password(sint32 entered, MENU_PAGE *menu)
 {
-    /* TODO: Route public entry 80051320 with the original count and menu loads */
-    w_u32(menu + 28, 0);
+    menu->items[0].target = NULL;
     if (entered < 5)
     {
-        sub_8004C620(0);
-        uint32 controller = r_u32(0x80089BEC);
-        uint32 input = 0x800D1D00 + controller * 24;
-        uint32 pressed = r_u16(input + 8);
+        menu_set_back_enabled(0);
+        uint32 controller = menu_controller;
+        PAD_INPUT *input = &pad_inputs[controller];
+        uint32 pressed = input->pressed;
         if (pressed)
         {
-            uint32 count = r_u32(0x80089C78);
-            w_u16(0x800D3D70 + count * 2, pressed);
-            uint32 held = r_u16(input);
+            uint32 count = menu_state.password_count;
+            menu_state.password[count] = (uint16)pressed;
+            uint32 held = input->buttons;
             ++count;
-            w_u32(0x80089C78, count);
+            menu_state.password_count = count;
             if ((held & 0x40) && count == 5)
-                w_u32(0x80089C7C, 1);
+                menu_state.wait_for_release = 1;
         }
         return;
     }
-    if (r_u32(0x80089C7C))
+    if (menu_state.wait_for_release)
     {
-        uint32 input = 0x800D1D00 + r_u32(0x80089BEC) * 24;
-        uint32 released = r_u16(input + 10);
+        PAD_INPUT *input = &pad_inputs[menu_controller];
+        uint32 released = input->released;
         if (released & 0x40)
         {
-            w_u16(input + 10, released & 0xFFBF);
-            w_u32(0x80089C7C, 0);
+            input->released = (uint16)(released & 0xFFBF);
+            menu_state.wait_for_release = 0;
         }
-        if (r_u32(0x80089C7C))
+        if (menu_state.wait_for_release)
             return;
     }
-    w_u16(0x800D3D7A, 0);
+    menu_state.password[5] = 0;
     uint32 sound = 11;
-    if (sub_800480C8(0x800D3D70) == 0xFFFFFFFF)
+    if (cheat_activate(menu_state.password) == 0xFFFFFFFF)
     {
         uint32 matches = 0;
         uint16 candidate[8];
@@ -213,551 +214,488 @@ void sub_80051328(sint32 entered, uint32 menu)
                 {
                     if (vehicle >= 14)
                         continue;
-                    sub_800512BC(seed, level, vehicle, candidate);
-                    if (!sub_80047F90(0x800D3D70, candidate))
+                    password_generate(seed, level, vehicle, candidate);
+                    if (!password_matches(menu_state.password, candidate))
                         continue;
-                    w_u32(0x800D28CC, level);
-                    w_u32(0x800D28D0, vehicle);
-                    w_u32(0x800D2940, seed);
-                    w_u32(0x800D296C, 1);
-                    w_u32(0x800D295C, 0);
-                    w_u32(0x800D2968, 0);
-                    w_u32(0x800D28B8, 1);
-                    w_u32(0x800D28BC, 0);
-                    uint32 root = r_u32(0x800804BC);
-                    w_u32(root + 12, 0x8007FF14);
+                    menu_settings.stage = level;
+                    menu_settings.vehicle_types[0] = vehicle;
+                    menu_settings.difficulty = seed;
+                    menu_settings.tournament.password_entered = 1;
+                    menu_settings.game_type = 0;
+                    menu_settings.tournament.allies = 0;
+                    menu_settings.local_players = 1;
+                    menu_settings.remote_players = 0;
+                    MENU_PAGE *root = &menu_pages[PAGE_PLAYER_1];
+                    root->parent = &menu_pages[PAGE_ROOT];
                     ++matches;
-                    if (r_u8(r_u32(0x800804BC) + 20))
+                    for (uint32 item = 0; item < root->count; ++item)
                     {
-                        uint32 item = 0, offset = 0;
-                        do
-                        {
-                            uint32 page = r_u32(r_u32(0x800804BC) + offset + 28);
-                            uint32 category = sub_8004C6C0(page);
-                            if (category || r_u32(r_u32(0x800804BC) + offset + 28) == 0x800D36E0)
-                                w_u32(r_u32(0x800804BC) + offset + 28, 0x800D36E0);
-                            ++item;
-                            offset += 28;
-                            if (item >= r_u8(r_u32(0x800804BC) + 20))
-                                break;
-                        } while (1);
+                        MENU_ITEM *row = &root->items[item];
+                        if (menu_vehicle_category(row->target) || row->target == &menu_pages[PAGE_START])
+                            row->target = &menu_pages[PAGE_START];
                     }
-                    root = r_u32(0x800804BC);
-                    w_u32(root + 32, 0x80089AE4);
-                    uint32 current_menu = r_u32(0x80089BE4);
-                    root = r_u32(0x800804BC);
-                    w_u32(current_menu + 28, root);
-                    uint32 input = 0x800D1D0A + r_u32(0x80089BEC) * 24;
-                    w_u16(input, r_u16(input) | 0x40);
+                    root->items[0].help = &menu_help[HELP_DONE];
+                    menu_state.page->items[0].target = root;
+                    PAD_INPUT *input = &pad_inputs[menu_controller];
+                    input->released = (uint16)(input->released | 0x40);
                 }
             }
         }
         sound = matches ? 0 : 21;
     }
-    sub_8004A294(22, sound, 0);
-    w_u32(0x80089C78, 0);
-    sub_8004C620(1);
-    uint32 input = 0x800D1D00 + r_u32(0x80089BEC) * 24;
-    uint32 pressed = r_u16(input + 8);
-    uint32 held = r_u16(input);
-    w_u16(input + 8, pressed | 0x10);
-    w_u16(input, held | 0x10);
+    object_create(22, &(const SOUND_SPAWN){.sample = sound, .flags = 0});
+    menu_state.password_count = 0;
+    menu_set_back_enabled(1);
+    PAD_INPUT *input = &pad_inputs[menu_controller];
+    uint32 pressed = input->pressed;
+    uint32 held = input->buttons;
+    input->pressed = (uint16)(pressed | 0x10);
+    input->buttons = (uint16)(held | 0x10);
 }
 
-uint32 sub_8005166C(uint32 frame)
+uint32 menu_draw_password(void)
 {
     FUNCTION_MARKER(0x8005166C, "SCUS_942.49");
     uint32 x = 96;
     for (sint32 item = 0; item < 5; ++item)
     {
-        uint32 controller = r_u32(0x80089BEC);
-        uint32 buttons = r_u16(0x800D3D70 + (uint32)item * 2);
-        uint32 mode = r_u8(0x800D1D0D + controller * 24);
-        uint32 name = sub_8004F78C(buttons, mode);
-        if (item < r_s32(0x80089C78) && name)
+        uint32 controller = menu_controller;
+        uint32 buttons = menu_state.password[item];
+        uint32 mode = pad_inputs[controller].profile;
+        const char *name = controls_icon_label(buttons, mode);
+        if (item < (sint32)menu_state.password_count && name)
         {
-            uint32 y = 120 - (r_u8(0x8007F270) >> 1);
-            sub_80049284(name, 0x8007F264, x, y, frame, frame + 0x20BC8, 0);
+            uint32 y = 120 - (button_font.height >> 1);
+            hud_draw_text(name, &button_font, x, y, &frame_render.draw->layers[1], 0);
         }
         else
         {
-            uint32 y = 120 - (r_u8(0x8007F010) >> 1);
-            sub_80049284(0x80089C54, 0x8007F004, x, y, frame, frame + 0x20BC8, 18, 128u, 128u, 0u, 1u, 1u);
+            uint32 y = 120 - (small_font.height >> 1);
+            hud_draw_text("?", &small_font, x, y, &frame_render.draw->layers[1], 18, 128u, 128u, 0u, 1u, 1u);
         }
         x += 28;
     }
     return 0;
 }
 
-void sub_80051878(void)
+void menu_wait_for_link(void)
 {
     FUNCTION_MARKER(0x80051878, "SCUS_942.49");
-    uint32 menu = r_u32(0x80089BE4);
-    w_u32(menu + 28, 0);
-    if (sub_80047C44(0x45, 1) == 1)
+    MENU_PAGE *menu = menu_state.page;
+    menu->items[0].target = NULL;
+    if (serial_handshake(0x45, 1) == 1)
     {
-        menu = r_u32(0x80089BE4);
-        uint32 controller = r_u32(0x80089BEC);
-        w_u32(menu + 28, 0x80080070);
-        uint32 input = 0x800D1D0A + controller * 24;
-        w_u16(input, r_u16(input) | 0x40);
+        menu = menu_state.page;
+        uint32 controller = menu_controller;
+        menu->items[0].target = &menu_pages[PAGE_NEW_GAME];
+        PAD_INPUT *input = &pad_inputs[controller];
+        input->released = (uint16)(input->released | 0x40);
     }
 }
 
-void sub_800518E8(void)
+void menu_wait_for_start(void)
 {
     FUNCTION_MARKER(0x800518E8, "SCUS_942.49");
-    w_u32(r_u32(0x80089BE4) + 28, 0);
-    if (sub_800474AC() == 2)
+    menu_state.page->items[0].target = NULL;
+    if (serial_get_role() == 2)
     {
         uint32 first = sub_8005FA24(0xFFFFFFFF);
         uint32 second = sub_8005FA24(0xFFFFFFFF);
         uint32 third = sub_8005FA24(0xFFFFFFFF);
         uint32 fourth = sub_8005FA24(0xFFFFFFFF);
         uint32 fifth = sub_8005FA24(0xFFFFFFFF);
-        w_u32(0x800D293C, first * second * third * fourth * fifth);
+        menu_settings.random_seed = first * second * third * fourth * fifth;
     }
-    if (sub_80047C44(0x47, 1) != 1)
+    if (serial_handshake(0x47, 1) != 1)
         return;
-    uint32 outgoing = sub_800474AC() == 2 ? 4 : 0;
-    uint32 incoming = sub_800474AC() != 2 ? 4 : 0;
-    if (sub_80047630(0x800D295C, outgoing, 0x800D295C, incoming) != 1)
+    uint32 outgoing = serial_get_role() == 2 ? 4 : 0;
+    uint32 incoming = serial_get_role() != 2 ? 4 : 0;
+    if (serial_transfer(&menu_settings.game_type, outgoing, &menu_settings.game_type, incoming) != 1)
         return;
-    if (sub_80047630(0x800D28B8, 4, 0x800D28BC, 4) != 1)
+    if (serial_transfer(&menu_settings.local_players, 4, &menu_settings.remote_players, 4) != 1)
         return;
-    outgoing = sub_800474AC() == 2 ? 4 : 0;
-    incoming = sub_800474AC() != 2 ? 4 : 0;
-    if (sub_80047630(0x800D2940, outgoing, 0x800D2940, incoming) != 1)
+    outgoing = serial_get_role() == 2 ? 4 : 0;
+    incoming = serial_get_role() != 2 ? 4 : 0;
+    if (serial_transfer(&menu_settings.difficulty, outgoing, &menu_settings.difficulty, incoming) != 1)
         return;
-    outgoing = sub_800474AC() == 2 ? 4 : 0;
-    incoming = sub_800474AC() != 2 ? 4 : 0;
-    if (sub_80047630(0x800D293C, outgoing, 0x800D293C, incoming) != 1)
+    outgoing = serial_get_role() == 2 ? 4 : 0;
+    incoming = serial_get_role() != 2 ? 4 : 0;
+    if (serial_transfer(&menu_settings.random_seed, outgoing, &menu_settings.random_seed, incoming) != 1)
         return;
-    outgoing = r_u32(0x800D28B8) << 2;
-    incoming = r_u32(0x800D28BC) << 2;
-    if (sub_80047630(0x800D28D0, outgoing, 0x800D28D0 + outgoing, incoming) != 1)
+    outgoing = menu_settings.local_players << 2;
+    incoming = menu_settings.remote_players << 2;
+    if (menu_settings.local_players > 4 || menu_settings.remote_players > 4)
+        draft_unimplemented("Invalid Link roster size");
+    if (serial_transfer(menu_settings.vehicle_types, outgoing, menu_settings.vehicle_types + menu_settings.local_players, incoming) != 1)
         return;
-    outgoing = r_u32(0x800D28B8) * 144;
-    incoming = r_u32(0x800D28BC) * 144;
-    if (sub_80047630(0x800D29BC, outgoing, 0x800D29BC + outgoing, incoming) != 1)
+    outgoing = menu_settings.local_players * 144;
+    incoming = menu_settings.remote_players * 144;
+    if (serial_transfer(menu_settings.players, outgoing, menu_settings.players + menu_settings.local_players, incoming) != 1)
         return;
-    if (sub_80047314(0x800D28B8) != 1)
+    if (serial_transfer_game_type_settings() != 1)
         return;
     uint32 enabled;
-    uint32 enabled_address = DRAFT_LOCAL_ADDRESS(&enabled, sizeof(enabled));
-    for (uint32 feature = 0; feature < 30; ++feature)
+    for (uint32 feature = 0; feature < CHEAT_COUNT; ++feature)
     {
-        enabled = sub_80048078(feature);
-        outgoing = sub_800474AC() == 2 ? 4 : 0;
-        incoming = sub_800474AC() != 2 ? 4 : 0;
-        if (!sub_80047630(enabled_address, outgoing, enabled_address, incoming))
+        enabled = cheat_enabled(feature);
+        outgoing = serial_get_role() == 2 ? 4 : 0;
+        incoming = serial_get_role() != 2 ? 4 : 0;
+        if (!serial_transfer(&enabled, outgoing, &enabled, incoming))
             return;
-        if (sub_800474AC() == 1)
+        if (serial_get_role() == 1)
         {
             if (enabled)
-                sub_800480AC(feature);
+                cheat_enable(feature);
             else
-                sub_80048094(feature);
+                cheat_disable(feature);
         }
     }
-    uint32 menu = r_u32(0x80089BE4);
-    uint32 controller = r_u32(0x80089BEC);
-    w_u32(menu + 28, 0x800D36E0);
-    uint32 input = 0x800D1D0A + controller * 24;
-    w_u16(input, r_u16(input) | 0x40);
+    MENU_PAGE *menu = menu_state.page;
+    uint32 controller = menu_controller;
+    menu->items[0].target = &menu_pages[PAGE_START];
+    PAD_INPUT *input = &pad_inputs[controller];
+    input->released = (uint16)(input->released | 0x40);
 }
 
 uint32 sub_80052540(void)
 {
     FUNCTION_MARKER(0x80052540, "SCUS_942.49");
-    if (r_s32(0x800D28BC) >= 2)
-        w_u32(0x800D28BC, 1);
-    uint32 value = sub_8004EB10(r_u32(0x800D28BC), 0, 1, 1);
-    w_u32(0x800D28BC, value);
+    if ((sint32)menu_settings.remote_players >= 2)
+        menu_settings.remote_players = 1;
+    uint32 value = menu_adjust_value(menu_settings.remote_players, 0, 1, 1);
+    menu_settings.remote_players = value;
     return value;
 }
 
-void sub_80052594(uint32 frame, uint32 unused, uint32 y)
+void menu_draw_remote_players(uint32 unused, uint32 y)
 {
     FUNCTION_MARKER(0x80052594, "SCUS_942.49");
-    uint32 value = r_u32(0x800D28BC);
-    sub_8004E9B8(frame, y, 0x80052594, 2, 0x800898A0, value, 3, 0);
+    uint32 value = menu_settings.remote_players;
+    menu_draw_option(y, &detail_remote_players, 2, menu_yes_no_labels, value, 3, 0);
 }
 
 uint32 sub_80052A4C(void)
 {
     FUNCTION_MARKER(0x80052A4C, "SCUS_942.49");
-    uint32 value = sub_8004EB10(r_u32(0x800D28CC), 0, 7, 1);
-    w_u32(0x800D28CC, value);
+    uint32 value = menu_adjust_value(menu_settings.stage, 0, 7, 1);
+    menu_settings.stage = value;
     return value;
 }
 
-uint32 sub_80052A88(uint32 group, uint32 model, uint32 vertices, uint32 ordering_entry, uint32 *cursor_address, uint32 end)
+uint32 menu_draw_mesh(const MENU_MESH *mesh, FRAME_PACKETS *packets)
 {
     FUNCTION_MARKER(0x80052A88, "SCUS_942.49");
-    uint32 first_count = r_u8(group + 1);
     SVECTOR normals[256] = {0};
-    uint32 faces = model + r_u32(group + 4);
-    vertices += (uint32)r_u16(group + 2) * 8;
-    sint32 first[4] = {0}, second[4] = {0}, cross[4] = {0};
-    uint32 first_address = DRAFT_LOCAL_ADDRESS(first, sizeof(first));
-    uint32 second_address = DRAFT_LOCAL_ADDRESS(second, sizeof(second));
-    uint32 cross_address = DRAFT_LOCAL_ADDRESS(cross, sizeof(cross));
-    if (first_count)
+    for (uint32 index = 0; index < mesh->face_count; ++index)
     {
-        uint32 face = faces, index = 0;
-        do
-        {
-            uint32 a = vertices + (uint32)r_u8(face + 4) * 8;
-            uint32 b = vertices + (uint32)r_u8(face + 5) * 8;
-            sint32 ax = r_s16(a), ay = r_s16(a + 2), bx = r_s16(b);
-            sint32 az = r_s16(a + 4), by = r_s16(b + 2), bz = r_s16(b + 4);
-            first[0] = ax - bx;
-            first[1] = ay - by;
-            first[2] = az - bz;
-            a = vertices + (uint32)r_u8(face + 6) * 8;
-            ++index;
-            b = vertices + (uint32)r_u8(face + 5) * 8;
-            ax = r_s16(a);
-            ay = r_s16(a + 2);
-            bx = r_s16(b);
-            az = r_s16(a + 4);
-            by = r_s16(b + 2);
-            bz = r_s16(b + 4);
-            second[0] = ax - bx;
-            second[1] = ay - by;
-            second[2] = az - bz;
-            VectorNormal((VECTOR *)first, (VECTOR *)first);
-            VectorNormal((VECTOR *)second, (VECTOR *)second);
-            sub_8005C168(second_address, first_address, cross_address);
-            VectorNormalS((VECTOR *)cross, &normals[index - 1]);
-            face += 20;
-        } while (index < r_u8(group + 1));
+        const MENU_FACE *face = &mesh->faces[index];
+        const SVECTOR *a = &mesh->vertices[face->vertex[0]];
+        const SVECTOR *b = &mesh->vertices[face->vertex[1]];
+        const SVECTOR *c = &mesh->vertices[face->vertex[2]];
+        VECTOR first = {a->vx - b->vx, a->vy - b->vy, a->vz - b->vz, 0};
+        VECTOR second = {c->vx - b->vx, c->vy - b->vy, c->vz - b->vz, 0};
+        VECTOR cross = {0};
+        VectorNormal(&first, &first);
+        VectorNormal(&second, &second);
+        OuterProduct12(&second, &first, &cross);
+        VectorNormalS(&cross, &normals[index]);
     }
-    uint32 cursor = *cursor_address;
-    uint32 capacity = (end - cursor) / 36;
-    uint32 count = r_u8(group + 1);
+    POLY_G4 *cursor = packets->preview;
+    uint32 capacity = sizeof(packets->preview) / sizeof(packets->preview[0]);
+    uint32 count = mesh->face_count;
     if (capacity < count)
         count = capacity;
-    uint32 projection[3];
-    uint32 projection_address = DRAFT_LOCAL_ADDRESS(projection, sizeof(projection));
-    uint32 average[4] = {0};
-    uint16 normal[4] = {0};
-    uint32 normal_address = DRAFT_LOCAL_ADDRESS(normal, sizeof(normal));
-    uint32 face = faces;
-    for (uint32 index = 0; index < count; ++index, face += 20)
+    uint32 projection, flags, depth;
+    for (uint32 index = 0; index < count; ++index)
     {
-        uint32 corners, bytes, projected;
-        if (r_u8(face + 3) == 56)
+        const MENU_FACE *face = &mesh->faces[index];
+        const SVECTOR *a = &mesh->vertices[face->vertex[0]];
+        const SVECTOR *b = &mesh->vertices[face->vertex[1]];
+        const SVECTOR *c = &mesh->vertices[face->vertex[2]];
+        uint32 unclipped = face->other_colors[1] >> 24;
+        uint32 corners, projected;
+        POINT_C *points = cursor->p;
+        if ((face->color >> 24) == 56)
         {
-            uint32 unclipped = r_u8(face + 15);
-            uint32 a = vertices + (uint32)r_u8(face + 4) * 8;
-            uint32 b = vertices + (uint32)r_u8(face + 5) * 8;
-            uint32 c = vertices + (uint32)r_u8(face + 6) * 8;
-            uint32 d = vertices + (uint32)r_u8(face + 7) * 8;
+            const SVECTOR *d = &mesh->vertices[face->vertex[3]];
             if (unclipped)
-                projected = sub_8005C3F4(a, b, c, d, cursor + 8, cursor + 16, cursor + 24, cursor + 32, projection_address, projection_address + 4);
+            {
+                sint32 xy[4], parameter, status;
+                projected = RotTransPers4(a, b, c, d, &xy[0], &xy[1], &xy[2], &xy[3], &parameter, &status);
+                for (uint32 i = 0; i < 4; ++i)
+                {
+                    points[i].xy.xy = (uint32)xy[i];
+                }
+            }
             else
-                projected = sub_8005C504(a, b, c, d, cursor + 8, cursor + 16, cursor + 24, cursor + 32, projection_address, projection_address + 8, projection_address + 4);
+                projected = sub_8005C504(a, b, c, d, &points[0].xy.xy, &points[1].xy.xy, &points[2].xy.xy, &points[3].xy.xy, &projection, &depth, &flags);
             corners = 4;
-            bytes = 36;
         }
         else
         {
-            uint32 unclipped = r_u8(face + 15);
-            uint32 a = vertices + (uint32)r_u8(face + 4) * 8;
-            uint32 b = vertices + (uint32)r_u8(face + 5) * 8;
-            uint32 c = vertices + (uint32)r_u8(face + 6) * 8;
             if (unclipped)
-                projected = sub_8005C364(a, b, c, cursor + 8, cursor + 16, cursor + 24, projection_address, projection_address + 4);
+                projected = sub_8005C364(a, b, c, &points[0].xy.xy, &points[1].xy.xy, &points[2].xy.xy, &projection, &flags);
             else
-                projected = sub_8005C474(a, b, c, cursor + 8, cursor + 16, cursor + 24, projection_address, projection_address + 8, projection_address + 4);
+                projected = sub_8005C474(a, b, c, &points[0].xy.xy, &points[1].xy.xy, &points[2].xy.xy, &projection, &depth, &flags);
             corners = 3;
-            bytes = 28;
         }
         if ((sint32)projected <= 0)
             continue;
-        sub_8005B8D4();
+        PushMatrix();
         for (uint32 corner = 0; corner < corners; ++corner)
         {
-            uint32 vertex = r_u8(face + 4 + corner);
-            uint32 color = face + (corner ? (corner + 1) * 4 : 0);
-            uint32 color_output = cursor + 4 + corner * 8;
-            average[0] = average[1] = average[2] = 0;
+            uint32 vertex = face->vertex[corner];
+            uint32 color = corner ? face->other_colors[corner - 1] : face->color;
+            VECTOR average = {0};
             sint32 contributors = 0;
-            uint32 other = faces, other_index = 0;
-            if (r_u8(group + 1))
+            for (uint32 other = 0; other < mesh->face_count; ++other)
             {
-                do
+                const MENU_FACE *candidate = &mesh->faces[other];
+                const uint8 *indices = candidate->vertex;
+                if ((indices[0] == vertex || indices[1] == vertex || indices[2] == vertex ||
+                     ((candidate->color >> 24) == 56 && indices[3] == vertex)) &&
+                    (sint32)sub_80013E5C(&normals[index], &normals[other]) >= 1060)
                 {
-                    if ((r_u8(other + 4) == vertex || r_u8(other + 5) == vertex || r_u8(other + 6) == vertex || (r_u8(other + 3) == 56 && r_u8(other + 7) == vertex)) && (sint32)sub_80013E5C(&normals[index], &normals[other_index]) >= 1060)
-                    {
-                        ++contributors;
-                        sint32 x = normals[other_index].vx;
-                        sint32 z = normals[other_index].vz;
-                        sint32 y = normals[other_index].vy;
-                        average[0] += (uint32)x;
-                        average[2] += (uint32)z;
-                        average[1] += (uint32)y;
-                    }
-                    ++other_index;
-                    other += 20;
-                } while (other_index < r_u8(group + 1));
+                    ++contributors;
+                    average.vx += normals[other].vx;
+                    average.vy += normals[other].vy;
+                    average.vz += normals[other].vz;
+                }
             }
-            for (uint32 axis = 0; axis < 3; ++axis)
+            if (contributors)
             {
-                sint32 value = (sint32)average[axis];
-                average[axis] = contributors ? (uint32)(value / contributors) : (value < 0 ? 1u : 0xFFFFFFFF);
+                average.vx /= contributors;
+                average.vy /= contributors;
+                average.vz /= contributors;
             }
-            VectorNormalS((VECTOR *)average, (SVECTOR *)normal);
-            sub_8005BF48(normal_address, color, color_output);
+            else
+                average.vx = average.vy = average.vz = -1;
+            SVECTOR normal = {0};
+            VectorNormalS(&average, &normal);
+            points[corner].rgbc.rgbc = gte_normal_color_col(&normal, color);
         }
-        sub_8005B978();
-        uint32 head = r_u32(ordering_entry);
-        w_u32(cursor, (head & 0xFFFFFF) | ((bytes / 4 - 1) << 24));
-        uint32 packet = cursor & 0xFFFFFF;
-        cursor += bytes;
-        w_u32(ordering_entry, packet);
+        PopMatrix();
+        setlen(cursor, corners * 2);
+        AddPrim(&packets->layers[2], cursor);
+        ++cursor;
     }
-    *cursor_address = cursor;
     return 0;
 }
 
-void sub_80053128(uint32 frame, uint32 angle)
+void menu_draw_stage_preview(uint32 angle)
 {
     FUNCTION_MARKER(0x80053128, "SCUS_942.49");
-    MATRIX color = {0};
-    const uint32 color_offsets[9] = {16, 18, 20, 8, 10, 12, 0, 2, 4};
-    for (uint32 index = 0; index < 9; ++index)
-        color.m[index / 3][index % 3] = r_u16(0x80089E74 + color_offsets[index]);
-    uint32 model_matrix[8] = {0};
-    uint32 model_address = DRAFT_LOCAL_ADDRESS(model_matrix, sizeof(model_matrix));
-    MATRIX light = {0};
-    uint32 light_address = DRAFT_LOCAL_ADDRESS(&light, sizeof(light));
-    sint32 vector[4] = {0};
-
-    sint16 normal[4] = {0};
-
-    uint32 old_x, old_y;
-    uint32 old_x_address = DRAFT_LOCAL_ADDRESS(&old_x, sizeof(old_x));
-    uint32 old_y_address = DRAFT_LOCAL_ADDRESS(&old_y, sizeof(old_y));
-    sub_8005B8D4();
-    sub_8005BDD4(old_x_address, old_y_address);
+    MATRIX model = {0}, light = {0};
+    sint32 old_x, old_y;
+    PushMatrix();
+    ReadGeomOffset(&old_x, &old_y);
     SetGeomOffset(160, 120);
-    sub_8001434C(angle, (MATRIX *)model_matrix);
-    model_matrix[5] = 0;
-    model_matrix[6] = 0;
-    model_matrix[7] = 3000;
+    sub_8001434C(angle, &model);
+    model.t[0] = model.t[1] = 0;
+    model.t[2] = 3000;
     for (uint32 row = 0; row < 3; ++row)
     {
-        vector[0] = r_s16(0x80089E58 + row * 2);
-        vector[1] = r_s16(0x80089E60 + row * 2);
-        vector[2] = r_s16(0x80089E68 + row * 2);
-        VectorNormalS((VECTOR *)vector, (SVECTOR *)normal);
-        sub_80013FB4((uint32 *)vector, (uint32)r_s16(0x80089E90 + row * 2), normal);
-        light.m[row][0] = (sint16)vector[0];
-        light.m[row][1] = (sint16)vector[1];
-        light.m[row][2] = (sint16)vector[2];
+        SVECTOR normal = {0};
+        uint32 scaled[3];
+        VectorNormalS(&assets.preview_lights[row], &normal);
+        sint16 direction[3] = {normal.vx, normal.vy, normal.vz};
+        sub_80013FB4(scaled, (uint32)assets.preview_scale[row], direction);
+        for (uint32 axis = 0; axis < 3; ++axis)
+        {
+            light.m[row][axis] = (sint16)scaled[axis];
+        }
     }
-    sub_8005B504(light_address, model_address, light_address);
+    MulMatrix0(&light, &model, &light);
     SetLightMatrix(&light);
     SetBackColor(48, 48, 48);
-    SetColorMatrix(&color);
-    sub_8005BD24(model_address);
-    sub_8005BDB4(model_address);
-    uint32 cursor = frame + 0x20E78;
-    uint32 resource = r_u32(0x80089E8C);
-    uint32 groups = r_u32(resource + 24);
-    uint32 model = r_u32(resource + 12);
-    uint32 level = r_u32(0x800D28CC);
-    uint32 vertices = r_u32(resource + 16);
-    sub_80052A88(groups + level * 8, model, vertices, frame + 0x20BCC, &cursor, frame + 0x21C88);
-    SetGeomOffset((sint32)old_x, (sint32)old_y);
-    sub_8005B978();
+    SetColorMatrix(&assets.preview_color);
+    SetRotMatrix(&model);
+    SetTransMatrix(&model);
+    uint32 level = menu_settings.stage;
+    if (!assets.menu.data || level >= 8)
+        draft_unimplemented("Invalid stage preview");
+    menu_draw_mesh(&assets.menu.meshes[level], frame_render.draw);
+    SetGeomOffset(old_x, old_y);
+    PopMatrix();
 }
 
-void sub_800533A0(uint32 frame, uint32 unused, uint32 y)
+void menu_draw_stage(uint32 unused, uint32 y)
 {
     FUNCTION_MARKER(0x800533A0, "SCUS_942.49");
-    uint32 level = r_u32(0x800D28CC);
-    sub_80049284(r_u32(0x8007FE6C + level * 4), 0x8007F004, 300, y, frame, frame + 0x20BC8, 24, 1u, 1u);
-    if (r_u32(0x800D2F20) == 2)
+    uint32 level = menu_settings.stage;
+    hud_draw_text(stage_names[level], &small_font, 300, y, &frame_render.draw->layers[1], 24, 1u, 1u);
+    if (match_settings.flow.display_mode == 2)
     {
-        uint32 buttons = r_u16(0x800D1D00 + r_u32(0x80089BEC) * 24);
+        uint32 buttons = pad_inputs[menu_controller].buttons;
         if (!(buttons & 0x800) || (buttons & 4))
-            w_u32(0x80089C84, r_u32(0x80089C84) + 51);
+            assets.preview_angle += 51;
         else if (buttons & 8)
-            w_u32(0x80089C84, r_u32(0x80089C84) - 51);
+            assets.preview_angle -= 51;
         else if (buttons & 1)
-            w_u32(0x80089C84, r_u32(0x80089C84) + 12);
+            assets.preview_angle += 12;
         else if (buttons & 2)
-            w_u32(0x80089C84, r_u32(0x80089C84) - 12);
-        uint32 angle = r_u32(0x80089C84) & 0xFFF;
-        w_u32(0x80089C84, angle);
-        sub_80053128(frame, angle);
+            assets.preview_angle -= 12;
+        uint32 angle = assets.preview_angle & 0xFFF;
+        assets.preview_angle = angle;
+        menu_draw_stage_preview(angle);
     }
 }
 
 uint32 sub_800534E0(void)
 {
     FUNCTION_MARKER(0x800534E0, "SCUS_942.49");
-    uint32 value = sub_8004EB10(r_u32(0x800D2990), 0, 1, 1);
-    w_u32(0x800D2990, value);
+    uint32 value = menu_adjust_value(menu_settings.battle.rotate_stages, 0, 1, 1);
+    menu_settings.battle.rotate_stages = value;
     return value;
 }
 
-void sub_8005351C(uint32 frame, uint32 unused, uint32 y)
+void menu_draw_stage_rotation(uint32 unused, uint32 y)
 {
     FUNCTION_MARKER(0x8005351C, "SCUS_942.49");
-    sub_8004E9B8(frame, y, 0x8005351C, 2, 0x80089920, r_u32(0x800D2990), 3, 0);
+    menu_draw_option(y, &detail_stage_rotation, 2, menu_rotation_labels, menu_settings.battle.rotate_stages, 3, 0);
 }
 
 uint32 sub_8005356C(void)
 {
     FUNCTION_MARKER(0x8005356C, "SCUS_942.49");
-    uint32 mode = r_u32(0x800D2994);
-    uint32 value = r_u32(0x800D2998);
-    value = sub_8004EB10(value, mode == 1, 99, 1);
-    w_u32(0x800D2998, value);
+    uint32 mode = menu_settings.battle.count_wins;
+    uint32 value = menu_settings.battle.limit;
+    value = menu_adjust_value(value, mode == 1, 99, 1);
+    menu_settings.battle.limit = value;
     return value;
 }
 
-void sub_800535B0(uint32 frame, uint32 unused, uint32 y)
+void menu_draw_match_limit(uint32 unused, uint32 y)
 {
     FUNCTION_MARKER(0x800535B0, "SCUS_942.49");
-    uint32 current = r_u32(0x800D2998);
+    uint32 current = menu_settings.battle.limit;
     uint32 value = current - 2;
     if ((sint32)value <= 0)
     {
-        if (r_u32(0x800D2994) == 1)
+        if (menu_settings.battle.count_wins == 1)
             value = current - 3;
         if ((sint32)value < 0)
             value += 100;
     }
     char strings[5][12];
-    uint32 strings_address = DRAFT_LOCAL_ADDRESS(strings, sizeof(strings));
-    uint32 labels[5];
-    uint32 labels_address = DRAFT_LOCAL_ADDRESS(labels, sizeof(labels));
+    const char *labels[5];
     for (uint32 item = 0; item < 5; ++item)
     {
         if (value)
         {
-            uint32 output = strings_address + item * 12;
-            sub_800496E0(output, 0x80089C80, value);
-            labels[item] = output;
+            game_format(strings[item], sizeof(strings[item]), "%d", value);
+            labels[item] = strings[item];
         }
         else
-            labels[item] = 0x80088BE8;
+            labels[item] = "INFINITE";
         ++value;
         if ((sint32)value >= 100)
             value = 0;
-        if (!value && r_u32(0x800D2994) == 1)
+        if (!value && menu_settings.battle.count_wins == 1)
             value = 1;
     }
-    sub_8004E9B8(frame, y, 0x800535B0, 5, labels_address, 2, 3, 0);
+    menu_draw_option(y, &detail_match_limit, 5, labels, 2, 3, 0);
 }
 
 uint32 sub_8005370C(void)
 {
     FUNCTION_MARKER(0x8005370C, "SCUS_942.49");
-    uint32 mode = r_u32(0x800D2994);
-    if (mode == 1 && !r_u32(0x800D2998))
-        w_u32(0x800D2998, mode);
-    mode = sub_8004EB10(r_u32(0x800D2994), 0, 1, 1);
-    w_u32(0x800D2994, mode);
+    uint32 mode = menu_settings.battle.count_wins;
+    if (mode == 1 && !menu_settings.battle.limit)
+        menu_settings.battle.limit = mode;
+    mode = menu_adjust_value(menu_settings.battle.count_wins, 0, 1, 1);
+    menu_settings.battle.count_wins = mode;
     return mode;
 }
 
-void sub_80053774(uint32 frame, uint32 unused, uint32 y)
+void menu_draw_scoring(uint32 unused, uint32 y)
 {
     FUNCTION_MARKER(0x80053774, "SCUS_942.49");
-    sub_8004E9B8(frame, y, 0x80053774, 2, 0x80089930, r_u32(0x800D2994), 3, 0);
+    menu_draw_option(y, &detail_scoring, 2, menu_score_labels, menu_settings.battle.count_wins, 3, 0);
 }
 
 uint32 sub_800537C4(void)
 {
     FUNCTION_MARKER(0x800537C4, "SCUS_942.49");
-    uint32 local = r_u32(0x800D28B8);
-    uint32 remote = r_u32(0x800D28BC);
+    uint32 local = menu_settings.local_players;
+    uint32 remote = menu_settings.remote_players;
     uint32 minimum = 0;
     if (local + remote == 1)
-        minimum = sub_80048078(21) == 0;
-    local = r_u32(0x800D28B8);
-    remote = r_u32(0x800D28BC);
-    uint32 value = r_u32(0x800D28C4);
-    value = sub_8004EB10(value, minimum, 8 - (local + remote), 1);
-    w_u32(0x800D28C4, value);
+        minimum = cheat_enabled(21) == 0;
+    local = menu_settings.local_players;
+    remote = menu_settings.remote_players;
+    uint32 value = menu_settings.opponents;
+    value = menu_adjust_value(value, minimum, 8 - (local + remote), 1);
+    menu_settings.opponents = value;
     return value;
 }
 
-void sub_80053844(uint32 frame, uint32 unused, uint32 y)
+void menu_draw_opponent_count(uint32 unused, uint32 y)
 {
     FUNCTION_MARKER(0x80053844, "SCUS_942.49");
-    uint32 local = r_u32(0x800D28B8);
-    uint32 remote = r_u32(0x800D28BC);
+    uint32 local = menu_settings.local_players;
+    uint32 remote = menu_settings.remote_players;
     uint32 minimum = 0;
-    if (local + remote == 1 && !sub_80048078(21))
+    if (local + remote == 1 && !cheat_enabled(21))
         minimum = 1;
-    local = r_u32(0x800D28B8);
-    remote = r_u32(0x800D28BC);
+    local = menu_settings.local_players;
+    remote = menu_settings.remote_players;
     uint32 maximum = 8 - (local + remote);
     uint32 count = maximum - minimum + 1;
     char strings[9][12];
-    uint32 strings_address = DRAFT_LOCAL_ADDRESS(strings, sizeof(strings));
-    uint32 labels[9];
-    uint32 labels_address = DRAFT_LOCAL_ADDRESS(labels, sizeof(labels));
+    const char *labels[9];
     for (sint32 index = 0; index < (sint32)count; ++index)
     {
-        uint32 text = strings_address + (uint32)index * 12;
-        sub_800496E0(text, 0x80089C80, minimum + (uint32)index);
-        labels[index] = text;
+        game_format(strings[index], sizeof(strings[index]), "%d", minimum + (uint32)index);
+        labels[index] = strings[index];
     }
-    uint32 selected = r_u32(0x800D28C4) - minimum;
-    sub_8004E9B8(frame, y, 0x80053844, count, labels_address, selected, 3, 0);
+    uint32 selected = menu_settings.opponents - minimum;
+    menu_draw_option(y, &detail_opponent_count, count, labels, selected, 3, 0);
 }
 
 uint32 sub_80053984(void)
 {
     FUNCTION_MARKER(0x80053984, "SCUS_942.49");
-    return r_s32(0x800D28C4) > 0;
+    return (sint32)menu_settings.opponents > 0;
 }
 
 uint32 sub_80053994(void)
 {
     FUNCTION_MARKER(0x80053994, "SCUS_942.49");
-    uint32 value = sub_8004EB10(r_u32(0x800D299C), 0, 2, 1);
-    w_u32(0x800D299C, value);
+    uint32 value = menu_adjust_value(menu_settings.battle.opponent_selection, 0, 2, 1);
+    menu_settings.battle.opponent_selection = value;
     return value;
 }
 
-uint32 sub_800539D0(uint32 frame, uint32 unused, uint32 y)
+uint32 menu_draw_opponent_selection(uint32 unused, uint32 y)
 {
     FUNCTION_MARKER(0x800539D0, "SCUS_942.49");
     uint32 disabled = sub_80053984() == 0;
-    uint32 selected = r_u32(0x800D299C);
-    return sub_8004E9B8(frame, y, 0x800539D0, 3, 0x8007FED8, selected, 0, disabled);
+    uint32 selected = menu_settings.battle.opponent_selection;
+    return menu_draw_option(y, &detail_opponent_selection, 3, menu_opponent_selection_labels, selected, 0, disabled);
 }
 
 uint32 sub_80053B1C(void)
 {
     FUNCTION_MARKER(0x80053B1C, "SCUS_942.49");
-    uint32 local = r_u32(0x800D28B8);
-    uint32 remote = r_u32(0x800D28BC);
-    uint32 selected = r_u32(0x80089BF0);
-    uint32 field = 0x800D28D0 + (local + remote + selected) * 4;
-    uint32 value = sub_8004EB10(r_u32(field), 0, 15, 1);
-    uint32 controller = r_u32(0x80089BEC);
-    w_u32(field, value);
-    uint32 direction = (r_u16(0x800D1D08 + controller * 24) & 0x8000) ? 0xFFFFFFFF : 1;
+    uint32 local = menu_settings.local_players;
+    uint32 remote = menu_settings.remote_players;
+    uint32 selected = menu_state.opponent;
+    XASSERT(local + remote + selected < 16);
+    uint32 *field = &menu_settings.vehicle_types[local + remote + selected];
+    uint32 value = menu_adjust_value(*field, 0, 15, 1);
+    uint32 controller = menu_controller;
+    *field = value;
+    uint32 direction = (pad_inputs[controller].pressed & 0x8000) ? 0xFFFFFFFF : 1;
     if (value - 14 < 2)
     {
         do
         {
-            uint32 next = r_u32(field) + direction;
-            w_u32(field, next);
+            uint32 next = *field + direction;
+            *field = next;
             if (next >= 16)
-                w_u32(field, 0);
-            value = r_u32(field);
+                *field = 0;
+            value = *field;
         } while (value - 14 < 2);
     }
     return 0;
@@ -767,26 +705,26 @@ uint32 sub_80053BF8(void)
 {
     FUNCTION_MARKER(0x80053BF8, "SCUS_942.49");
     sub_80053B1C();
-    uint32 local = r_u32(0x800D28B8);
-    uint32 remote = r_u32(0x800D28BC);
-    uint32 selected = r_u32(0x80089BF0);
-    uint32 controller = r_u32(0x80089BEC);
+    uint32 local = menu_settings.local_players;
+    uint32 remote = menu_settings.remote_players;
+    uint32 selected = menu_state.opponent;
+    uint32 controller = menu_controller;
     return sub_80053A3C(controller, local + remote + selected);
 }
 
-uint32 sub_80053DB8(uint32 frame, uint32 context, uint32 y)
+uint32 menu_draw_opponent(uint32 context, uint32 y)
 {
     FUNCTION_MARKER(0x80053DB8, "SCUS_942.49");
-    uint32 local = r_u32(0x800D28B8);
-    uint32 remote = r_u32(0x800D28BC);
-    uint32 selected = r_u32(0x80089BF0);
-    return sub_80053C40(frame, context, y, local + remote + selected);
+    uint32 local = menu_settings.local_players;
+    uint32 remote = menu_settings.remote_players;
+    uint32 selected = menu_state.opponent;
+    return menu_draw_vehicle(context, y, local + remote + selected);
 }
 
-uint32 sub_80053DF4(uint32 frame, uint32 context, uint32 y)
+uint32 menu_draw_ally(uint32 context, uint32 y)
 {
     FUNCTION_MARKER(0x80053DF4, "SCUS_942.49");
-    return sub_80053DB8(frame, context, y);
+    return menu_draw_opponent(context, y);
 }
 
 uint32 sub_80053EB4(void)
@@ -797,78 +735,55 @@ uint32 sub_80053EB4(void)
     return sub_80057ABC(rectangle_address, 320, 0);
 }
 
-uint32 sub_80053F68(uint32 settings_page, uint32 local_count)
+uint32 menu_configure_opponents(void)
 {
-    /* TODO: Route public entry 80053F60 with page 800D0000 and its loaded local count */
-    uint32 settings = settings_page + 0x28B8;
-    uint32 total = local_count + r_u32(settings + 4);
+    FUNCTION_MARKER(0x80053F60, "SCUS_942.49");
+    uint32 total = menu_settings.local_players + menu_settings.remote_players;
     uint32 maximum = 8 - total;
-    uint32 difference = r_u32(settings + 12) - maximum;
+    uint32 difference = menu_settings.opponents - maximum;
     uint32 count = maximum + ((sint32)difference < 0 ? difference : 0);
-    w_u32(settings + 12, count);
-    if (total == 1 && !count && !sub_80048078(21))
-        w_u32(settings + 12, total);
-    const uint32 root = 0x8008017C;
-    if (r_u8(root + 20))
+    menu_settings.opponents = count;
+    if (total == 1 && !count && !cheat_enabled(21))
+        menu_settings.opponents = total;
+    MENU_PAGE *root = &menu_pages[PAGE_BATTLE];
+    for (uint32 item = 0; item < root->count; ++item)
     {
-        uint32 item = 0, entry = root;
-        do
+        MENU_ITEM *entry = &root->items[item];
+        if (!menu_vehicle_category(entry->target))
+            continue;
+        MENU_PAGE *player = &menu_pages[PAGE_PLAYER_1];
+        if (menu_settings.battle.opponent_selection == 2 && (sint32)menu_settings.opponents > 0)
         {
-            if (sub_8004C6C0(r_u32(entry + 28)))
+            XASSERT(menu_settings.opponents <= 7);
+            entry->target = &menu_pages[PAGE_OPPONENT_1];
+            MENU_PAGE *last = entry->target;
+            for (uint32 index = 1; index < menu_settings.opponents; ++index)
             {
-                if (r_u32(0x800D299C) == 2 && r_s32(0x800D28C4) > 0)
-                {
-                    w_u32(entry + 28, r_u32(0x80080270));
-                    uint32 index = 0;
-                    if ((sint32)(r_u32(0x800D28C4) - 1) > 0)
-                    {
-                        do
-                        {
-                            uint32 previous = r_u32(0x80080270 + index * 4);
-                            ++index;
-                            uint32 next = r_u32(0x80080270 + index * 4);
-                            w_u32(previous + 28, next);
-                        } while ((sint32)index < (sint32)(r_u32(0x800D28C4) - 1));
-                    }
-                    uint32 last = r_u32(0x80080270 + index * 4);
-                    uint32 target = r_u32(0x800804BC);
-                    w_u32(last + 28, target);
-                    target = r_u32(0x800804BC);
-                    last = r_u32(0x80080270 + index * 4);
-                    w_u32(target + 12, last);
-                }
-                else
-                {
-                    w_u32(entry + 28, r_u32(0x800804BC));
-                    uint32 target = r_u32(0x800804BC);
-                    w_u32(target + 12, root);
-                }
+                last->items[0].target = &menu_pages[PAGE_OPPONENT_1 + index];
+                last = last->items[0].target;
             }
-            ++item;
-            entry += 28;
-        } while (item < r_u8(root + 20));
+            last->items[0].target = player;
+            player->parent = last;
+        }
+        else
+        {
+            entry->target = player;
+            player->parent = root;
+        }
     }
     return 0;
 }
 
-uint32 sub_80054124(uint32 index)
+uint32 menu_configure_opponent(uint32 index)
 {
     FUNCTION_MARKER(0x80054124, "SCUS_942.49");
-    uint32 menu = r_u32(0x80089BE4);
-    w_u32(0x80089BF0, index);
-    if (r_u8(menu + 20))
+    MENU_PAGE *menu = menu_state.page;
+    menu_state.opponent = index;
+    for (uint32 item = 0; item < menu->count; ++item)
     {
-        uint32 selected_entry = 0x80080270 + index * 4;
-        uint32 item = 0, offset = 0;
-        do
-        {
-            uint32 child = r_u32(menu + offset + 28);
-            if (child && child != 0x800D36E0)
-                w_u32(child + 12, r_u32(selected_entry));
-            menu = r_u32(0x80089BE4);
-            ++item;
-            offset += 28;
-        } while (item < r_u8(menu + 20));
+        MENU_PAGE *child = menu->items[item].target;
+        if (child && child != &menu_pages[PAGE_START])
+            child->parent = &menu_pages[PAGE_OPPONENT_1 + index];
     }
     return 0;
 }
@@ -876,301 +791,61 @@ uint32 sub_80054124(uint32 index)
 uint32 sub_800541A4(void)
 {
     FUNCTION_MARKER(0x800541A4, "SCUS_942.49");
-    return sub_80054124(0);
+    return menu_configure_opponent(0);
 }
 
 uint32 sub_800541C4(void)
 {
     FUNCTION_MARKER(0x800541C4, "SCUS_942.49");
-    return sub_80054124(1);
+    return menu_configure_opponent(1);
 }
 
 uint32 sub_800541E4(void)
 {
     FUNCTION_MARKER(0x800541E4, "SCUS_942.49");
-    return sub_80054124(2);
+    return menu_configure_opponent(2);
 }
 
 uint32 sub_80054204(void)
 {
     FUNCTION_MARKER(0x80054204, "SCUS_942.49");
-    return sub_80054124(3);
+    return menu_configure_opponent(3);
 }
 
 uint32 sub_80054224(void)
 {
     FUNCTION_MARKER(0x80054224, "SCUS_942.49");
-    return sub_80054124(4);
+    return menu_configure_opponent(4);
 }
 
 uint32 sub_80054244(void)
 {
     FUNCTION_MARKER(0x80054244, "SCUS_942.49");
-    return sub_80054124(5);
+    return menu_configure_opponent(5);
 }
 
 uint32 sub_80054264(void)
 {
     FUNCTION_MARKER(0x80054264, "SCUS_942.49");
-    return sub_80054124(6);
+    return menu_configure_opponent(6);
 }
 
-uint32 sub_80054334(void)
+MENU_PAGE *sub_80054334(void)
 {
     FUNCTION_MARKER(0x80054334, "SCUS_942.49");
-    return sub_80054284(1);
+    return menu_configure_player(1);
 }
 
-uint32 sub_80054354(void)
+MENU_PAGE *sub_80054354(void)
 {
     FUNCTION_MARKER(0x80054354, "SCUS_942.49");
-    return sub_80054284(2);
+    return menu_configure_player(2);
 }
 
-uint32 sub_80054374(void)
+MENU_PAGE *sub_80054374(void)
 {
     FUNCTION_MARKER(0x80054374, "SCUS_942.49");
-    return sub_80054284(3);
-}
-
-uint32 sub_80054394(uint16 x, uint16 y)
-{
-    FUNCTION_MARKER(0x80054394, "SCUS_942.49");
-    w_u16(0x8008ACD4, x);
-    w_u16(0x8008ACD6, y);
-    w_u16(0x8008ACD8, 256);
-    w_u16(0x8008ACDA, 256);
-    w_u16(0x800AE45C, x);
-    w_u16(0x800AE45E, y);
-    w_u16(0x800AE460, 256);
-    w_u16(0x800AE462, 256);
-    return 0x800AE45C;
-}
-
-void sub_800543CC(uint32 volume)
-{
-    FUNCTION_MARKER(0x800543CC, "SCUS_942.49");
-    sub_80040898(volume);
-}
-
-uint32 sub_800543EC(uint32 volume)
-{
-    FUNCTION_MARKER(0x800543EC, "SCUS_942.49");
-    return sub_800408A4(volume);
-}
-
-uint32 sub_8005440C(uint32 mode)
-{
-    FUNCTION_MARKER(0x8005440C, "SCUS_942.49");
-    DrawSync(0);
-    uint32 previous = r_u32(0x800D2EF0);
-    w_u32(0x800D2EF0, mode);
-    sub_8003CD8C(0x8008ACC8);
-    uint32 x = r_u32(0x800D2910);
-    uint32 y = r_u32(0x800D2914);
-    uint32 result = sub_80054394((uint16)x, (uint16)y);
-    w_u32(0x800D2EF0, previous);
-    return result;
-}
-
-uint32 sub_8005447C(void)
-{
-    FUNCTION_MARKER(0x8005447C, "SCUS_942.49");
-    uint32 controller = r_u32(0x80089BEC);
-    if (r_u16(0x800D1D08 + controller * 24) & 0x10)
-    {
-        w_u32(0x800D2EF0, r_u32(0x800D2920));
-        uint32 x = r_u32(0x800D2EE0);
-        uint32 y = r_u32(0x800D2EE4);
-        uint32 sound = r_u32(0x800D2EE8);
-        uint32 music = r_u32(0x800D2EEC);
-        w_u32(0x800D2910, x);
-        w_u32(0x800D2914, y);
-        w_u32(0x800D2918, sound);
-        w_u32(0x800D291C, music);
-        uint32 mode = r_u32(0x800D2EF0);
-        uint32 repeat = r_u32(0x800D2EF4);
-        uint32 extra = r_u32(0x800D2EF8);
-        w_u32(0x800D2920, mode);
-        w_u32(0x800D2924, repeat);
-        w_u32(0x800D2928, extra);
-        x = r_u32(0x800D2910);
-        y = r_u32(0x800D2914);
-        sub_80054394((uint16)x, (uint16)y);
-        sub_800543CC(r_u32(0x800D2918));
-        sub_800543EC(r_u32(0x800D291C));
-        sub_8005440C(r_u32(0x800D2920));
-    }
-    else
-    {
-        uint32 menu = r_u32(0x80089BE4);
-        sint32 selected = r_s8(menu + 21);
-        if (r_u32(menu + (uint32)selected * 28 + 36) == 0x800547A0)
-            return 0x800547A0;
-    }
-    uint32 input = sub_80040DA8(0, 2);
-    return input ? sub_8004A570(input) : 0;
-}
-
-uint32 sub_8005462C(uint16 initial_buttons)
-{
-    /* TODO: Route public entry 80054624 with its loaded D1D00 buttons */
-    if (initial_buttons & 0x1000)
-    {
-        uint32 y = r_u32(0x800D2914);
-        if ((sint32)y > 0)
-            w_u32(0x800D2914, y - 1);
-    }
-    if (r_u16(0x800D1D00) & 0x4000)
-    {
-        uint32 y = r_u32(0x800D2914);
-        if ((sint32)y < 12)
-            w_u32(0x800D2914, y + 1);
-    }
-    if (r_u16(0x800D1D00) & 0x8000)
-    {
-        uint32 x = r_u32(0x800D2910);
-        if ((sint32)x >= -11)
-            w_u32(0x800D2910, x - 1);
-    }
-    if (r_u16(0x800D1D00) & 0x2000)
-    {
-        uint32 x = r_u32(0x800D2910);
-        if ((sint32)x < 12)
-            w_u32(0x800D2910, x + 1);
-    }
-    uint32 x = r_u32(0x800D2910);
-    uint32 y = r_u32(0x800D2914);
-    return sub_80054394((uint16)x, (uint16)y);
-}
-
-uint32 sub_800547A0(void)
-{
-    FUNCTION_MARKER(0x800547A0, "SCUS_942.49");
-    if (r_u16(0x800D1D00) & 0x2000)
-    {
-        uint32 volume = r_u32(0x800D2918);
-        if ((sint32)volume < 16)
-            w_u32(0x800D2918, volume + 1);
-    }
-    if (r_u16(0x800D1D00) & 0x8000)
-    {
-        uint32 volume = r_u32(0x800D2918);
-        if ((sint32)volume > 0)
-            w_u32(0x800D2918, volume - 1);
-    }
-    sub_800543CC(r_u32(0x800D2918));
-    uint32 input = sub_80040DA8(0, 2);
-    return input ? input : sub_8004A294(22, 2, 0);
-}
-
-uint32 sub_80054848(uint32 frame, uint32 volume, uint32 unused, uint32 y, uint32 bar, uint32 shadow)
-{
-    FUNCTION_MARKER(0x80054848, "SCUS_942.49");
-    uint32 scaled = volume << 7;
-    if ((sint32)scaled < 0)
-        scaled += 15;
-    uint32 right = (uint32)((sint32)scaled >> 4) + 160;
-    uint32 top = y - 2;
-    w_u16(bar + 10, (uint16)top);
-    w_u16(bar + 18, (uint16)top);
-    uint32 bottom = top + 12;
-    w_u16(bar + 8, 160);
-    w_u16(bar + 24, 160);
-    w_u16(bar + 16, (uint16)right);
-    w_u16(bar + 26, (uint16)bottom);
-    w_u16(bar + 32, (uint16)right);
-    w_u16(bar + 34, (uint16)bottom);
-    sub_8004D260(bar, shadow, 2, 2);
-    w_u8(shadow + 7, r_u8(shadow + 7) | 2);
-    uint32 entry = frame + 0x20BC8;
-    uint32 tag = r_u32(bar);
-    uint32 head = r_u32(entry);
-    w_u32(bar, (tag & 0xFF000000) | (head & 0xFFFFFF));
-    head = r_u32(entry);
-    head = (head & 0xFF000000) | (bar & 0xFFFFFF);
-    w_u32(entry, head);
-    tag = r_u32(shadow);
-    w_u32(shadow, (tag & 0xFF000000) | (head & 0xFFFFFF));
-    head = r_u32(entry);
-    head = (head & 0xFF000000) | (shadow & 0xFFFFFF);
-    w_u32(entry, head);
-    return head;
-}
-
-uint32 sub_80054948(uint32 frame, uint32 context, uint32 y)
-{
-    FUNCTION_MARKER(0x80054948, "SCUS_942.49");
-    uint32 volume = r_u32(0x800D2918);
-    return sub_80054848(frame, volume, context, y, frame + 0x20D44, frame + 0x20D8C);
-}
-
-uint32 sub_80054994(void)
-{
-    FUNCTION_MARKER(0x80054994, "SCUS_942.49");
-    if (r_u16(0x800D1D00) & 0x2000)
-    {
-        uint32 volume = r_u32(0x800D291C);
-        if ((sint32)volume < 16)
-            w_u32(0x800D291C, volume + 1);
-    }
-    if (r_u16(0x800D1D00) & 0x8000)
-    {
-        uint32 volume = r_u32(0x800D291C);
-        if ((sint32)volume > 0)
-            w_u32(0x800D291C, volume - 1);
-    }
-    return sub_800543EC(r_u32(0x800D291C));
-}
-
-uint32 sub_80054A1C(uint32 frame, uint32 context, uint32 y)
-{
-    FUNCTION_MARKER(0x80054A1C, "SCUS_942.49");
-    uint32 volume = r_u32(0x800D291C);
-    return sub_80054848(frame, volume, context, y, frame + 0x20D68, frame + 0x20DA4);
-}
-
-uint32 sub_80054A68(void)
-{
-    FUNCTION_MARKER(0x80054A68, "SCUS_942.49");
-    uint32 previous = r_u32(0x800D2EF0);
-    uint32 mode = sub_8004EB10(previous, 0, 1, 1);
-    w_u32(0x800D2EF0, mode);
-    return mode != previous ? sub_8005440C(mode) : mode;
-}
-
-uint32 sub_80054ABC(uint32 frame, uint32 unused, uint32 y)
-{
-    FUNCTION_MARKER(0x80054ABC, "SCUS_942.49");
-    return sub_8004E9B8(frame, y, 0x80054ABC, 2, 0x800898A0, r_u32(0x800D2EF0), 3, 0);
-}
-
-uint32 sub_80054B0C(void)
-{
-    FUNCTION_MARKER(0x80054B0C, "SCUS_942.49");
-    uint32 value = sub_8004EB10(r_u32(0x800D2924), 0, 1, 1);
-    w_u32(0x800D2924, value);
-    return value;
-}
-
-uint32 sub_80054B48(uint32 frame, uint32 unused, uint32 y)
-{
-    FUNCTION_MARKER(0x80054B48, "SCUS_942.49");
-    return sub_8004E9B8(frame, y, 0x80054B48, 2, 0x800898A0, r_u32(0x800D2924), 3, 0);
-}
-
-uint32 sub_80054B98(void)
-{
-    FUNCTION_MARKER(0x80054B98, "SCUS_942.49");
-    uint32 value = sub_8004EB10(r_u32(0x800D2928), 0, 1, 1);
-    w_u32(0x800D2928, value);
-    return value;
-}
-
-uint32 sub_80054BD4(uint32 frame, uint32 unused, uint32 y)
-{
-    FUNCTION_MARKER(0x80054BD4, "SCUS_942.49");
-    return sub_8004E9B8(frame, y, 0x80054BD4, 2, 0x800898A0, r_u32(0x800D2928), 3, 0);
+    return menu_configure_player(3);
 }
 
 uint32 sub_80055EEC(uint8 character)
@@ -1293,51 +968,6 @@ uint32 sub_80056234(uint32 source, uint32 destination)
         } while (character);
     }
     return character;
-}
-
-/* Native replacement for the payload portion of 800508FC */
-sint32 save_settings(void)
-{
-    uint8 payload[540];
-    for (uint32 index = 0; index < 7; ++index)
-    {
-        uint32 value = r_u32(0x800D2910 + index * 4);
-        payload[index * 4] = (uint8)value;
-        payload[index * 4 + 1] = (uint8)(value >> 8);
-        payload[index * 4 + 2] = (uint8)(value >> 16);
-        payload[index * 4 + 3] = (uint8)(value >> 24);
-    }
-    for (uint32 controller = 0; controller < 4; ++controller)
-    {
-        uint32 source = 0x800D29BC + controller * 144;
-        for (uint32 offset = 0; offset < 128; ++offset)
-            payload[28 + controller * 128 + offset] = r_u8(source + offset);
-    }
-    return xport_save(payload, sizeof(payload));
-}
-
-/* Native replacement for the load portion of 80044018 */
-sint32 load_settings(void)
-{
-    uint8 payload[540];
-    sint32 loaded = xport_load(payload, sizeof(payload));
-    if (loaded == 0)
-        return 0;
-    if (loaded != 540)
-        return -1;
-    for (uint32 index = 0; index < 7; ++index)
-    {
-        uint32 offset = index * 4;
-        uint32 value = payload[offset] | ((uint32)payload[offset + 1] << 8) | ((uint32)payload[offset + 2] << 16) | ((uint32)payload[offset + 3] << 24);
-        w_u32(0x800D2EE0 + offset, value);
-    }
-    for (uint32 controller = 0; controller < 4; ++controller)
-    {
-        uint32 destination = 0x800D2F8C + controller * 144;
-        for (uint32 offset = 0; offset < 128; ++offset)
-            w_u8(destination + offset, payload[28 + controller * 128 + offset]);
-    }
-    return 1;
 }
 
 void sub_800625F4(void)

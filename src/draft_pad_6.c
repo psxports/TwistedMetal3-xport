@@ -2,19 +2,19 @@
 #include "game_draft_signatures.h"
 
 /* Unverified draft; TODO items require later review */
-uint32 sub_8001F82C(uint32 vehicle)
+uint32 vehicle_update_motion(GAME_OBJECT *vehicle)
 {
     FUNCTION_MARKER(0x8001F82C, "SCUS_942.49");
-    sint32 motion_stage = r_s32(vehicle + 3948);
+    sint32 motion_stage = (sint32)vehicle->vehicle.input.gear;
     if ((uint32)motion_stage - 2 < 4)
     {
-        if (r_s32(vehicle + 4044) >= 1228 && motion_stage < 5)
-            w_u32(vehicle + 3948, motion_stage + 1);
-        if (r_s32(vehicle + 4044) < 717)
+        if ((sint32)vehicle->vehicle.travel >= 1228 && motion_stage < 5)
+            vehicle->vehicle.input.gear = motion_stage + 1;
+        if ((sint32)vehicle->vehicle.travel < 717)
         {
-            motion_stage = r_s32(vehicle + 3948);
+            motion_stage = (sint32)vehicle->vehicle.input.gear;
             if (motion_stage >= 3)
-                w_u32(vehicle + 3948, motion_stage - 1);
+                vehicle->vehicle.input.gear = motion_stage - 1;
         }
     }
 
@@ -57,8 +57,8 @@ uint32 sub_8001F82C(uint32 vehicle)
         }
     }
 
-    sub_8001FDCC(vehicle);
-    sub_800210B8(vehicle);
+    vehicle_apply_drive_forces(vehicle);
+    vehicle_update_suspension(vehicle);
     uint32 outside_limits = 0;
     for (uint32 plane = 0; plane < 4; ++plane)
     {
@@ -95,163 +95,50 @@ uint32 sub_8001F82C(uint32 vehicle)
     return result;
 }
 
-/* Unverified draft; TODO items require later review */
-uint32 sub_800387BC(uint32 object, uint32 payload, va_list *native_arguments)
-{
-    FUNCTION_MARKER(0x800387BC, "SCUS_942.49");
-    uint32 sound = native_arguments ? va_arg(*native_arguments, uint32) : r_u32(payload);
-    uint32 flags = native_arguments ? va_arg(*native_arguments, uint32) : r_u32(payload + 4);
-    uint32 cursor = payload + 8;
-    w_u16(object + 24, 0);
-    w_u32(object + 12, flags);
-    w_u16(object + 26, 0);
-    w_u16(object + 28, 0);
-    if (r_u32(object + 12) & 1)
-    {
-        uint32 owner = native_arguments ? va_arg(*native_arguments, uint32) : r_u32(cursor);
-        cursor += 4;
-        w_u32(object + 4, owner);
-        if (owner)
-        {
-            flags = r_u32(object + 12);
-            owner = r_u32(object + 4);
-            w_u32(object + 12, flags | 32);
-            sint16 x = r_s16(owner - 20);
-            sint16 y = r_s16(owner - 18);
-            sint16 z = r_s16(owner - 16);
-            w_u16(object + 24, x);
-            w_u16(object + 26, y);
-            w_u16(object + 28, z);
-        }
-    }
-    else
-        w_u32(object + 4, 0);
-    if (r_u32(object + 12) & 2)
-    {
-        uint32 x = native_arguments ? (uint16)va_arg(*native_arguments, uint32) : r_u16(cursor);
-        cursor += 4;
-        w_u16(object + 24, x);
-        uint32 y = native_arguments ? (uint16)va_arg(*native_arguments, uint32) : r_u16(cursor);
-        cursor += 4;
-        w_u16(object + 26, y);
-        flags = r_u32(object + 12);
-        uint32 z = native_arguments ? (uint16)va_arg(*native_arguments, uint32) : r_u16(cursor);
-        cursor += 4;
-        w_u32(object + 12, flags & ~32);
-        w_u16(object + 28, z);
-    }
-    uint32 pitch;
-    if (r_u32(object + 12) & 4)
-    {
-        pitch = native_arguments ? va_arg(*native_arguments, uint32) : r_u32(cursor);
-        cursor += 4;
-    }
-    else
-        pitch = sub_80040388(sound);
-    if (r_u32(object + 12) & 16)
-    {
-        sint32 frame = VSync(-1);
-        pitch = pitch - 128 + (uint32)(frame % 256);
-    }
-    if ((sint32)pitch <= 0)
-        pitch = 4096;
-    uint32 volume = 256;
-    if (r_u32(object + 12) & 8)
-        volume = native_arguments ? (uint16)va_arg(*native_arguments, uint32) : r_u16(cursor);
-    w_u16(object + 42, volume);
-    sint16 x = r_s16(object + 24);
-    w_u32(object, sound);
-    w_u32(object + 8, 0xFFFFFFFF);
-    sint16 y = r_s16(object + 26);
-    sint16 z = r_s16(object + 28);
-    w_u16(object + 16, x);
-    w_u16(object + 18, y);
-    w_u16(object + 20, z);
-    w_u32(object + 32, 0);
-    if (sub_800403A4(sound))
-        w_u32(object + 36, 0xFFFFFFFF);
-    else
-    {
-        uint32 scaled_length = sub_800403C0(sound) * 5326;
-        uint32 mode = r_u32(0x800D2F20);
-        uint32 duration = (sint32)scaled_length / (sint32)pitch;
-        duration *= mode == 2 ? 20 : 30;
-        w_u32(object + 36, (sint32)(duration + 2048) >> 12);
-    }
-    w_u16(object + 40, pitch);
-    return 1;
-}
-
 /* Original SCUS_942.49 0x8002A940, complete MIPS and pseudocode reviewed */
-uint32 sub_8002A940(uint32 vertices, const uint32 *colors, uint32 ordering_table, uint32 *cursor, uint32 semitransparent, uint32 packet_end, uint32 depth_bias)
+uint32 sub_8002A940(const SVECTOR *vertices, const uint32 *colors, uint32 *ordering_table, uint32 **cursor, uint32 semitransparent, uint32 *packet_end, uint32 depth_bias)
 {
     FUNCTION_MARKER(0x8002A940, "SCUS_942.49");
-    uint32 initial_packet = *cursor;
-    if (initial_packet + 44 >= packet_end)
+    if (packet_end - *cursor <= 11)
         return 0;
-    uint32 xy0 = initial_packet + 8;
-    uint32 xy1 = *cursor + 16;
-    uint32 xy2 = *cursor + 24;
-    uint32 xy3 = *cursor + 32;
-    uint32 projection;
-    uint32 flags;
-    uint32 projection_address = draft_local_address(&projection, sizeof(projection));
-    uint32 flags_address = draft_local_address(&flags, sizeof(flags));
-    sint32 depth = sub_8005C3F4(vertices, vertices + 8, vertices + 16, vertices + 24, xy0, xy1, xy2, xy3, projection_address, flags_address);
+    sint32 projection, flags;
+    uint32 *packet = *cursor;
+    sint32 xy[4];
+    sint32 depth = RotTransPers4(vertices, vertices + 1, vertices + 2, vertices + 3, &xy[0], &xy[1], &xy[2], &xy[3], &projection, &flags);
+    for (uint32 i = 0; i < 4; ++i)
+    {
+        packet[2 + 2 * i] = (uint32)xy[i];
+    }
     if (depth < 9)
         return 1;
     uint32 delta = depth_bias - depth;
     uint32 negative_mask = (sint32)delta >> 31;
     uint32 bucket_word = 0 - (delta & negative_mask);
-    sint32 bucket_limit = r_s32(0x80089DD0);
+    sint32 bucket_limit = (sint32)frame_render.ordering_count;
     if ((sint32)bucket_word >= bucket_limit)
         bucket_word = (uint32)bucket_limit - 1;
     for (uint32 i = 0; i < 4; ++i)
     {
-        uint32 packet = *cursor;
-        uint32 color = colors[i];
-        w_u32(packet + 4 + i * 8, color);
+        packet[1 + 2 * i] = colors[i];
     }
-    w_u8(*cursor + 3, 8);
-    w_u8(*cursor + 7, 0x38);
-    uint32 bucket = ordering_table + (bucket_word << 2);
+    setlen(packet, 8);
+    setcode(packet, 0x38);
+    uint32 *bucket = ordering_table + bucket_word;
+    setSemiTrans(packet, semitransparent);
+    AddPrim(bucket, packet);
+    packet += 9;
     if (semitransparent)
     {
-        uint32 packet = *cursor;
-        uint32 code = r_u8(packet + 7);
-        w_u8(packet + 7, code | 2);
+        SetDrawMode1(packet, 0, match_settings.options.dither, 32);
+        AddPrim(bucket, packet);
+        packet += 2;
     }
-    uint32 packet = *cursor;
-    uint32 old_link = r_u32(bucket);
-    uint32 tag = r_u32(packet);
-    w_u32(packet, (tag & 0xFF000000) | (old_link & 0xFFFFFF));
-    old_link = r_u32(bucket);
-    packet = *cursor;
-    w_u32(bucket, (old_link & 0xFF000000) | (packet & 0xFFFFFF));
-    uint32 result;
-    if (semitransparent)
-    {
-        uint32 draw_mode_packet = *cursor + 36;
-        *cursor = draw_mode_packet;
-        uint32 dither = r_u32(0x800D2EF0);
-        sub_8005AEF4(draw_mode_packet, 0, dither, 32);
-        packet = *cursor;
-        old_link = r_u32(bucket);
-        tag = r_u32(packet);
-        w_u32(packet, (tag & 0xFF000000) | (old_link & 0xFFFFFF));
-        old_link = r_u32(bucket);
-        packet = *cursor;
-        w_u32(bucket, (old_link & 0xFF000000) | (packet & 0xFFFFFF));
-        result = *cursor + 8;
-    }
-    else
-        result = *cursor + 36;
-    *cursor = result;
-    return result;
+    *cursor = packet;
+    return gpu_packet_link((uintptr)packet);
 }
 
 /* Original SCUS_942.49 0x800337F4, complete MIPS and pseudocode reviewed */
-uint32 sub_800337F4(uint32 vehicle)
+uint32 vehicle_initialize_weapons(GAME_OBJECT *vehicle)
 {
     FUNCTION_MARKER(0x800337F4, "SCUS_942.49");
     for (uint32 index = 0; index < 15; ++index)
@@ -259,11 +146,11 @@ uint32 sub_800337F4(uint32 vehicle)
         uint32 descriptor = 0x8007E130 + index * 20;
         uint32 slot = vehicle + index * 16;
         uint32 ammo = 0xFFFFFFFF;
-        if (r_s8(vehicle + 3328) == 1)
+        if (vehicle->vehicle.role == 1)
         {
             if (index == 3 || index >= 10)
                 ammo = r_u8(descriptor + 8);
-            else if (sub_80048078(7))
+            else if (cheat_enabled(7))
                 ammo = 99;
             else
                 ammo = r_u8(descriptor + 8);
@@ -278,222 +165,91 @@ uint32 sub_800337F4(uint32 vehicle)
         uint32 callback = r_u32(descriptor + 16);
         w_u32(slot + 4132, callback);
     }
-    if (r_s8(vehicle + 3328) == 1)
+    if (vehicle->vehicle.role == 1)
     {
-        uint32 type = r_u32(vehicle + 3928);
+        uint32 type = vehicle->vehicle.type;
         uint32 ammo = r_u16(0x8008A8B0 + (type << 2));
         w_u16(vehicle + 4360, ammo);
     }
     else
         w_u16(vehicle + 4360, 0xFFFF);
     w_u32(vehicle + 4368, 0);
-    uint32 type = r_u32(vehicle + 3928);
+    uint32 type = vehicle->vehicle.type;
     uint32 callback = r_u32(0x8007E510 + (type << 2));
     w_u16(vehicle + 4364, 0);
     w_u16(vehicle + 4366, 0);
     w_u32(vehicle + 4372, callback);
-    type = r_u32(vehicle + 3928);
+    type = vehicle->vehicle.type;
     uint32 period = r_u32(0x8008AA98 + (type << 2));
     w_u16(vehicle + 4104, 0);
     w_u16(vehicle + 4106, (period * 30 + 2048) >> 12);
-    if (sub_80048078(8))
+    if (cheat_enabled(8))
     {
         for (uint32 index = 0; index < 24; ++index)
             w_u16(0x8008AA96 - index * 2, 1);
     }
-    if (sub_80048078(9))
+    if (cheat_enabled(9))
     {
         for (uint32 index = 0; index < 16; ++index)
             w_u32(0x8008AAD4 - index * 4, 4096);
     }
-    if (sub_80048078(13))
+    if (cheat_enabled(13))
     {
         uint32 duration = r_u16(0x8008A9B2);
         w_u32(0x8007E33C, 0x8002EAE0);
         w_u16(0x8008A9BE, duration);
     }
-    if (sub_80048078(16))
+    if (cheat_enabled(16))
         w_u16(vehicle + 4168, 99);
     return 99;
 }
 
 /* Unverified draft; TODO items require later review */
-uint32 sub_8002A72C(const SVECTOR *vertices, uint32 color, uint32 texture, uint32 ordering_table, uint32 *cursor, uint32 blend, uint32 end, uint32 depth_bias)
+uint32 billboard_draw_quad(const SVECTOR *vertices, uint32 color, const WORLD_UV *texture, uint32 *ordering_table, uint32 **cursor, uint32 blend, uint32 *end, uint32 depth_bias)
 {
     FUNCTION_MARKER(0x8002A72Cu, "SCUS_942.49");
-    uint32 packet = *cursor;
-    if (packet + 48u >= end)
-        return 0u;
-    uint32 xy0 = packet + 8u;
-    uint32 xy1 = *cursor + 16u;
-    uint32 xy2 = *cursor + 24u;
-    uint32 xy3 = *cursor + 32u;
-    sint32 projection_parameter, projection_flags;
-    sint32 depth = RotTransPers4(&vertices[0], &vertices[1], &vertices[2], &vertices[3], (sint32 *)psx_addr(xy0, 4), (sint32 *)psx_addr(xy1, 4), (sint32 *)psx_addr(xy2, 4), (sint32 *)psx_addr(xy3, 4), &projection_parameter, &projection_flags);
+    if (end - *cursor <= 12)
+        return 0;
+    sint32 projection, flags;
+    uint32 *packet = *cursor;
+    sint32 xy[4];
+    sint32 depth = RotTransPers4(vertices, vertices + 1, vertices + 2, vertices + 3, &xy[0], &xy[1], &xy[2], &xy[3], &projection, &flags);
+    for (uint32 i = 0; i < 4; ++i)
+    {
+        packet[2 + 2 * i] = (uint32)xy[i];
+    }
     if (depth < 9)
         return 1u;
     uint32 difference = depth_bias - (uint32)depth;
     uint32 selected = difference & (uint32)((sint32)difference >> 31);
     sint32 bucket_index = (sint32)(0u - selected);
-    sint32 limit = r_s32(0x80089DD0u);
+    sint32 limit = (sint32)frame_render.ordering_count;
     if (bucket_index >= limit)
         bucket_index = limit - 1;
-    packet = *cursor;
-    w_u32(packet + 4u, color);
-    packet = *cursor;
-    uint32 value = r_u32(texture);
-    w_u32(packet + 12u, value);
-    packet = *cursor;
-    value = r_u32(texture + 4u);
-    w_u32(packet + 20u, value);
-    packet = *cursor;
-    value = r_u16(texture + 8u);
-    w_u16(packet + 28u, value);
-    packet = *cursor;
-    value = r_u16(texture + 10u);
-    w_u16(packet + 36u, value);
-    w_u8(*cursor + 3u, 9u);
-    w_u8(*cursor + 7u, 44u);
-    if (blend != 0u)
+    packet[1] = color;
+    packet[3] = texture->first | ((uint32)texture->clut << 16);
+    packet[5] = texture->second | ((uint32)texture->page << 16);
+    packet[7] = (packet[7] & 0xFFFF0000u) | texture->third;
+    packet[9] = (packet[9] & 0xFFFF0000u) | texture->fourth;
+    setlen(packet, 9);
+    setcode(packet, 0x2C);
+    if (blend)
     {
-        packet = *cursor;
-        w_u16(packet + 22u, r_u16(packet + 22u) & 0xFF9Fu);
-        if (blend != 4u)
-        {
-            packet = *cursor;
-            w_u16(packet + 22u, r_u16(packet + 22u) | (blend << 5));
-        }
-        packet = *cursor;
-        w_u8(packet + 7u, r_u8(packet + 7u) | 2u);
+        packet[5] &= 0xFF9FFFFFu;
+        if (blend != 4)
+            packet[5] |= blend << 21;
+        setSemiTrans(packet, 1);
     }
-    uint32 bucket = ordering_table + 4u * (uint32)bucket_index;
-    packet = *cursor;
-    uint32 old_link = r_u32(bucket);
-    uint32 packet_tag = r_u32(packet);
-    w_u32(packet, (packet_tag & 0xFF000000u) | (old_link & 0xFFFFFFu));
-    old_link = r_u32(bucket);
-    packet = *cursor;
-    w_u32(bucket, (old_link & 0xFF000000u) | (packet & 0xFFFFFFu));
-    uint32 result = *cursor + 40u;
-    *cursor = result;
-    return result;
+    AddPrim(ordering_table + bucket_index, packet);
+    *cursor = packet + 10;
+    return gpu_packet_link((uintptr)*cursor);
 }
 
 /* Unverified draft; TODO items require later review */
-uint32 sub_800408DC(uint32 bank, uint32 first_sample)
-{
-    FUNCTION_MARKER(0x800408DC, "SCUS_942.49");
-    uint32 programs = r_u16(bank + 18);
-    uint32 count = r_u16(bank + 22);
-    uint32 data = bank + (programs << 9) + 0xA20;
-    uint32 sizes = bank + (programs << 9) + 0x822;
-    uint32 total = 0;
-    uint32 index;
-    uint32 start;
-    uint32 offset = 0;
-    uint32 transfer_bytes;
-    for (index = 0; index < count; ++index)
-        total += r_u16(sizes + index * 2) << 3;
-    if (!first_sample)
-        start = 0x1010;
-    else
-    {
-        uint32 previous = 0x800D1FE8 + (first_sample - 1) * 16;
-        uint32 previous_size = r_u32(previous + 12);
-        uint32 previous_start = r_u32(previous);
-        start = previous_start + (previous_size << 3);
-    }
-    SpuSetTransferStartAddr(start);
-    /* Preserve the original SDK family's smaller transfer bound */
-    transfer_bytes = total > 0x7EFF0 ? 0x7EFF0 : total;
-    SpuWrite(psx_addr(data, transfer_bytes), transfer_bytes);
-    index = 0;
-    if (r_u16(bank + 22))
-    {
-        do
-        {
-            uint32 descriptor = 0x800D1FE8 + first_sample * 16;
-            uint32 tail;
-            uint32 rate;
-            uint16 pitch;
-            sint32 comparison;
-            w_u32(descriptor, start + offset);
-            offset += r_u16(sizes) << 3;
-            rate = r_u8(bank + (index << 9) + 0x824);
-            if (rate == 0x30)
-                pitch = 981;
-            else if (rate == 0x3C)
-                pitch = 1962;
-            else
-                pitch = 1308;
-            w_u16(descriptor + 4, pitch);
-            tail = data + offset - 15;
-            comparison = strncmp((const char *)psx_addr(tail, 15), (const char *)psx_addr(0x80088210, 15), 15);
-            if (comparison)
-                comparison = strncmp((const char *)psx_addr(tail, 15), (const char *)psx_addr(0x80088220, 15), 15);
-            w_u32(0x800D1FF0 + first_sample * 16, comparison != 0);
-            count = r_u16(sizes);
-            sizes += 2;
-            w_u32(0x800D1FF4 + first_sample * 16, count);
-            count = r_u16(bank + 22);
-            ++index;
-            ++first_sample;
-        } while (index < count);
-    }
-    do
-        VSync(0);
-    while (!SpuIsTransferCompleted(0));
-    return r_s16(bank + 22);
-}
-
-/* Original SCUS_942.49 0x800161A4, complete MIPS and pseudocode reviewed */
-uint32 sub_800161A4(uint32 model, uint32 node, uint32 position, uint32 excluded)
-{
-    FUNCTION_MARKER(0x800161A4, "SCUS_942.49");
-    if (r_u8(node + 2))
-    {
-        uint32 child_number;
-        for (child_number = 0; child_number < 4; ++child_number)
-        {
-            sint32 child_index = r_s16(node + 12 + child_number * 2);
-            uint32 children = r_u32(model + 36);
-            uint32 child = children + child_index * 28;
-            if (child != excluded)
-            {
-                uint32 result = sub_800161A4(model, child, position, 0);
-                if (result)
-                    return result;
-            }
-        }
-    }
-    else
-    {
-        uint32 shift = r_u8(node + 3) & 31;
-        sint32 x = (sint16)position;
-        sint32 left = r_s16(node + 4);
-        sint32 side = 65536 >> shift;
-        if (x >= left && x < left + side)
-        {
-            sint32 y = (sint32)position >> 16;
-            sint32 top = r_s16(node + 6);
-            if (y >= top && y < top + side)
-                return node;
-        }
-    }
-    sint32 parent_index = r_s16(node + 10);
-    if (parent_index >= 0 && excluded)
-    {
-        uint32 children = r_u32(model + 36);
-        return sub_800161A4(model, children + parent_index * 28, position, node);
-    }
-    return 0;
-}
-
-/* Unverified draft; TODO items require later review */
-void sub_80039CCC(uint32 object, uint32 ordering_table, uint32 *cursor, uint32 end)
+void sub_80039CCC(uint32 object, uint32 *ordering_table, uint32 **cursor, uint32 *end)
 {
     FUNCTION_MARKER(0x80039CCCu, "SCUS_942.49");
-    if (*cursor + 40u >= end)
+    if (end - *cursor <= 10)
         return;
     sub_8005B8D4();
     SVECTOR vertices[4] = {{0}};
@@ -511,38 +267,37 @@ void sub_80039CCC(uint32 object, uint32 ordering_table, uint32 *cursor, uint32 e
     sub_8005C3C4(object, matrix + 20u, flags_address);
     sub_8005BD24(matrix);
     sub_8005BDB4(matrix);
-    uint32 packet = *cursor;
+    uint32 *packet = *cursor;
     for (uint32 index = 0; index < 3u; ++index)
     {
         xport_gte_write_data(2u * index, (uint16)vertices[index].vx | ((uint32)(uint16)vertices[index].vy << 16));
         xport_gte_write_data(2u * index + 1u, (uint16)vertices[index].vz);
     }
     xport_gte_execute(0x280030u);
-    w_u32(packet + 12u, r_u32(object + 32u));
-    w_u32(packet + 20u, r_u32(object + 36u));
-    w_u32(packet + 8u, xport_gte_read_data(12u));
-    w_u32(packet + 16u, xport_gte_read_data(13u));
-    w_u32(packet + 24u, xport_gte_read_data(14u));
+    packet[3] = r_u32(object + 32u);
+    packet[5] = r_u32(object + 36u);
+    packet[2] = xport_gte_read_data(12u);
+    packet[4] = xport_gte_read_data(13u);
+    packet[6] = xport_gte_read_data(14u);
     sint32 depth = (sint32)xport_gte_read_data(19u);
     xport_gte_write_data(0u, (uint16)vertices[3].vx | ((uint32)(uint16)vertices[3].vy << 16));
     xport_gte_write_data(1u, (uint16)vertices[3].vz);
     xport_gte_execute(0x180001u);
-    w_u16(packet + 28u, r_u16(object + 40u));
-    w_u16(packet + 36u, r_u16(object + 42u));
+    packet[7] = (packet[7] & 0xFFFF0000u) | (uint16)r_u16(object + 40u);
+    packet[9] = (packet[9] & 0xFFFF0000u) | (uint16)r_u16(object + 42u);
     if (depth > 0)
     {
-        w_u32(packet + 32u, xport_gte_read_data(14u));
+        packet[8] = xport_gte_read_data(14u);
         depth = (depth >> 2) - 24;
         if (depth < 0)
             depth = 0;
-        if (depth < r_s32(0x80089DD0u))
+        if (depth < (sint32)frame_render.ordering_count)
         {
-            uint32 bucket = ordering_table + 4u * (uint32)depth;
-            w_u32(packet + 4u, r_u32(object + 28u));
-            w_u32(packet, (r_u32(bucket) & 0xFFFFFFu) | 0x09000000u);
-            uint32 link = packet & 0xFFFFFFu;
-            packet += 40u;
-            w_u32(bucket, link);
+            uint32 *bucket = ordering_table + depth;
+            packet[1] = r_u32(object + 28u);
+            setlen(packet, 9);
+            AddPrim(bucket, packet);
+            packet += 10;
         }
     }
     sub_8005B978();
@@ -552,21 +307,18 @@ void sub_80039CCC(uint32 object, uint32 ordering_table, uint32 *cursor, uint32 e
 /* Unverified draft; TODO items require later review */
 
 /* Unverified draft; TODO items require later review */
-uint32 sub_80027E00(uint32 object, uint32 ordering_table, uint32 *cursor, uint32 end, uint32 view)
+uint32 sub_80027E00(uint32 object, uint32 *ordering_table, uint32 **cursor, uint32 *end, MATRIX *view)
 {
     SVECTOR vertices[3] = {0};
     uint32 matrix_words[8], clip, flags;
-    uint32 matrix, points, clip_address, flags_address;
-    uint32 index, half_positive, packet, last_xy, bucket, color, bucket_tag, packet_tag;
+    uint32 matrix;
+    uint32 index, half_positive;
     sint32 depth, half_negative;
     FUNCTION_MARKER(0x80027E00, "SCUS_942.49");
-    if (*cursor + 240 >= end)
+    if (end - *cursor <= 60)
         return 0;
     sub_8005B8D4();
     matrix = DRAFT_LOCAL_ADDRESS(matrix_words, sizeof(matrix_words));
-    points = DRAFT_LOCAL_ADDRESS(vertices, sizeof(vertices));
-    clip_address = DRAFT_LOCAL_ADDRESS(&clip, sizeof(clip));
-    flags_address = DRAFT_LOCAL_ADDRESS(&flags, sizeof(flags));
     for (index = 0; index < 12; ++index)
     {
         half_negative = -r_u8(object + 1) / 2;
@@ -583,28 +335,15 @@ uint32 sub_80027E00(uint32 object, uint32 ordering_table, uint32 *cursor, uint32
         sub_8005B614(view, object + 4 + 48 * index, matrix);
         sub_8005BD24(matrix);
         sub_8005BDB4(matrix);
-        packet = *cursor;
-        last_xy = *cursor + 16;
-        depth = (sint32)sub_8005C364(points, points + 8, points + 16, packet + 8, packet + 12, last_xy, clip_address, flags_address);
-        if (depth >= 21 && depth < r_s32(0x80089DD0))
+        uint32 *packet = *cursor;
+        depth = (sint32)sub_8005C364(vertices, vertices + 1, vertices + 2, packet + 2, packet + 3, packet + 4, &clip, &flags);
+        if (depth >= 21 && depth < (sint32)frame_render.ordering_count)
         {
-            bucket = ordering_table + 4 * (uint32)depth;
-            packet = *cursor;
-            color = r_u32(object + 580);
-            w_u32(packet + 4, color);
-            packet = *cursor;
-            w_u8(packet + 3, 4);
-            packet = *cursor;
-            w_u8(packet + 7, 32);
-            packet = *cursor;
-            bucket_tag = r_u32(bucket);
-            packet_tag = r_u32(packet);
-            w_u32(packet, (packet_tag & 0xFF000000) | (bucket_tag & 0x00FFFFFF));
-            bucket_tag = r_u32(bucket);
-            packet = *cursor;
-            w_u32(bucket, (bucket_tag & 0xFF000000) | (packet & 0x00FFFFFF));
-            packet = *cursor;
-            *cursor = packet + 20;
+            packet[1] = r_u32(object + 580);
+            setlen(packet, 4);
+            setcode(packet, 0x20);
+            AddPrim(ordering_table + depth, packet);
+            *cursor = packet + 5;
         }
     }
     sub_8005B978();
@@ -615,7 +354,7 @@ uint32 sub_80027E00(uint32 object, uint32 ordering_table, uint32 *cursor, uint32
 uint32 sub_8002FFAC(uint32 object)
 {
     FUNCTION_MARKER(0x8002FFAC, "SCUS_942.49");
-    uint32 collision_words[8];
+    WORLD_HIT collision;
     sint32 displacement[3];
     sint32 x = r_s16(object + 44);
     sint32 y = r_s16(object + 46);
@@ -652,13 +391,13 @@ uint32 sub_8002FFAC(uint32 object)
     sint32 radius = r_u16(object + 72);
     sint32 half_length = length / 2;
     w_u32(object - 24, half_length > radius ? half_length : radius);
-    if (sub_80013484((const sint16 *)psx_addr(object + 36, 6), (const sint16 *)psx_addr(object + 44, 6), 0, collision_words) == 1)
+    if (world_trace_segment((const sint16 *)psx_addr(object + 36, 6), (const sint16 *)psx_addr(object + 44, 6), 0, &collision) == 1)
     {
-        uint32 sector = collision_words[6];
+        uint32 sector = collision.sector;
         if (sector != 0xFFFFFFFF)
         {
             uint32 damage = r_u32(object + 60) + 2048;
-            sub_80012C20((sint32)damage >> 12, sector, object + 44);
+            world_damage_sector((sint32)damage >> 12, sector, object + 44);
         }
     }
     else
@@ -674,20 +413,20 @@ uint32 sub_8002FFAC(uint32 object)
         if (age <= lifetime)
             return result;
     }
-    return sub_8004A570(object);
+    return object_request_removal(object);
 }
 
 /* Original SCUS_942.49 0x8001F668, complete MIPS and pseudocode reviewed */
 uint32 sub_8001F668(uint32 object)
 {
     FUNCTION_MARKER(0x8001F668, "SCUS_942.49");
-    uint32 collision_words[8];
+    WORLD_HIT collision;
     uint16 normal[3];
     uint32 attempts = 0;
     uint32 touched = 0;
     for (;;)
     {
-        uint32 hit = sub_80013484((const sint16 *)psx_addr(object + 4, 6), (const sint16 *)psx_addr(object + 12, 6), 1, collision_words);
+        uint32 hit = world_trace_segment((const sint16 *)psx_addr(object + 4, 6), (const sint16 *)psx_addr(object + 12, 6), 1, &collision);
         ++attempts;
         if (hit != 1)
             break;
@@ -703,9 +442,9 @@ uint32 sub_8001F668(uint32 object)
         }
         else
         {
-            uint32 x = collision_words[0];
-            uint32 y = collision_words[1];
-            uint32 z = collision_words[2];
+            uint32 x = collision.position[0];
+            uint32 y = collision.position[1];
+            uint32 z = collision.position[2];
             w_u32(object + 20, x);
             w_u32(object + 28, z);
             w_u32(object + 24, y);
@@ -723,7 +462,7 @@ uint32 sub_8001F668(uint32 object)
             w_u32(object + 40, 0);
             return object + 32;
         }
-        memcpy(normal, collision_words + 3, sizeof(normal));
+        memcpy(normal, collision.normal, sizeof(normal));
         uint32 projection = sub_80013A90((const uint32 *)psx_addr(object + 32, 12), normal);
         sub_800148DC((uint32 *)psx_addr(object + 32, 12), normal, 0 - projection, 12);
     }
@@ -736,7 +475,7 @@ uint32 sub_8001F668(uint32 object)
         w_u16(object + 84, nx);
         w_u16(object + 86, ny);
         w_u16(object + 88, nz);
-        uint32 material = (uint8)collision_words[5];
+        uint32 material = (uint8)collision.material;
         w_u8(object + 95, material);
         return material;
     }
@@ -748,7 +487,7 @@ uint32 sub_8001F668(uint32 object)
 }
 
 /* Original SCUS_942.49 0x800138A0, complete MIPS and pseudocode reviewed */
-uint32 sub_800138A0(const CollisionPolygon *polygon, const uint32 *segment)
+uint32 collision_intersection_fraction(const CollisionPolygon *polygon, const uint32 *segment)
 {
     FUNCTION_MARKER(0x800138A0, "SCUS_942.49");
     uint32 edge_index = 0;
@@ -863,83 +602,65 @@ uint32 sub_800138A0(const CollisionPolygon *polygon, const uint32 *segment)
 }
 
 /* Original SCUS_942.49 0x8001A1C8, complete MIPS and pseudocode reviewed */
-uint32 sub_8001A1C8(uint32 vehicle)
+uint32 vehicle_update_navigation(GAME_OBJECT *vehicle)
 {
     FUNCTION_MARKER(0x8001A1C8, "SCUS_942.49");
-    uint32 resource = r_u32(vehicle + 4040);
-    uint32 old_x = r_s16(vehicle + 3348);
+    uint32 old_x = vehicle->vehicle.location[0];
     uint32 world_x = r_u32(vehicle + 1556);
-    sint32 coefficient = r_s16(resource + 88);
+    sint32 coefficient = vehicle->vehicle.profile->prediction;
     uint32 x_motion = (world_x - old_x) * coefficient;
-    uint32 old_z = r_s16(vehicle + 3350);
+    uint32 old_z = vehicle->vehicle.location[1];
     uint32 position_x = r_u16(vehicle + 1556);
-    resource = r_u32(vehicle + 4040);
-    w_u16(vehicle + 3352, position_x + x_motion);
+    vehicle->vehicle.predicted_location[0] = (sint16)(position_x + x_motion);
     uint32 world_z = r_u32(vehicle + 1564);
-    coefficient = r_s16(resource + 88);
+    coefficient = vehicle->vehicle.profile->prediction;
     uint32 z_motion = (world_z - old_z) * coefficient;
     position_x = r_u16(vehicle + 1556);
-    w_u16(vehicle + 3348, position_x);
-    uint32 predicted_x = r_u16(vehicle + 3352);
-    uint32 saved_x = r_u16(vehicle + 3348);
-    w_u16(vehicle + 3368, predicted_x - saved_x);
-    sint32 dx = r_s16(vehicle + 3368);
+    vehicle->vehicle.location[0] = (sint16)(position_x);
+    uint32 predicted_x = (uint16)vehicle->vehicle.predicted_location[0];
+    uint32 saved_x = (uint16)vehicle->vehicle.location[0];
+    vehicle->vehicle.predicted_direction[0] = (sint16)(predicted_x - saved_x);
+    sint32 dx = vehicle->vehicle.predicted_direction[0];
     uint32 square_x = dx * dx;
     uint32 position_z = r_u16(vehicle + 1564);
-    w_u16(vehicle + 3350, position_z);
+    vehicle->vehicle.location[1] = (sint16)(position_z);
     uint32 predicted_z = position_z + z_motion;
-    w_u16(vehicle + 3354, predicted_z);
-    uint32 saved_z = r_u16(vehicle + 3350);
+    vehicle->vehicle.predicted_location[1] = (sint16)(predicted_z);
+    uint32 saved_z = (uint16)vehicle->vehicle.location[1];
     uint32 z_difference = predicted_z - saved_z;
     sint32 dz = (sint16)z_difference;
     uint32 square_z = dz * dz;
-    w_u16(vehicle + 3370, z_difference);
+    vehicle->vehicle.predicted_direction[1] = (sint16)(z_difference);
     sint32 distance = sub_8005B124(square_x + square_z);
     if (distance)
     {
-        dx = r_s16(vehicle + 3368);
+        dx = vehicle->vehicle.predicted_direction[0];
         sint32 normalized_x = dx * 4096 / distance;
-        dz = r_s16(vehicle + 3370);
+        dz = vehicle->vehicle.predicted_direction[1];
         sint32 normalized_z = dz * 4096 / distance;
-        w_u16(vehicle + 3368, normalized_x);
-        w_u16(vehicle + 3370, normalized_z);
+        vehicle->vehicle.predicted_direction[0] = (sint16)(normalized_x);
+        vehicle->vehicle.predicted_direction[1] = (sint16)(normalized_z);
     }
     else
     {
-        w_u16(vehicle + 3368, 0);
-        w_u16(vehicle + 3370, 0);
+        vehicle->vehicle.predicted_direction[0] = (sint16)(0);
+        vehicle->vehicle.predicted_direction[1] = (sint16)(0);
     }
     uint32 height = r_u32(vehicle + 1560);
-    uint32 target = r_u16(vehicle + 3386);
-    w_u16(vehicle + 3392, distance);
-    w_u16(vehicle + 3376, 0);
-    w_u16(vehicle + 3378, 0);
-    w_u16(vehicle + 3388, target);
-    uint32 model = sub_80015F2C(height);
-    uint32 old_model = r_u32(vehicle + 3396);
-    uint32 node;
-    uint32 fallback;
-    if (model == old_model)
-    {
-        uint32 old_node = r_u32(vehicle + 3400);
-        position_z = r_u16(vehicle + 3350);
-        position_x = r_u16(vehicle + 3348);
-        w_u32(vehicle + 3396, model);
-        node = sub_800161A4(model, old_node, position_x | (position_z << 16), 999);
-        fallback = r_s16(vehicle + 3388);
-    }
-    else
-    {
-        w_u32(vehicle + 3396, model);
-        uint32 tree = r_u32(model + 36);
-        position_z = r_u16(vehicle + 3350);
-        position_x = r_u16(vehicle + 3348);
-        node = sub_800161A4(model, tree, position_x | (position_z << 16), 999);
-        fallback = 0xFFFFFFFF;
-    }
-    w_u32(vehicle + 3400, node);
-    target = sub_80019E68(vehicle, fallback);
-    w_u16(vehicle + 3386, target);
+    uint32 target = (uint16)vehicle->vehicle.nearest_point;
+    vehicle->vehicle.predicted_speed = (sint16)(distance);
+    vehicle->vehicle.route_probe[0] = (sint16)(0);
+    vehicle->vehicle.route_probe[1] = (sint16)(0);
+    vehicle->vehicle.previous_point = (sint16)(target);
+    VEHICLE_STATE *state = &vehicle->vehicle;
+    const NAV_LAYER *layer = world_navigation_layer((sint32)height);
+    uint32 same_layer = state->layer == layer;
+    const NAV_REGION *start = same_layer ? state->region : layer->regions;
+    state->layer = layer;
+    state->region = world_find_region(layer, start, state->location, NULL, 1);
+    uint32 fallback = same_layer ? (uint32)vehicle->vehicle.previous_point : 0xFFFFFFFFu;
+    target = vehicle_find_route_point(vehicle, fallback);
+    vehicle->vehicle.nearest_point = (sint16)(target);
     uint32 health = r_u32(vehicle + 4092);
     sint32 maximum_health = r_s32(vehicle + 4096);
     sint32 numerator = health << 12;
@@ -950,7 +671,7 @@ uint32 sub_8001A1C8(uint32 vehicle)
         result = 0x80000000;
     else
         result = numerator / maximum_health;
-    w_u16(vehicle + 3344, result);
+    vehicle->vehicle.health_ratio = (sint16)result;
     return result;
 }
 
@@ -959,7 +680,7 @@ uint32 sub_800294B8(uint32 effect)
 {
     FUNCTION_MARKER(0x800294B8, "SCUS_942.49");
     uint32 owner = r_u32(effect + 24);
-    if (!sub_800470DC(owner))
+    if (!vehicle_is_registered(owner))
         return 0;
     sint32 x = r_s16(owner + 1540);
     sint32 y = r_s16(owner + 1546);
@@ -975,7 +696,7 @@ uint32 sub_800294B8(uint32 effect)
     axis.vx = x;
     axis.vy = y;
     axis.vz = z;
-    uint32 random = sub_80039FD4();
+    uint32 random = match_random();
     uint16 local_z = axis.vz;
     axis.vz = local_z - 8 + (random & 15);
     uint32 axis_address = draft_local_address(&axis, sizeof(axis));
@@ -1022,95 +743,59 @@ uint32 sub_800294B8(uint32 effect)
 }
 
 /* Accumulate the model bounds with optional mesh translations */
-uint32 sub_800262D0(uint32 model, uint32 minimum, uint32 maximum)
+uint32 vehicle_measure_bounds(const VEHICLE_MODEL *model, VEHICLE_BOX *box)
 {
     FUNCTION_MARKER(0x800262D0, "SCUS_942.49");
-    uint32 axis;
-    uint32 data;
-    sint32 count;
-    uint32 mesh_index = 0;
-    uint32 mesh_offset = 36;
-    for (axis = 0; axis < 3; ++axis)
-        w_u16(minimum + axis * 2, 9999);
-    for (axis = 0; axis < 3; ++axis)
-        w_u16(maximum + axis * 2, -9999);
-    data = r_u32(model);
-    count = r_s32(data);
-    if (count <= 0)
-        return count;
-    do
+    for (uint32 axis = 0; axis < 3; ++axis)
     {
-        uint32 mesh = data + mesh_offset;
-        sint32 first_vertex = r_s16(mesh + 4);
-        uint32 vertices = r_u32(model + 24);
-        sint32 vertex_count = r_s16(mesh + 6);
-        uint32 vertex = vertices + ((uint32)first_vertex << 3);
-        uint32 vertex_index = 0;
-        if (vertex_count > 0)
+        box->minimum[axis] = 9999;
+        box->maximum[axis] = -9999;
+    }
+    for (uint32 i = 0; i < model->geometry->group_count; ++i)
+    {
+        const VEHICLE_GROUP *group = &model->groups[i];
+        const VEHICLE_MESH_RANGE *range = &group->ranges[0];
+        for (sint32 j = 0; j < range->vertex_count; ++j)
         {
-            do
+            const SVECTOR *vertex = &model->vertices[range->first_vertex + j];
+            sint16 point[3] = {vertex->vx, vertex->vy, vertex->vz};
+            for (uint32 axis = 0; axis < 3; ++axis)
             {
-                sint16 point[3];
-                point[0] = r_s16(vertex);
-                point[1] = r_s16(vertex + 2);
-                point[2] = r_s16(vertex + 4);
-                if (r_u8(mesh + 22))
-                {
-                    sint16 x = r_s16(mesh + 16);
-                    sint16 y = r_s16(mesh + 18);
-                    sint16 z = r_s16(mesh + 20);
-                    point[0] += x;
-                    point[1] += y;
-                    point[2] += z;
-                }
-                for (axis = 0; axis < 3; ++axis)
-                {
-                    uint32 address = minimum + axis * 2;
-                    if (point[axis] < r_s16(address))
-                        w_u16(address, point[axis]);
-                }
-                for (axis = 0; axis < 3; ++axis)
-                {
-                    uint32 address = maximum + axis * 2;
-                    if (r_s16(address) < point[axis])
-                        w_u16(address, point[axis]);
-                }
-                vertex_count = r_s16(mesh + 6);
-                ++vertex_index;
-                vertex += 8;
-            } while ((sint32)vertex_index < vertex_count);
+                if (group->translated)
+                    point[axis] = (sint16)(point[axis] + group->center[axis]);
+                if (point[axis] < box->minimum[axis])
+                    box->minimum[axis] = point[axis];
+                if (box->maximum[axis] < point[axis])
+                    box->maximum[axis] = point[axis];
+            }
         }
-        data = r_u32(model);
-        count = r_s32(data);
-        ++mesh_index;
-        mesh_offset += 24;
-    } while ((sint32)mesh_index < count);
+    }
     return 0;
 }
 
 /* Original SCUS_942.49 0x8001BF10, complete MIPS and pseudocode reviewed */
-uint32 sub_8001BF10(uint32 object, uint32 max_length)
+uint32 vehicle_route_randomly(GAME_OBJECT *object, uint32 max_length)
 {
     FUNCTION_MARKER(0x8001BF10, "SCUS_942.49");
-    sint32 start = r_s16(object + 3386);
+    sint32 start = object->vehicle.nearest_point;
     if (start < 0)
         return 0;
-    uint32 count = sub_80016EA8(object + 3716, start, (sint16)max_length);
-    w_u8(object + 3394, count);
+    uint32 count = world_find_random_path(object->vehicle.route, (sint16)start, (sint16)max_length);
+    object->vehicle.route_count = (uint8)(count);
     count &= 0xFF;
     if (!count)
         return 0;
     uint32 blocked = 1;
     if (count >= 2)
     {
-        uint32 next_id = r_u16(object + 3718);
-        uint32 points = r_u32(0x80089F00);
-        uint32 point_x = r_u16(points + next_id * 28);
-        uint32 origin_x = r_u16(object + 3348);
+        uint32 next_id = object->vehicle.route[1];
+        const NAV_POINT *points = terrain.navigation.points;
+        uint32 point_x = (uint16)points[next_id].x;
+        uint32 origin_x = (uint16)object->vehicle.location[0];
         sint32 delta_x = (sint16)(point_x - origin_x);
-        next_id = r_u16(object + 3718);
-        uint32 point_y = r_u16(points + next_id * 28 + 2);
-        uint32 origin_y = r_u16(object + 3350);
+        next_id = object->vehicle.route[1];
+        uint32 point_y = (uint16)points[next_id].z;
+        uint32 origin_y = (uint16)object->vehicle.location[1];
         sint32 delta_y = (sint16)(point_y - origin_y);
         uint32 square_x = delta_x * delta_x;
         uint32 square_y = delta_y * delta_y;
@@ -1135,23 +820,23 @@ uint32 sub_8001BF10(uint32 object, uint32 max_length)
             direction[0] = normalized_x * 2;
             direction[1] = normalized_y * 2;
         }
-        uint32 model = r_u32(object + 3396);
-        uint32 node = r_u32(object + 3400);
-        blocked = sub_800163A0(model, node, object + 3348, direction, 0);
+        const NAV_LAYER *model = object->vehicle.layer;
+        const NAV_REGION *node = object->vehicle.region;
+        blocked = world_trace_barriers(model, node, object->vehicle.location, direction, NULL) != NULL;
     }
-    w_u8(object + 3395, blocked ? 0 : 1);
-    uint32 selected = r_u8(object + 3395);
-    uint32 next_id = r_u16(object + 3716 + selected * 2);
-    w_u16(object + 3390, next_id);
-    sub_8001C354(object);
+    object->vehicle.route_index = (uint8)(blocked ? 0 : 1);
+    uint32 selected = object->vehicle.route_index;
+    uint32 next_id = object->vehicle.route[selected];
+    object->vehicle.next_point = (sint16)(next_id);
+    vehicle_plan_route_speed(object);
     return 1;
 }
 
 /* Original SCUS_942.49 0x80014510, complete MIPS and pseudocode reviewed */
-uint32 sub_80014510(const CollisionPolygon *polygon, const uint32 *segment, uint32 mode, uint32 *output)
+uint32 collision_intersect_segment(const CollisionPolygon *polygon, const uint32 *segment, uint32 mode, uint32 *output)
 {
     FUNCTION_MARKER(0x80014510, "SCUS_942.49");
-    uint32 fraction = sub_800138A0(polygon, segment);
+    uint32 fraction = collision_intersection_fraction(polygon, segment);
     if ((sint32)fraction < 0)
         return 0xFFFFFFFF;
 
@@ -1197,14 +882,14 @@ uint32 sub_80014510(const CollisionPolygon *polygon, const uint32 *segment, uint
 }
 
 /* Apply vehicle damage and trigger destruction */
-uint32 sub_800239C0(uint32 vehicle, uint32 attacker, uint32 damage, uint32 impact, uint32 format, ...)
+uint32 vehicle_apply_damage(GAME_OBJECT *vehicle, uint32 attacker, uint32 damage, uint32 impact, const char *format, ...)
 {
     FUNCTION_MARKER(0x800239C0, "SCUS_942.49");
     sint32 health;
     uint32 mode;
     uint32 remaining;
     sint32 maximum;
-    if (r_s8(vehicle + 3328) == 1 && sub_80048078(24))
+    if (vehicle->vehicle.role == 1 && cheat_enabled(24))
     {
         health = r_s32(vehicle + 4092);
         if ((sint32)damage < health)
@@ -1213,7 +898,7 @@ uint32 sub_800239C0(uint32 vehicle, uint32 attacker, uint32 damage, uint32 impac
     health = r_s32(vehicle + 4092);
     if (health <= 0)
         return 0;
-    mode = r_u32(0x800D2F20);
+    mode = match_settings.flow.display_mode;
     remaining = (uint32)health - damage;
     if (mode != 2)
     {
@@ -1223,10 +908,10 @@ uint32 sub_800239C0(uint32 vehicle, uint32 attacker, uint32 damage, uint32 impac
             health = r_s32(vehicle + 4092);
             goto surviving;
         }
-        if (r_u32(0x800D2F18) == 1)
+        if (match_settings.flow.current_mode == 1)
         {
-            uint32 rescue_mode = r_u32(0x800D2F20);
-            if (rescue_mode == 1 && r_u32(vehicle + 3920) < 2)
+            uint32 rescue_mode = match_settings.flow.display_mode;
+            if (rescue_mode == 1 && vehicle->vehicle.actor < 2)
                 w_u32(vehicle + 4092, rescue_mode);
         }
     }
@@ -1236,9 +921,9 @@ uint32 sub_800239C0(uint32 vehicle, uint32 attacker, uint32 damage, uint32 impac
         if (format)
         {
             va_list arguments;
-            uint32 player = r_u32(vehicle + 3924);
+            uint32 player = vehicle->vehicle.player;
             va_start(arguments, format);
-            player_message_native(player, format, &arguments);
+            hud_message_args(player, format, &arguments);
             va_end(arguments);
         }
         sub_80023628(vehicle, impact ? impact : vehicle + 1556);
@@ -1250,30 +935,38 @@ surviving:
         w_u32(vehicle + 4092, maximum);
     sub_80025F14(vehicle);
     if (attacker)
-        sub_8001A5E8(vehicle, attacker, damage);
+        vehicle_record_damage(vehicle, attacker, damage);
     return 1;
 }
 
 /* Original SCUS_942.49 0x8002E964, complete MIPS and pseudocode reviewed */
-uint32 sub_8002E964(uint32 mode, uint32 vehicle, MATRIX *output)
+GAME_OBJECT *vehicle_aim_weapon(uint32 mode, GAME_OBJECT *vehicle, MATRIX *output)
 {
     FUNCTION_MARKER(0x8002E964, "SCUS_942.49");
-    uint32 target = r_u32(vehicle + 3684);
+    GAME_OBJECT *target = vehicle->vehicle.target;
     uint32 source = vehicle + 1536;
     if (mode == 1)
     {
         for (uint32 row = 0; row < 3; ++row)
-            output->m[row][0] = -r_u16(source + row * 6);
-        for (uint32 row = 0; row < 3; ++row)
-            output->m[row][1] = r_u16(source + row * 6 + 2);
-        for (uint32 row = 0; row < 3; ++row)
-            output->m[row][2] = -r_u16(source + row * 6 + 4);
-        for (uint32 i = 0; i < 3; ++i)
-            output->t[i] = r_u32(source + 20 + i * 4);
-        if (r_s8(vehicle + 3328) == 1)
         {
-            target = sub_8002D3B4(vehicle, output);
-            if (r_s8(vehicle + 3328) == 1)
+            output->m[row][0] = -r_u16(source + row * 6);
+        }
+        for (uint32 row = 0; row < 3; ++row)
+        {
+            output->m[row][1] = r_u16(source + row * 6 + 2);
+        }
+        for (uint32 row = 0; row < 3; ++row)
+        {
+            output->m[row][2] = -r_u16(source + row * 6 + 4);
+        }
+        for (uint32 i = 0; i < 3; ++i)
+        {
+            output->t[i] = r_u32(source + 20 + i * 4);
+        }
+        if (vehicle->vehicle.role == 1)
+        {
+            target = vehicle_choose_target(vehicle, output);
+            if (vehicle->vehicle.role == 1)
                 return target;
         }
     }
@@ -1283,61 +976,19 @@ uint32 sub_8002E964(uint32 mode, uint32 vehicle, MATRIX *output)
         {
             uint32 words[4];
             for (uint32 i = 0; i < 4; ++i)
+            {
                 words[i] = r_u32(source + block * 16 + i * 4);
+            }
             memcpy((uint8 *)output + block * 16, words, sizeof(words));
         }
-        if (r_s8(vehicle + 3328) == 1)
+        if (vehicle->vehicle.role == 1)
             return target;
     }
     if (!target)
     {
-        target = sub_8002D3B4(vehicle, output);
-        if (r_s8(target + 3328) == 2)
-            return 0;
+        target = vehicle_choose_target(vehicle, output);
+        if (target && target->vehicle.role == 2)
+            return NULL;
     }
     return target;
-}
-
-uint32 sub_8003DA08(uint32 base)
-{
-    FUNCTION_MARKER(0x8003DA08, "SCUS_942.49");
-    sint32 players = r_s32(0x800D2E88);
-    if (players > 0)
-    {
-        uint32 divisor = players < 2 ? players : 2;
-        w_u32(0x80089DD0, 2048 / divisor);
-        w_u32(0x80089DBC, 2200 / divisor);
-        uint32 configuration = r_u32(0x80089CBC);
-        uint32 offset = players == 1 ? 300 : 304;
-        sint32 lower = r_s16(configuration + offset);
-        sint32 upper = r_s16(configuration + offset + 2);
-        w_u32(0x80089DC4, lower);
-        w_u32(0x80089DC8, upper);
-    }
-    else
-    {
-        uint32 configuration = r_u32(0x80089CBC);
-        w_u32(0x80089DD0, 2048);
-        sint32 lower = r_s16(configuration + 300);
-        sint32 upper = r_s16(configuration + 302);
-        w_u32(0x80089DBC, 2200);
-        w_u32(0x80089DC4, lower);
-        w_u32(0x80089DC8, upper);
-    }
-    w_u32(0x80089DC0, r_u32(0x80089DC8));
-    sub_8003CD8C(base);
-    uint32 frame = base;
-    for (uint32 index = 0; index < 2; ++index)
-    {
-        sub_8003D0A8(frame);
-        w_u32(frame + 132920, frame + 122680);
-        w_u32(frame + 133692, frame + 132924);
-        sub_80057C3C(frame + 88, 2048);
-        frame += 145288;
-    }
-    w_u32(0x80089DB0, base);
-    w_u32(0x80089DB4, base);
-    w_u32(0x80089DB8, 0);
-    w_u32(0x80089DCC, 0);
-    return 0;
 }

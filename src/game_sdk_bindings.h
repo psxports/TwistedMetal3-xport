@@ -3,14 +3,15 @@
 
 #include "game_draft_support.h"
 
-uint32 sub_80056464(uint32 a1, uint32 a2);
-uint32 sub_80056494(uint32 a1);
+void sdk_gpu_submission_complete(void);
+uint32 sdk_open_device(const char *path, uint32 mode);
+uint32 sdk_close_device(uint32 descriptor);
 uint32 sub_800564E4(uint32 a1);
 uint32 sub_80056554(uint32 a1, uint32 a2, uint32 a3);
 uint32 sub_80056634(uint32 a1, uint32 a2, uint32 a3);
 uint32 sub_800566A4(uint32 a1, uint32 a2, uint32 a3);
 uint32 sub_800566D4(uint32 a1, uint32 a2);
-uint32 sub_80056784(uint32 a1, uint32 a2);
+uint32 sub_80056784(uint32 a1, const char *name);
 uint32 sub_80056884(uint32 a1, uint32 a2, uint32 a3);
 uint32 sub_80056904(uint32 a1, uint32 a2, uint32 a3);
 uint32 sub_80056914(uint32 a1, uint32 a2, uint32 a3);
@@ -41,7 +42,7 @@ uint32 sub_8005B240(uint32 a1, uint32 a2);
 uint32 sub_8005B254(uint32 a1, uint32 a2);
 uint32 sub_8005B284(uint32 a1, uint32 a2);
 uint32 sub_8005B504(uint32 left, uint32 right, uint32 destination);
-uint32 sub_8005B614(uint32 a1, uint32 a2, uint32 a3);
+uint32 sub_8005B614(MATRIX *left, uint32 a2, uint32 a3);
 uint32 sub_8005B774(uint32 a1, uint32 a2, uint32 a3);
 void sub_8005B8D4(void);
 void sub_8005B978(void);
@@ -53,10 +54,10 @@ void sub_8005BDB4(uint32 a1);
 uint32 sub_8005C0FC(uint32 a1, uint32 a2);
 uint32 sub_8005C1C0(uint32 a1, uint32 a2, uint32 a3);
 void sub_8005C234(uint32 a1, uint32 a2, uint32 a3);
-uint32 sub_8005C334(uint32 a1, uint32 a2, uint32 a3, uint32 a4);
-uint32 sub_8005C364(uint32 a1, uint32 a2, uint32 a3, uint32 a4, uint32 a5, uint32 a6, uint32 a7, uint32 a8);
+uint32 sub_8005C334(uint32 a1, sint32 *xy, sint32 *projection, sint32 *flags);
+uint32 sub_8005C364(const SVECTOR *a1, const SVECTOR *a2, const SVECTOR *a3, uint32 *a4, uint32 *a5, uint32 *a6, uint32 *a7, uint32 *a8);
 void sub_8005C3C4(uint32 a1, uint32 a2, uint32 a3);
-uint32 sub_8005C3F4(uint32 a1, uint32 a2, uint32 a3, uint32 a4, uint32 a5, uint32 a6, uint32 a7, uint32 a8, uint32 a9, uint32 a10);
+uint32 sub_8005C3F4(const SVECTOR *a1, const SVECTOR *a2, const SVECTOR *a3, const SVECTOR *a4, uint32 a5, uint32 a6, uint32 a7, uint32 a8, uint32 a9, uint32 a10);
 uint32 sub_8005C5B4(uint32 a1, uint32 a2);
 uint32 sub_8005C5F4(uint32 a1, uint32 a2);
 uint32 sub_8005C884(uint32 a1, uint32 a2);
@@ -131,9 +132,9 @@ uint32 sub_8006216C(uint32 base, uint32 fraction);
 uint32 sub_80064658(void);
 
 void sub_8005C168(uint32 first, uint32 second, uint32 output);
-void sub_8005BF48(uint32 normal, uint32 color, uint32 output);
-uint32 sub_8005C474(uint32 first, uint32 second, uint32 third, uint32 xy_first, uint32 xy_second, uint32 xy_third, uint32 p, uint32 depth, uint32 flags);
-uint32 sub_8005C504(uint32 first, uint32 second, uint32 third, uint32 fourth, uint32 xy_first, uint32 xy_second, uint32 xy_third, uint32 xy_fourth, uint32 p, uint32 depth, uint32 flags);
+void sub_8005BF48(const SVECTOR *normal, uint32 color, uint32 output);
+uint32 sub_8005C474(const SVECTOR *first, const SVECTOR *second, const SVECTOR *third, uint32 *xy_first, uint32 *xy_second, uint32 *xy_third, uint32 *p, uint32 *depth, uint32 *flags);
+uint32 sub_8005C504(const SVECTOR *first, const SVECTOR *second, const SVECTOR *third, const SVECTOR *fourth, uint32 *xy_first, uint32 *xy_second, uint32 *xy_third, uint32 *xy_fourth, uint32 *p, uint32 *depth, uint32 *flags);
 uint32 sub_800564A4(uint32 character);
 uint32 sub_80058478(uint32 environment);
 uint32 sub_8005C304(uint32 input, uint32 output);

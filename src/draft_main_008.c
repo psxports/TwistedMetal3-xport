@@ -8,176 +8,186 @@ extern uint32 draft_gte_read_control(uint32 index);
 extern uint32 draft_gte_read_data(uint32 index);
 extern void draft_gte_command(uint32 instruction);
 
+/* command records from SCUS_942.49 at 0x8007dea0 */
+const VEHICLE_COMMAND vehicle_commands[COMMAND_COUNT] = {
+    [COMMAND_JUMP] = {"JUMP", 400, 23, 3, {4096, 4096, 32768}},
+    [COMMAND_FREEZE] = {"FREEZE", 1600, 23, 3, {32768, 8192, 4096}},
+    [COMMAND_REAR_ATTACK] = {"REAR ATTACK", 200, 23, 3, {32768, 8192, 16384}},
+    [COMMAND_INVISIBILITY] = {"INVISIBILITY", 1638, 23, 4, {4096, 16384, 32768, 8192}}
+};
+
 /* Original SCUS_942.49 0x80018D60, complete MIPS and pseudocode reviewed */
-uint32 sub_80018D60(uint32 vehicle)
+GAME_OBJECT *vehicle_read_controls(GAME_OBJECT *vehicle)
 {
     FUNCTION_MARKER(0x80018D60, "SCUS_942.49");
-    uint32 player = r_u32(vehicle + 3924);
-    uint32 input = 0x800D1D00 + player * 24;
-    uint32 profile = r_u8(input + 13);
-    uint32 settings = 0x800D2F8C + player * 144 + profile * 38;
-    uint32 kind = r_u8(input + 12);
-    uint32 control = vehicle + 3932;
+    uint32 player = vehicle->vehicle.player;
+    XASSERT(player < 8);
+    const PAD_INPUT *input = &pad_inputs[player];
+    uint32 profile = input->profile;
+    XASSERT(profile < 3);
+    const CONTROL_PROFILE *settings = &match_settings.players[player].controls.profiles[profile];
+    uint32 kind = input->type;
+    VEHICLE_INPUT *control = &vehicle->vehicle.input;
     if (kind == 35)
     {
-        sint32 center = r_u8(settings + 26);
-        sint32 axis = r_u8(input + 2);
-        sint32 deadzone = r_u8(settings + 27);
+        sint32 center = settings->axes[0].center;
+        sint32 axis = input->axes[0];
+        sint32 deadzone = settings->axes[0].deadzone;
         sint32 offset = axis - center;
         sint32 magnitude = offset < 0 ? -offset : offset;
         offset = magnitude <= deadzone ? 0 : offset - (offset > 0 ? deadzone : -deadzone);
-        sint32 coefficient = r_s16(control + 46);
+        sint32 coefficient = control->twist_steering;
         sint32 steering = (offset * coefficient + 2048) >> 12;
-        w_u32(control, steering);
+        control->steering = steering;
         steering = steering < -16 ? -16 : steering > 16 ? 16 : steering;
-        w_u32(control, steering);
+        control->steering = steering;
+        uint32 throttle_axis;
         uint32 brake_axis;
-        uint32 acceleration_axis;
-        if (r_s16(settings) == 1)
+        if (settings->swap_pedals == 1)
         {
-            brake_axis = r_u8(input + 4);
-            acceleration_axis = r_u8(input + 3);
+            throttle_axis = input->axes[2];
+            brake_axis = input->axes[1];
         }
         else
         {
-            brake_axis = r_u8(input + 3);
-            acceleration_axis = r_u8(input + 4);
+            throttle_axis = input->axes[1];
+            brake_axis = input->axes[2];
         }
-        if (!(r_u8(control + 45) & 4))
+        if (!(control->axis_flags & 4))
         {
-            coefficient = r_s16(control + 50);
-            sint32 brake = ((sint32)brake_axis * coefficient + 2048) >> 12;
-            w_u32(control + 4, brake);
-            if (brake >= 16)
-                w_u32(control + 4, 15);
-            uint32 flags = r_u8(control + 45) & 243;
-            uint32 value = r_u32(control + 4);
-            w_u8(control + 45, flags);
+            coefficient = control->twist_throttle;
+            sint32 throttle = ((sint32)throttle_axis * coefficient + 2048) >> 12;
+            control->throttle = throttle;
+            if (throttle >= 16)
+                control->throttle = 15;
+            uint32 flags = control->axis_flags & 243;
+            uint32 value = control->throttle;
+            control->axis_flags = (uint8)(flags);
             if (value)
-                w_u8(control + 45, flags | 8);
+                control->axis_flags = (uint8)(flags | 8);
         }
-        coefficient = r_s16(control + 56);
-        sint32 acceleration = ((sint32)acceleration_axis * coefficient + 2048) >> 12;
-        w_u32(control + 8, acceleration);
-        if (acceleration >= 16)
-            w_u32(control + 8, 15);
+        coefficient = control->twist_brake;
+        sint32 brake = ((sint32)brake_axis * coefficient + 2048) >> 12;
+        control->brake = brake;
+        if (brake >= 16)
+            control->brake = 15;
     }
     else if (kind == 115)
     {
-        if (!(r_u8(control + 45) & 1))
+        if (!(control->axis_flags & 1))
         {
-            sint32 center = r_u8(settings + 32);
-            sint32 axis = r_u8(input + 4);
-            sint32 deadzone = r_u8(settings + 33);
+            sint32 center = settings->axes[2].center;
+            sint32 axis = input->axes[2];
+            sint32 deadzone = settings->axes[2].deadzone;
             sint32 offset = axis - center;
             sint32 magnitude = offset < 0 ? -offset : offset;
             offset = magnitude <= deadzone ? 0 : offset - (offset > 0 ? deadzone : -deadzone);
-            sint32 coefficient = r_s16(control + 48);
+            sint32 coefficient = control->stick_steering;
             sint32 steering = (offset * coefficient + 2048) >> 12;
-            w_u32(control, steering);
+            control->steering = steering;
             steering = steering < -16 ? -16 : steering > 16 ? 16 : steering;
-            uint32 flags = r_u8(control + 45);
-            w_u32(control, steering);
+            uint32 flags = control->axis_flags;
+            control->steering = steering;
             flags &= 252;
-            w_u8(control + 45, flags);
+            control->axis_flags = (uint8)(flags);
             if (steering)
-                w_u8(control + 45, flags | 2);
+                control->axis_flags = (uint8)(flags | 2);
         }
-        if (!(r_u8(control + 45) & 4))
+        if (!(control->axis_flags & 4))
         {
-            sint32 center_x = r_u8(settings + 26);
-            sint32 axis_x = r_u8(input + 2);
-            sint32 zone_x = r_u8(settings + 27);
+            sint32 center_x = settings->axes[0].center;
+            sint32 axis_x = input->axes[0];
+            sint32 zone_x = settings->axes[0].deadzone;
             sint32 x = center_x - axis_x - zone_x;
-            sint32 center_y = r_u8(settings + 29);
-            sint32 axis_y = r_u8(input + 3);
-            sint32 zone_y = r_u8(settings + 30);
+            sint32 center_y = settings->axes[1].center;
+            sint32 axis_y = input->axes[1];
+            sint32 zone_y = settings->axes[1].deadzone;
             sint32 y = center_y - axis_y - zone_y;
             sint32 coefficient;
             sint32 value;
             if (x < y)
             {
-                coefficient = r_s16(control + 54);
+                coefficient = control->stick_throttle_y;
                 value = y;
             }
             else
             {
-                coefficient = r_s16(control + 52);
+                coefficient = control->stick_throttle_x;
                 value = x;
             }
-            w_u32(control + 4, (value * coefficient + 2048) >> 12);
-            sint32 brake = r_s32(control + 4);
-            brake = brake < 0 ? 0 : brake >= 16 ? 15 : brake;
-            uint32 flags = r_u8(control + 45);
-            w_u32(control + 4, brake);
+            control->throttle = (value * coefficient + 2048) >> 12;
+            sint32 throttle = (sint32)control->throttle;
+            throttle = throttle < 0 ? 0 : throttle >= 16 ? 15 : throttle;
+            uint32 flags = control->axis_flags;
+            control->throttle = throttle;
             flags &= 243;
-            w_u8(control + 45, flags);
-            if (brake)
-                w_u8(control + 45, flags | 8);
+            control->axis_flags = (uint8)(flags);
+            if (throttle)
+                control->axis_flags = (uint8)(flags | 8);
         }
-        if (!(r_u8(control + 45) & 16))
+        if (!(control->axis_flags & 16))
         {
-            sint32 center_x = r_u8(settings + 26);
-            sint32 axis_x = r_u8(input + 2);
-            sint32 zone_x = r_u8(settings + 27);
+            sint32 center_x = settings->axes[0].center;
+            sint32 axis_x = input->axes[0];
+            sint32 zone_x = settings->axes[0].deadzone;
             sint32 x = axis_x - center_x - zone_x;
-            sint32 center_y = r_u8(settings + 29);
-            sint32 axis_y = r_u8(input + 3);
-            sint32 zone_y = r_u8(settings + 30);
+            sint32 center_y = settings->axes[1].center;
+            sint32 axis_y = input->axes[1];
+            sint32 zone_y = settings->axes[1].deadzone;
             sint32 y = axis_y - center_y - zone_y;
             sint32 coefficient;
             sint32 value;
             if (x < y)
             {
-                coefficient = r_s16(control + 60);
+                coefficient = control->stick_brake_y;
                 value = y;
             }
             else
             {
-                coefficient = r_s16(control + 58);
+                coefficient = control->stick_brake_x;
                 value = x;
             }
-            w_u32(control + 8, (value * coefficient + 2048) >> 12);
-            sint32 acceleration = r_s32(control + 8);
-            acceleration = acceleration < 0 ? 0 : acceleration >= 16 ? 15 : acceleration;
-            uint32 flags = r_u8(control + 45);
-            w_u32(control + 8, acceleration);
+            control->brake = (value * coefficient + 2048) >> 12;
+            sint32 brake = (sint32)control->brake;
+            brake = brake < 0 ? 0 : brake >= 16 ? 15 : brake;
+            uint32 flags = control->axis_flags;
+            control->brake = brake;
             flags &= 207;
-            w_u8(control + 45, flags);
-            if (acceleration)
-                w_u8(control + 45, flags | 32);
+            control->axis_flags = (uint8)(flags);
+            if (brake)
+                control->axis_flags = (uint8)(flags | 32);
         }
     }
-    profile = r_u8(input + 13);
-    settings = 0x800D2F8C + player * 144 + profile * 38;
-    uint32 held = r_u16(input);
-    uint32 mask = r_u16(settings + 12);
-    uint32 handbrake = (held & mask) != 0;
-    w_u32(control + 12, handbrake);
-    kind = r_u8(input + 12);
+    profile = input->profile;
+    settings = &match_settings.players[player].controls.profiles[profile];
+    uint32 held = input->buttons;
+    uint32 mask = settings->buttons[5];
+    uint32 reverse = (held & mask) != 0;
+    control->reverse = reverse;
+    kind = input->type;
     if (kind == 35)
     {
-        if (!(r_u8(control + 45) & 8))
+        if (!(control->axis_flags & 8))
         {
-            w_u32(control + 4, handbrake ? 15 : 0);
-            uint32 flags = r_u8(control + 45) & 243;
-            uint32 value = r_u32(control + 4);
-            w_u8(control + 45, flags);
+            control->throttle = reverse ? 15 : 0;
+            uint32 flags = control->axis_flags & 243;
+            uint32 value = control->throttle;
+            control->axis_flags = (uint8)(flags);
             if (value)
-                w_u8(control + 45, flags | 4);
+                control->axis_flags = (uint8)(flags | 4);
         }
     }
     else
     {
-        if (kind == 65 || (kind == 115 && !(r_u8(control + 45) & 2)))
+        if (kind == 65 || (kind == 115 && !(control->axis_flags & 2)))
         {
             uint32 steering;
             uint32 difference;
             uint32 rate;
             sint32 direction;
-            held = r_u16(input);
-            mask = r_u16(settings + 2);
-            if ((held & mask) && (sint32)(steering = r_u32(control)) <= 0)
+            held = input->buttons;
+            mask = settings->buttons[0];
+            if ((held & mask) && (sint32)(steering = control->steering) <= 0)
             {
                 difference = 0xFFFFFFF0 - steering;
                 if ((sint32)steering > -16)
@@ -193,9 +203,9 @@ uint32 sub_80018D60(uint32 vehicle)
             }
             else
             {
-                held = r_u16(input);
-                mask = r_u16(settings + 4);
-                if ((held & mask) && (sint32)(steering = r_u32(control)) >= 0)
+                held = input->buttons;
+                mask = settings->buttons[1];
+                if ((held & mask) && (sint32)(steering = control->steering) >= 0)
                 {
                     difference = 16 - steering;
                     if ((sint32)steering < 16)
@@ -211,7 +221,7 @@ uint32 sub_80018D60(uint32 vehicle)
                 }
                 else
                 {
-                    steering = r_u32(control);
+                    steering = control->steering;
                     difference = 0 - steering;
                     direction = ((sint32)difference > 0) - ((sint32)difference < 0);
                     rate = 2;
@@ -223,159 +233,137 @@ uint32 sub_80018D60(uint32 vehicle)
             uint32 gap = rate - magnitude;
             uint32 gap_mask = (sint32)gap >> 31;
             uint32 amount = (gap & gap_mask) + magnitude;
-            w_u32(control, steering + (uint32)direction * amount);
-            uint32 flags = r_u8(control + 45) & 252;
-            uint32 value = r_u32(control);
-            w_u8(control + 45, flags);
+            control->steering = steering + (uint32)direction * amount;
+            uint32 flags = control->axis_flags & 252;
+            uint32 value = control->steering;
+            control->axis_flags = (uint8)(flags);
             if (value)
-                w_u8(control + 45, flags | 1);
-            kind = r_u8(input + 12);
+                control->axis_flags = (uint8)(flags | 1);
+            kind = input->type;
         }
-        if (kind == 65 || (kind == 115 && !(r_u8(control + 45) & 8)))
+        if (kind == 65 || (kind == 115 && !(control->axis_flags & 8)))
         {
-            held = r_u16(input);
-            mask = r_u16(settings + 10);
-            uint32 brake = 15;
-            if (!(held & mask) && !r_u32(control + 12))
-                brake = 0;
-            w_u32(control + 4, brake);
-            uint32 flags = r_u8(control + 45) & 243;
-            uint32 value = r_u32(control + 4);
-            w_u8(control + 45, flags);
+            held = input->buttons;
+            mask = settings->buttons[4];
+            uint32 throttle = 15;
+            if (!(held & mask) && !control->reverse)
+                throttle = 0;
+            control->throttle = throttle;
+            uint32 flags = control->axis_flags & 243;
+            uint32 value = control->throttle;
+            control->axis_flags = (uint8)(flags);
             if (value)
-                w_u8(control + 45, flags | 4);
+                control->axis_flags = (uint8)(flags | 4);
         }
-        kind = r_u8(input + 12);
-        if (kind == 65 || (kind == 115 && !(r_u8(control + 45) & 32)))
+        kind = input->type;
+        if (kind == 65 || (kind == 115 && !(control->axis_flags & 32)))
         {
-            held = r_u16(input);
-            mask = r_u16(settings + 6);
+            held = input->buttons;
+            mask = settings->buttons[2];
             if (held & mask)
             {
-                uint32 acceleration = r_u32(control + 8) + 1;
-                w_u32(control + 8, acceleration);
-                if ((sint32)acceleration >= 16)
-                    w_u32(control + 8, 15);
+                uint32 brake = control->brake + 1;
+                control->brake = brake;
+                if ((sint32)brake >= 16)
+                    control->brake = 15;
             }
             else
-                w_u32(control + 8, 0);
-            uint32 flags = r_u8(control + 45) & 207;
-            uint32 value = r_u32(control + 8);
-            w_u8(control + 45, flags);
+                control->brake = 0;
+            uint32 flags = control->axis_flags & 207;
+            uint32 value = control->brake;
+            control->axis_flags = (uint8)(flags);
             if (value)
-                w_u8(control + 45, flags | 16);
+                control->axis_flags = (uint8)(flags | 16);
         }
     }
-    uint32 pressed = r_u16(input + 8);
-    mask = r_u16(settings + 12);
+    uint32 pressed = input->pressed;
+    mask = settings->buttons[5];
     if (pressed & mask)
-        w_u32(control + 16, 0);
-    if (r_u32(control + 12))
-        w_u32(control + 16, 0);
-    else if (!r_u32(control + 16))
-        w_u32(control + 16, 2);
-    held = r_u16(input);
-    mask = r_u16(settings + 18);
-    w_u32(control + 24, (held & mask) != 0);
-    pressed = r_u16(input + 8);
-    mask = r_u16(settings + 20);
-    w_u32(control + 20, (pressed & mask) != 0);
-    held = r_u16(input);
-    mask = r_u16(settings + 22);
-    if ((held & mask) && r_s32(vehicle + 4076) > 0)
-        w_u32(control + 28, 1);
+        control->gear = 0;
+    if (control->reverse)
+        control->gear = 0;
+    else if (!control->gear)
+        control->gear = 2;
+    held = input->buttons;
+    mask = settings->buttons[8];
+    control->fire_guns = (held & mask) != 0;
+    pressed = input->pressed;
+    mask = settings->buttons[9];
+    control->fire_weapon = (pressed & mask) != 0;
+    held = input->buttons;
+    mask = settings->buttons[10];
+    if ((held & mask) && (sint32)vehicle->vehicle.turbo_energy > 0)
+        control->turbo = 1;
     else
     {
         if (held & mask)
         {
-            pressed = r_u16(input + 8);
+            pressed = input->pressed;
             if (pressed & mask)
-                sub_8004179C(r_u32(vehicle + 3924), 0x80087EF0);
+                hud_message(vehicle->vehicle.player, "NO TURBO ENERGY LEFT");
         }
-        w_u32(control + 28, 0);
+        control->turbo = 0;
     }
-    held = r_u16(input);
-    mask = r_u16(settings + 8);
-    w_u32(control + 32, (held & mask) != 0);
-    pressed = r_u16(input + 8);
-    mask = r_u16(settings + 14);
+    held = input->buttons;
+    mask = settings->buttons[3];
+    control->handbrake = (held & mask) != 0;
+    pressed = input->pressed;
+    mask = settings->buttons[6];
     if (pressed & mask)
-        sub_80033A80(vehicle, 1);
-    pressed = r_u16(input + 8);
-    mask = r_u16(settings + 16);
+        vehicle_cycle_weapon(vehicle, 1);
+    pressed = input->pressed;
+    mask = settings->buttons[7];
     if (pressed & mask)
-        sub_80033A80(vehicle, -1);
-    w_u32(control + 64, 0xFFFFFFFF);
-    if (r_u16(input + 8) && !r_u32(vehicle + 4100))
+        vehicle_cycle_weapon(vehicle, -1);
+    control->command = 0xFFFFFFFF;
+    if (input->pressed && !r_u32(vehicle + 4100))
     {
         for (uint32 i = 0; i < 4; ++i)
         {
-            uint32 old = control + i * 8;
-            uint32 next = old + 8;
-            uint32 buttons = r_u32(next + 68);
-            uint32 tick = r_u32(next + 72);
-            w_u32(old + 68, buttons);
-            w_u32(old + 72, tick);
+            control->history[i] = control->history[i + 1];
         }
-        w_u16(control + 100, r_u16(input + 8));
-        uint32 tick = sub_80039FC8();
-        w_u32(control + 104, tick);
-        uint32 pattern = 0;
-        for (; pattern < 4; ++pattern)
+        control->history[4].buttons = input->pressed;
+        control->history[4].tick = match_get_iteration();
+        for (uint32 pattern = 0; pattern < COMMAND_COUNT; ++pattern)
         {
-            uint32 descriptor = 0x8007DEA0 + pattern * 28;
-            uint32 matched = 0;
-            uint32 first = 0;
-            uint32 index = 0;
-            while (index < 5)
+            const VEHICLE_COMMAND *command = &vehicle_commands[pattern];
+            for (uint32 first = 0; first + command->length <= 5; ++first)
             {
-                uint32 event = control + index * 8;
-                uint32 buttons = r_u16(event + 68);
-                uint32 expected = r_u16(descriptor + 16 + matched * 2);
-                ++matched;
-                if (buttons == expected)
+                uint32 matched = 0;
+                while (matched < command->length && control->history[first + matched].buttons == command->buttons[matched])
                 {
-                    sint32 length = r_s32(descriptor + 12);
-                    ++index;
-                    if ((sint32)matched < length)
-                        continue;
-                    uint32 last_tick = r_u32(event + 72);
-                    uint32 first_tick = r_u32(control + first * 8 + 72);
-                    uint32 limit = r_u32(descriptor + 8);
-                    if (limit >= last_tick - first_tick)
-                    {
-                        w_u32(control + 64, pattern);
-                        goto command_found;
-                    }
+                    ++matched;
                 }
-                matched = 0;
-                index = ++first;
+                if (matched != command->length)
+                    continue;
+                uint32 elapsed = control->history[first + matched - 1].tick - control->history[first].tick;
+                if (elapsed <= command->window)
+                {
+                    control->command = pattern;
+                    break;
+                }
             }
+            if (control->command != 0xFFFFFFFF)
+                break;
         }
-    command_found:
-        if (r_u32(control + 64) != 0xFFFFFFFF)
+        if (control->command != 0xFFFFFFFF)
         {
             for (sint32 i = 4; i >= 0; --i)
-                w_u16(control + 68 + i * 8, 0);
-            uint32 descriptor = 0x8007DEA0 + pattern * 28;
-            sint32 cost = r_s32(descriptor + 4);
-            uint32 energy = r_u32(vehicle + 4084);
-            if ((sint32)energy < cost)
             {
-                w_u32(control + 64, 0xFFFFFFFF);
-                uint32 message_player = r_u32(vehicle + 3924);
-                uint32 name = r_u32(descriptor);
-                sub_8004179C(message_player, 0x80087F08, name);
+                control->history[i].buttons = 0;
+            }
+            const VEHICLE_COMMAND *command = &vehicle_commands[control->command];
+            uint32 energy = vehicle->vehicle.command_energy;
+            if ((sint32)energy < command->cost)
+            {
+                control->command = 0xFFFFFFFF;
+                hud_message(player, "NOT ENOUGH ENERGY FOR %s", command->name);
             }
             else
-            {
-                uint32 command = r_u32(control + 64);
-                uint32 charge = r_u32(0x8007DEA0 + command * 28 + 4);
-                w_u32(vehicle + 4084, energy - charge);
-            }
+                vehicle->vehicle.command_energy = energy - (uint32)command->cost;
         }
     }
-    uint32 result = sub_8002D3B4(vehicle, (const MATRIX *)psx_addr(vehicle + 1536, sizeof(MATRIX)));
-    w_u32(vehicle + 3684, result);
+    GAME_OBJECT *result = vehicle_choose_target(vehicle, (const MATRIX *)psx_addr(vehicle + 1536, sizeof(MATRIX)));
+    vehicle->vehicle.target = result;
     return result;
 }

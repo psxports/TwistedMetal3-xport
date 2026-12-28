@@ -98,6 +98,7 @@ typedef struct
 typedef struct
 {
     POLY_G4 icon[32];
+    uint32 icon_mesh;
     SPRT panels[3];
     DR_TPAGE modes[3];
     POLY_G4 command;
@@ -194,6 +195,21 @@ void frame_clock_connect(void);
 void frame_clock_disconnect(void);
 void frame_on_vblank(void);
 void frame_on_draw_complete(void);
-void frame_wait(void);
+
+typedef struct
+{
+    uint64 processed;
+    uint32 fields, remaining;
+} FRAME_SCHEDULE;
+
+uint32 frame_steps_due(FRAME_SCHEDULE *clock, uint64 field, uint32 fields);
+float frame_phase(const FRAME_SCHEDULE *clock, uint64 field, float fraction);
+void frame_schedule_reset(void);
+sint32 frame_step_begin(void);
+void frame_page_start(void);
+sint32 frame_page_poll(uint32 fields);
+void frame_delay_step(uint32 fields);
+void frame_submit(void);
+void frame_step_end(void);
 
 #endif

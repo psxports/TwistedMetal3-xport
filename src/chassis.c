@@ -1,4 +1,5 @@
 #include "game.h"
+#include "hd.h"
 #include "psx_spu.h"
 
 uint32 friction_axis_fraction(uint32 position, uint32 offset, uint32 drift, uint32 base, sint32 factor, sint32 duration);
@@ -2264,6 +2265,7 @@ uint32 vehicle_right_chassis(GAME_OBJECT *vehicle)
 /* Install a vehicle pose and reset particle and wheel motion */
 uint32 vehicle_set_pose(GAME_OBJECT *vehicle, const MATRIX *matrix)
 {
+    hd_forget_object(vehicle);
     FUNCTION_MARKER(0x80023EC0, "SCUS_942.49");
     uint32 index;
     vehicle->vehicle.pose = *matrix;

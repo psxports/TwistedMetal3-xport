@@ -1,4 +1,5 @@
 #include "game.h"
+#include "hd.h"
 
 OBJECT_LISTS object_lists;
 VEHICLE_PHYSICS vehicle_physics;
@@ -292,6 +293,7 @@ GAME_OBJECT *object_create(uint32 kind, const void *parameters)
     if (!header)
         return 0;
 
+    hd_forget_object(header);
     header->render_next = 0;
     header->collision_next = 0;
     header->removed = 0;

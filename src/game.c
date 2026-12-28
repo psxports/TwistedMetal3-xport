@@ -2,6 +2,8 @@
 #include <stdlib.h>
 
 #include "game.h"
+#include "hd.h"
+#include "psx_gpu.h"
 #include "disc_toc.h"
 #include "psx_spu.h"
 #include "xport_trace.h"
@@ -28,6 +30,7 @@ void game_fail(const char *operation)
 
 void xport_main(void)
 {
+    xport_set_cleanup(hd_free);
     assets.staging_base = 0x800D8EA0;
     assets.effects_volume = 16;
     if (CdSetToc(disc_toc, DISC_TRACK_COUNT) != DISC_TRACK_COUNT)
@@ -356,6 +359,8 @@ void game_run(void)
         {
             for (;;)
             {
+                if (!frame_step_begin())
+                    continue;
                 if (main_render_this_iteration != 0)
                 {
                     frame_advance();
@@ -484,6 +489,9 @@ void game_run(void)
                     GAME_CAMERA *record = frame_render.cameras;
                     do
                     {
+                        /* the selection menu requests an absolute orbit every tick */
+                        if (record->reset && !(match_settings.flow.display_mode == 2 && record->mode == 4))
+                            hd_camera_cut(player);
                         camera_update(record, packet);
                         ++packet;
                         sint32 count = match_settings.local_players;
@@ -496,14 +504,10 @@ void game_run(void)
                 sound_mix_voices();
                 world_animate_texture();
                 hud_tick_messages();
-                if (main_render_this_iteration == 0)
-                {
-                    VSync(0);
-                }
-                else
+                if (main_render_this_iteration != 0)
                 {
                     frame_render_views();
-                    frame_wait();
+                    frame_submit();
                 }
                 uint32 main_special_mode = match_settings.flow.display_mode;
                 if (main_special_mode != 0)
@@ -599,9 +603,7 @@ void game_run(void)
                                 record->orbit += 16;
                             if ((packet->buttons & 0x8000) != 0)
                             {
-                                VSync(0);
-                                VSync(0);
-                                VSync(0);
+                                frame_delay_step(3);
                             }
                             if (((uint32)packet->buttons & 0x2000) != 0)
                                 toggle_render = 1;
@@ -610,9 +612,8 @@ void game_run(void)
                                 sound_stop_all();
                                 do
                                 {
-                                    VSync(0);
-                                    pad_poll(8);
-                                    VSync(0);
+                                    if (frame_page_poll(2))
+                                        pad_poll(8);
                                 } while ((packet->buttons & 0x4000) != 0);
                             }
                             ++packet;
@@ -631,11 +632,13 @@ void game_run(void)
                 match_update_outcome();
                 uint32 cancellation = match_settings.flow.requested_mode;
                 match_iteration += 1;
+                frame_step_end();
                 /* repeat the inner loop only when cancellation is zero */
                 if (cancellation != 0)
                     break;
             }
         }
+        gpu_set_raster(1);
         sound_stop_all();
         match_end_noop();
     }

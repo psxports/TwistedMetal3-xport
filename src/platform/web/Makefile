@@ -16,6 +16,7 @@ APP_SOURCES := \
 	$(PROJECT_ROOT)/src/effects.c \
 	$(PROJECT_ROOT)/src/fire.c \
 	$(PROJECT_ROOT)/src/frame.c \
+	$(PROJECT_ROOT)/src/hd.c \
 	$(PROJECT_ROOT)/src/game.c \
 	$(PROJECT_ROOT)/src/geometry.c \
 	$(PROJECT_ROOT)/src/heap.c \

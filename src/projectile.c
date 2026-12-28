@@ -235,6 +235,7 @@ uint32 projectile_initialize(GAME_OBJECT *object, const PROJECTILE_SPAWN *spawn)
     }
     matrix_orthonormalize(&object->projectile.transform, 2, 0);
     object->projectile.age = 0;
+    object->projectile.fade_timer = 0;
     object->projectile.hit_damage = projectile_specs[kind].radius;
     object->projectile.homing_strength = projectile_specs[kind].homing_strength;
     uint32 lifetime = projectile_specs[kind].lifetime;

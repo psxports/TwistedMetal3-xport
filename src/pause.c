@@ -93,6 +93,7 @@ uint32 pause_menu(uint32 player, uint32 remote_pause)
     pad_stop_feedback();
     sound_stop_all();
     disc_pause();
+    frame_schedule_reset();
     result = remote_pause ? 0xFFFFFFFE : 0xFFFFFFFF;
     do
     {
@@ -106,12 +107,14 @@ uint32 pause_menu(uint32 player, uint32 remote_pause)
         const PAD_INPUT *input;
         sint32 saved_id;
 
+        if (!frame_step_begin())
+            continue;
         frame_render_views();
         DrawSync(0);
-        VSync(2);
         frame_clock.draw_complete = 1;
         frame_clock.elapsed = 2;
-        frame_wait();
+        frame_submit();
+        frame_step_end();
         frame_advance();
         PAUSE_PACKETS *pause = &frame_render.draw->pause;
         width = pause->title.w;

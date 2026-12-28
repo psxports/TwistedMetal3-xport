@@ -499,6 +499,7 @@ void hud_draw_player(uint32 *ordering_table, uint32 player_index)
         if (weapon >= sizeof(weapon_icons))
             game_fail("Invalid HUD weapon");
         index = weapon_icons[weapon];
+        hud->icon_mesh = index;
         hud_draw_pickup(&terrain.pickup_meshes[index], ordering_table, hud);
         SetGeomOffset(saved_x, saved_y);
         PopMatrix();

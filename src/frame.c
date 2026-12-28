@@ -1,4 +1,5 @@
 #include "game.h"
+#include "hd.h"
 #include "psx_gpu.h"
 
 FRAME_PACKETS frame_packets[2];
@@ -6,6 +7,12 @@ FRAME_PACKETS frame_packets[2];
 FRAME_CLOCK frame_clock = {.draw_complete = 1};
 uint32 display_vblanks;
 FRAME_RENDER_STATE frame_render;
+static FRAME_SCHEDULE schedule, rendered;
+static sint32 page_active, pair_started;
+static uint32 extra_fields;
+static sint32 hd_frame, frame_ready;
+static uint32 og_pixels[320 * 240];
+static sint32 og_width, og_height;
 
 static const HUD_GLYPH small_font_glyphs[64] = {
     {0,  0,  4,  8 },
@@ -545,11 +552,13 @@ void frame_clock_reset(void)
     FUNCTION_MARKER(0x800434F0, "SCUS_942.49");
     frame_clock = (FRAME_CLOCK){.draw_complete = 1};
     frame_clock_connect();
+    frame_schedule_reset();
 }
 
 void frame_clock_disconnect(void)
 {
     FUNCTION_MARKER(0x8004352C, "SCUS_942.49");
+    psx_native_set_vblank_present(1);
     psx_bios_vsync_callback(NULL);
     DrawSyncCallback(NULL);
     frame_clock.connected = 0;
@@ -584,6 +593,11 @@ uint32 frame_buffers_init(void)
     frame_render.face_budget = frame_render.maximum_faces;
     if (!gpu_register_packet_range(frame_packets, sizeof(frame_packets)))
         game_fail("Cannot register frame packets");
+    hd_reset();
+    page_active = pair_started = 0;
+    frame_ready = 0;
+    hd_frame = xport_hd && !xport_is_headless();
+    gpu_set_raster(!hd_frame);
     frame_render.draw = &frame_packets[0];
     frame_configure_views();
     for (uint32 index = 0; index < 2; ++index)
@@ -692,15 +706,137 @@ uint32 frame_render_views(void)
     return 0;
 }
 
-void frame_wait(void)
+static uint32 frame_step_fields(void)
+{
+    return match_settings.flow.display_mode == 2 ? 3 : 2;
+}
+
+void frame_schedule_reset(void)
+{
+    psx_native_set_vblank_present(0);
+    schedule = (FRAME_SCHEDULE){xport_frame(), frame_step_fields(), 0};
+    extra_fields = 0;
+    hd_cut_history();
+}
+
+uint32 frame_steps_due(FRAME_SCHEDULE *clock, uint64 field, uint32 fields)
+{
+    XASSERT(fields != 0);
+    if (clock->fields != fields || field < clock->processed)
+    {
+        *clock = (FRAME_SCHEDULE){field, fields, 0};
+        return 0;
+    }
+    uint64 elapsed = field - clock->processed;
+    /* treat suspensions longer than two seconds as a new clock origin */
+    if (elapsed > 120)
+    {
+        clock->processed = field - elapsed % fields;
+        clock->remaining = 0;
+        return 0;
+    }
+    uint32 due = (uint32)elapsed / fields;
+    clock->remaining = due > 4 ? 4 : due;
+    return clock->remaining;
+}
+
+float frame_phase(const FRAME_SCHEDULE *clock, uint64 field, float fraction)
+{
+    if (field < clock->processed)
+        return 0;
+    uint64 elapsed = field - clock->processed;
+    if (elapsed >= clock->fields)
+        return 1;
+    return ((float)elapsed + fraction) / clock->fields;
+}
+
+static void frame_present(void)
+{
+    if (!frame_ready || xport_is_headless())
+        return;
+    if (page_active && xport_hd)
+    {
+        if (!hd_page_present() && !xport_isquit())
+            game_fail("HD page presentation");
+    }
+    else if (!page_active && hd_frame)
+    {
+        uint64 field;
+        float fraction = xport_frame_fract(&field);
+        if (!hd_present(frame_phase(&rendered, field, fraction)) && !xport_isquit())
+            game_fail("HD presentation");
+    }
+    else if (xport_present(og_pixels, og_width, og_height, 0, 0, og_width, og_height, NULL))
+        xport_present_complete();
+}
+
+void frame_page_start(void)
+{
+    gpu_set_display(320, 0, 320, 240);
+    frame_ready = gpu_read_display(og_pixels, 320 * 240, &og_width, &og_height);
+    gpu_set_raster(!hd_frame);
+    page_active = 1;
+    frame_schedule_reset();
+}
+
+sint32 frame_page_poll(uint32 fields)
+{
+    psx_native_poll_events();
+    frame_present();
+    uint64 field = xport_frame();
+    if (field >= schedule.processed && field - schedule.processed < fields)
+        return 0;
+    schedule.processed = field;
+    schedule.remaining = 0;
+    return 1;
+}
+
+void frame_delay_step(uint32 fields)
+{
+    extra_fields += fields;
+    schedule.remaining = 0;
+}
+
+sint32 frame_step_begin(void)
+{
+    psx_native_poll_events();
+    uint64 field = xport_frame();
+    if (field < schedule.processed || field - schedule.processed > 120 || schedule.fields != frame_step_fields())
+    {
+        extra_fields = 0;
+        hd_cut_history();
+    }
+    if (extra_fields)
+    {
+        if (field - schedule.processed < extra_fields)
+        {
+            frame_present();
+            return 0;
+        }
+        schedule.processed += extra_fields;
+        extra_fields = 0;
+    }
+    if (!schedule.remaining && !frame_steps_due(&schedule, field, frame_step_fields()))
+    {
+        frame_present();
+        return 0;
+    }
+    --schedule.remaining;
+    schedule.processed += schedule.fields;
+    return 1;
+}
+
+void frame_step_end(void)
+{
+    if (!schedule.remaining)
+        frame_present();
+}
+
+void frame_submit(void)
 {
     FUNCTION_MARKER(0x8003DF8C, "SCUS_942.49");
-    uint32 threshold = match_settings.flow.display_mode == 2 ? 3 : 2;
-    /* poll the native clock while waiting for both callbacks */
-    while (!frame_clock.draw_complete || frame_clock.elapsed < threshold)
-    {
-        VSync(-1);
-    }
+    uint32 threshold = frame_step_fields();
+    gpu_frame_begin();
     if (!frame_render.first_player)
         PutDispEnv(&frame_render.display->display);
     xport_bios_enter_critical();
@@ -734,7 +870,45 @@ void frame_wait(void)
         frame_render.face_budget = bound;
     if (frame_render.skip_phase != 2)
     {
+        if (page_active)
+        {
+            page_active = 0;
+            hd_reset();
+            frame_schedule_reset();
+        }
+        if (!frame_render.first_player)
+            pair_started = 1;
+        if (!frame_render.first_player && hd_frame != (xport_hd && !xport_is_headless()))
+        {
+            hd_frame = !hd_frame;
+            gpu_set_raster(!hd_frame);
+            hd_reset();
+            frame_ready = 0;
+            frame_schedule_reset();
+        }
+        if (hd_frame)
+            hd_ui_begin(frame_render.draw);
         DrawOTag(&frame_render.draw->ordering[2047]);
         DrawSync(0);
+        if (hd_frame)
+            hd_ui_end();
+        if (pair_started && frame_contains_player(match_settings.local_players - 1))
+        {
+            pair_started = 0;
+            rendered = schedule;
+            if (match_settings.local_players > 2)
+                rendered.fields *= 2;
+            if (hd_frame)
+            {
+                hd_snapshot();
+                frame_ready = 1;
+            }
+            else
+            {
+                gpu_set_display(frame_render.display == &frame_packets[1] ? 320 : 0, 0, 320, 240);
+                frame_ready = gpu_read_display(og_pixels, 320 * 240, &og_width, &og_height);
+            }
+        }
     }
+    gpu_frame_end();
 }

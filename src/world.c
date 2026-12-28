@@ -1,6 +1,7 @@
 #include <stddef.h>
 
 #include "game.h"
+#include "hd.h"
 #include "world_views.h"
 #include "psx_gpu.h"
 
@@ -1519,6 +1520,7 @@ _Static_assert(sizeof(TERRAIN_HEADER) == 44 && sizeof(PSX_RECT) == 8, "Terrain h
 uint32 world_load_terrain(uint8 *data, uint32 bytes, uint32 available)
 {
     FUNCTION_MARKER(0x80012EB4, "SCUS_942.49");
+    hd_release_terrain();
     static const sint8 directions[4][2] = {
         {1, -1},
         {1, 0 },

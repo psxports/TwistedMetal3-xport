@@ -1,8 +1,10 @@
 #include "game.h"
+#include "hd.h"
+#include "psx_gpu.h"
 #include "psx_spu.h"
 
 uint32 menu_draw_choices(uint32 *ordering, const HUD_FONT *font, uint32 y, uint32 count, const char *const *strings, uint32 selected, uint32 flags);
-uint32 menu_draw_mesh(const MENU_MESH *mesh, FRAME_PACKETS *packets);
+uint32 menu_draw_mesh(const MENU_MESH *mesh, FRAME_PACKETS *packets, const MATRIX *model);
 uint32 menu_draw_vehicle(uint32 unused, uint32 y, uint32 player);
 uint32 menu_show_image(uint32 index, const MENU_HELP *text);
 void menu_draw_stage_preview(uint32 angle);
@@ -242,11 +244,18 @@ uint32 menu_show_image(uint32 index, const MENU_HELP *text)
                 AddPrim(frame_render.draw->ordering, &frame_render.draw->layers[item]);
             }
             menu_draw_help(text);
+            /* reserve the first page for the original image and the second for software composition */
+            gpu_set_raster(page != 0);
+            if (!page && !xport_is_headless())
+                hd_page_begin(frame_render.draw);
             DrawOTag(&frame_render.draw->ordering[2047]);
             DrawSync(0);
+            if (!page && !xport_is_headless())
+                hd_ui_end();
             DrawSync(0);
         }
     }
+    frame_page_start();
     return 1;
 }
 
@@ -254,7 +263,7 @@ void menu_show_credits(void)
 {
     FUNCTION_MARKER(0x8004F028, "SCUS_942.49");
     sound_stop_all();
-    VSync(2);
+    frame_schedule_reset();
     sound_play_sample(17, 0, 0x3FFF, 0x3FFF);
     uint32 page = 0;
     for (;;)
@@ -267,8 +276,8 @@ void menu_show_credits(void)
         }
         for (;;)
         {
-            /* advance host input while waiting on the static credits page */
-            VSync(0);
+            if (!frame_page_poll(1))
+                continue;
             pad_poll(8);
             uint32 buttons = pad_inputs[menu_controller].pressed;
             if (buttons & 0x10)
@@ -288,8 +297,8 @@ void menu_show_credits(void)
         {
             do
             {
-                VSync(0);
-                pad_poll(8);
+                if (frame_page_poll(1))
+                    pad_poll(8);
             } while (!(pad_inputs[menu_controller].released & 0x40));
         }
         sound_stop_all();
@@ -303,7 +312,7 @@ void menu_show_portrait(void)
 {
     FUNCTION_MARKER(0x8004F1EC, "SCUS_942.49");
     sound_stop_all();
-    VSync(2);
+    frame_schedule_reset();
     sound_play_sample(17, 0, 0x3FFF, 0x3FFF);
     uint32 category = menu_vehicle_category(menu_state.page->parent);
     uint32 index;
@@ -328,9 +337,8 @@ void menu_show_portrait(void)
     music_play(2, MUSIC_WITH_INTRO, (const uint32[]){phase + selected_type - 24, duration});
     do
     {
-        /* service host events and interrupt-owned pad state while this screen waits */
-        VSync(0);
-        pad_poll(8);
+        if (frame_page_poll(1))
+            pad_poll(8);
     } while (!(pad_inputs[menu_controller].pressed & 0x10));
     sound_stop_all();
     duration = match_settings.flow.display_mode == 2 ? 8 : match_settings.stage;
@@ -412,7 +420,7 @@ uint32 menu_draw_shared_lives(uint32 unused, uint32 y)
     return menu_draw_option(y, &detail_shared_lives, 2, menu_yes_no_labels, menu_settings.tournament.shared_lives, 3, enabled == 0);
 }
 
-uint32 menu_draw_mesh(const MENU_MESH *mesh, FRAME_PACKETS *packets)
+uint32 menu_draw_mesh(const MENU_MESH *mesh, FRAME_PACKETS *packets, const MATRIX *model)
 {
     FUNCTION_MARKER(0x80052A88, "SCUS_942.49");
     SVECTOR normals[256] = {0};
@@ -504,6 +512,7 @@ uint32 menu_draw_mesh(const MENU_MESH *mesh, FRAME_PACKETS *packets)
             points[corner].rgbc.rgbc = gte_normal_color_col(&normal, color);
         }
         PopMatrix();
+        hd_preview_face((uint32)(cursor - packets->preview), model, mesh->vertices, face->vertex, corners);
         setlen(cursor, corners * 2);
         AddPrim(&packets->layers[2], cursor);
         ++cursor;
@@ -543,7 +552,7 @@ void menu_draw_stage_preview(uint32 angle)
     uint32 level = menu_settings.stage;
     if (!assets.menu.data || level >= 8)
         game_fail("Invalid stage preview");
-    menu_draw_mesh(&assets.menu.meshes[level], frame_render.draw);
+    menu_draw_mesh(&assets.menu.meshes[level], frame_render.draw, &model);
     SetGeomOffset(old_x, old_y);
     PopMatrix();
 }

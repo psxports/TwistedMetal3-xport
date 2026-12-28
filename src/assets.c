@@ -1,6 +1,7 @@
 #include <stdlib.h>
 
 #include "game.h"
+#include "hd.h"
 
 ASSET_STATE assets = {.displayed_vehicle = 0xFFFFFFFF};
 
@@ -257,6 +258,7 @@ uint32 assets_load_stage(void)
         ++selections;
     if (selections > 16)
         game_fail("Invalid vehicle selection count");
+    hd_release_models();
     for (uint32 slot = 0; slot < 16; ++slot)
     {
         free(assets.vehicles[slot].data);

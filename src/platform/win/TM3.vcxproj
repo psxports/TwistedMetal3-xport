@@ -124,6 +124,7 @@
     <ClCompile Include="..\..\effects.c" />
     <ClCompile Include="..\..\fire.c" />
     <ClCompile Include="..\..\frame.c" />
+    <ClCompile Include="..\..\hd.c" />
     <ClCompile Include="..\..\game.c" />
     <ClCompile Include="..\..\geometry.c" />
     <ClCompile Include="..\..\heap.c" />

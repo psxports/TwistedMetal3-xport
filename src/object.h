@@ -855,6 +855,7 @@ uint32 object_outside_world(GAME_OBJECT *effect);
 uint32 objects_collide(GAME_OBJECT *first, GAME_OBJECT *second);
 GAME_OBJECT *objects_clear(void);
 void objects_update(void);
+void objects_refresh_cells(void);
 void object_render(GAME_OBJECT *node, uint32 *ordering, uint32 **cursor, uint32 *end, MATRIX *view);
 
 #endif

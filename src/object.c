@@ -699,6 +699,20 @@ static void object_list_update(GAME_OBJECT *head)
     }
 }
 
+/* rebuild spatial links after applying a checkpoint without advancing physics */
+void objects_refresh_cells(void)
+{
+    objects_clear_cells();
+    for (GAME_OBJECT *node = object_lists.active, *next; node; node = next)
+    {
+        next = node->next;
+        if (node->removed)
+            object_destroy(node);
+        else if (object_has_renderer(&object_types[node->kind]) || node->collidable)
+            object_link_cell(node);
+    }
+}
+
 void objects_update(void)
 {
     FUNCTION_MARKER(0x8004AA74, "SCUS_942.49");

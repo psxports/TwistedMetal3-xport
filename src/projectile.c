@@ -1,4 +1,5 @@
 #include "game.h"
+#include "online.h"
 #include "psx_spu.h"
 
 uint32 charge_damage_sectors(GAME_OBJECT *object);
@@ -339,7 +340,7 @@ uint32 projectile_initialize(GAME_OBJECT *object, const PROJECTILE_SPAWN *spawn)
     object->position[2] = (sint16)z;
     const PROJECTILE_BEHAVIOR *behavior = object->projectile.behavior;
     object->projectile.sample = behavior->sample;
-    if (behavior->sample >= 0)
+    if (!online_applying && behavior->sample >= 0)
     {
         object->projectile.pitch = behavior->pitch;
         object_create(22, &(const SOUND_SPAWN){.sample = (uint32)behavior->sample, .flags = 13, .owner = object, .pitch = (uint32)behavior->pitch, .volume = (uint32)behavior->volume});
@@ -361,7 +362,7 @@ uint32 projectile_release(GAME_OBJECT *object)
         owner->vehicle.weapons[weapon].active = NULL;
     }
     const PROJECTILE_BEHAVIOR *behavior = object->projectile.behavior;
-    return behavior->release ? behavior->release(object) : 0;
+    return !online_applying && behavior->release ? behavior->release(object) : 0;
 }
 
 uint32 projectile_detonate(GAME_OBJECT *object)
@@ -828,7 +829,8 @@ uint32 charge_initialize(GAME_OBJECT *effect, const CHARGE_SPAWN *spawn)
         effect->position[axis] = (sint16)charge->transform.t[axis];
     }
     effect->radius = 28;
-    object_create(22, &(const SOUND_SPAWN){.sample = 20, .flags = 13, .owner = effect, .pitch = 870, .volume = 0x3FFF});
+    if (!online_applying)
+        object_create(22, &(const SOUND_SPAWN){.sample = 20, .flags = 13, .owner = effect, .pitch = 870, .volume = 0x3FFF});
     return 1;
 }
 
@@ -837,6 +839,12 @@ uint32 charge_release(GAME_OBJECT *object)
     FUNCTION_MARKER(0x8002F650, "SCUS_942.49");
     uint32 color = 0x808080;
     GAME_OBJECT *owner = object->charge.owner;
+    if (online_applying)
+    {
+        if (vehicle_is_registered(owner))
+            owner->vehicle.weapons[object->charge.mode ? 11 : 5].active = NULL;
+        return 1;
+    }
     if (object->charge.mode)
     {
         uint32 result = vehicle_is_registered(owner);

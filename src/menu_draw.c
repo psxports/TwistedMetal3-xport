@@ -3,7 +3,6 @@
 #include "psx_gpu.h"
 #include "psx_spu.h"
 
-uint32 menu_draw_choices(uint32 *ordering, const HUD_FONT *font, uint32 y, uint32 count, const char *const *strings, uint32 selected, uint32 flags);
 uint32 menu_draw_mesh(const MENU_MESH *mesh, FRAME_PACKETS *packets, const MATRIX *model);
 uint32 menu_draw_vehicle(uint32 unused, uint32 y, uint32 player);
 uint32 menu_show_image(uint32 index, const MENU_HELP *text);
@@ -61,9 +60,8 @@ uint32 menu_draw_help(const MENU_HELP *help)
     return 0;
 }
 
-uint32 menu_draw_label(const char *text, uint32 x, uint32 y, uint32 item, uint32 selected, uint32 button_mask, uint32 enabled, const HUD_FONT *font)
+uint32 menu_draw_label_at(uint32 *ordering, const char *text, uint32 x, uint32 y, uint32 item, uint32 selected, uint32 button_mask, uint32 enabled, const HUD_FONT *font)
 {
-    FUNCTION_MARKER(0x8004D628, "SCUS_942.49");
     uint32 red;
     uint32 green;
     uint32 blue;
@@ -76,7 +74,7 @@ uint32 menu_draw_label(const char *text, uint32 x, uint32 y, uint32 item, uint32
         red = terrain.environment.text.red;
         green = terrain.environment.text.green;
         blue = terrain.environment.text.blue;
-        return hud_draw_text(text, font, x, y, &frame_render.draw->layers[1], 18, red, green, blue, 1, 1);
+        return hud_draw_text(text, font, x, y, ordering, 18, red, green, blue, 1, 1);
     }
     {
         uint32 phase = menu_state.label_phase;
@@ -110,12 +108,17 @@ uint32 menu_draw_label(const char *text, uint32 x, uint32 y, uint32 item, uint32
         shadow = 3;
         flags = 18;
     }
-    return hud_draw_text(text, font, x, y, &frame_render.draw->layers[1], flags, red, green, blue, shadow, shadow);
+    return hud_draw_text(text, font, x, y, ordering, flags, red, green, blue, shadow, shadow);
 }
 
-uint32 menu_draw_choices(uint32 *ordering, const HUD_FONT *font, uint32 y, uint32 count, const char *const *strings, uint32 selected, uint32 flags)
+uint32 menu_draw_label(const char *text, uint32 x, uint32 y, uint32 item, uint32 selected, uint32 button_mask, uint32 enabled, const HUD_FONT *font)
 {
-    FUNCTION_MARKER(0x8004E4B8, "SCUS_942.49");
+    FUNCTION_MARKER(0x8004D628, "SCUS_942.49");
+    return menu_draw_label_at(&frame_render.draw->layers[1], text, x, y, item, selected, button_mask, enabled, font);
+}
+
+uint32 menu_draw_choices_at(uint32 center, uint32 *ordering, const HUD_FONT *font, uint32 y, uint32 count, const char *const *strings, uint32 selected, uint32 flags)
+{
     MENU_PACKETS *packets = &frame_render.draw->menu;
     TILE *box = &packets->option_box;
     uint32 width = 0;
@@ -140,6 +143,8 @@ uint32 menu_draw_choices(uint32 *ordering, const HUD_FONT *font, uint32 y, uint3
         uint32 left = -20 - box_width;
         if (-20 - box->w < 0)
             left = frame_render.view_width - 20 - box_width;
+        if (center)
+            left = center - box_width / 2;
         uint32 top = (sint32)(y + box->h + 1) >= 202 ? 200 - box_height : y + 1;
         setXY0(box, left, top);
         TILE *shadow = &packets->option_shadow;
@@ -192,6 +197,12 @@ uint32 menu_draw_choices(uint32 *ordering, const HUD_FONT *font, uint32 y, uint3
     AddPrim(ordering, box);
     AddPrim(ordering, &packets->option_shadow);
     return *ordering;
+}
+
+uint32 menu_draw_choices(uint32 *ordering, const HUD_FONT *font, uint32 y, uint32 count, const char *const *strings, uint32 selected, uint32 flags)
+{
+    FUNCTION_MARKER(0x8004E4B8, "SCUS_942.49");
+    return menu_draw_choices_at(0, ordering, font, y, count, strings, selected, flags);
 }
 
 uint32 menu_draw_option(uint32 y, const MENU_DETAIL *callback, uint32 count, const char *const *strings, uint32 selected, uint32 box_flags, uint32 text_flags)

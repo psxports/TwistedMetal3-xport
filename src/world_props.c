@@ -1,4 +1,5 @@
 #include "game.h"
+#include "online.h"
 
 uint32 billboard_advance_angle(GAME_OBJECT *object, const SVECTOR *position);
 uint32 prop_random_direction(SVECTOR *output);
@@ -190,6 +191,12 @@ void prop_draw(GAME_OBJECT *object, uint32 *ordering_table, uint32 **cursor, uin
 uint32 prop_release(GAME_OBJECT *object)
 {
     FUNCTION_MARKER(0x80035C00, "SCUS_942.49");
+    if (online_applying)
+    {
+        if (terrain.aiming_prop == object)
+            terrain.aiming_prop = NULL;
+        return 1;
+    }
     sint32 x = object->position[0];
     sint32 y = object->position[1];
     sint32 z = object->position[2];

@@ -1,4 +1,5 @@
 #include "game.h"
+#include "online.h"
 
 typedef struct
 {
@@ -340,7 +341,12 @@ found:
         if (frame_render.cameras[i].vehicle == vehicle)
             frame_render.cameras[i].vehicle = 0;
     }
-    if (match_settings.in_progress)
+#if USE_NET
+    if (online_match && match_settings.in_progress)
+        online_removed(vehicle);
+    else
+#endif
+        if (match_settings.in_progress)
     {
         if (match_settings.game_type == 0)
         {
@@ -501,7 +507,11 @@ GAME_OBJECT *match_spawn_vehicle(uint32 id, uint32 explicit_spawn, uint32 x, uin
                 slot = id - match_settings.remote_players;
         }
     }
-    uint32 type = match_settings.vehicle_types[slot];
+#if USE_NET
+    if (online_match)
+        slot = online_index(id);
+#endif
+    uint32 type = match_settings.vehicle_types[online_match ? id : slot];
     return object_create(0, &(const VEHICLE_SPAWN){type, id, slot, role, position, direction});
 }
 

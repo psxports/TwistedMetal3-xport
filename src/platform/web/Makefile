@@ -3,9 +3,10 @@ SHORT_NAME := TM3
 FULL_NAME := Twisted Metal 3
 WEB_EXCLUDE_FILES := SCUS_942.49 orig/SCUS_942.49 DATA/SCUS_942.49 DATA/MOVIE_R.MOD
 # keep native pointers outside the guest RAM mirror range
-APP_LINK_FLAGS := --emit-symbol-map -sGLOBAL_BASE=8388608
+APP_LINK_FLAGS := --emit-symbol-map -sGLOBAL_BASE=8388608 -sSTACK_SIZE=524288
 APP_DEFINES := -DXPORT_NATIVE_GPU_CD -D_CRT_SECURE_NO_WARNINGS -DFULL_NAME='"Twisted Metal 3"' -DWND_TITLE='"Twisted Metal 3 (xport)"' -DWND_WIDTH=960 -DWND_HEIGHT=720 -DFIELD_RATE=60
-APP_SOURCES := \
+USE_NET := 1
+APP_SOURCES := $(PROJECT_ROOT)/src/online.c $(PROJECT_ROOT)/src/online_game.c \
 	$(PROJECT_ROOT)/src/ai_recovery.c \
 	$(PROJECT_ROOT)/src/assets.c \
 	$(PROJECT_ROOT)/src/camera.c \

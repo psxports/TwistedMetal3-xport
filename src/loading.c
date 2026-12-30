@@ -1,4 +1,5 @@
 #include "game.h"
+#include "online.h"
 #include "psx_spu.h"
 
 uint32 assets_restore_loading_screen(void);
@@ -18,6 +19,10 @@ uint32 assets_restore_loading_screen(void)
 uint32 assets_draw_progress(uint32 input)
 {
     FUNCTION_MARKER(0x800481E8, "SCUS_942.49");
+#if USE_NET
+    if (room)
+        net_session_poll(room);
+#endif
     uint32 fraction = fixed_multiply_rounded(assets.current_bytes, input, 12);
     sint32 denominator = assets.total_bytes;
     sint32 numerator = (assets.completed_bytes + fraction) << 8;

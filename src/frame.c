@@ -1,4 +1,5 @@
 #include "game.h"
+#include "online.h"
 #include "hd.h"
 #include "psx_gpu.h"
 
@@ -510,7 +511,12 @@ static uint32 frame_draw_overlay(void)
     FRAME_PACKETS *packets = frame_render.draw;
     if (match_settings.flow.display_mode)
         menu_draw();
-    match_draw_status();
+#if USE_NET
+    if (online_match)
+        online_hud();
+    else
+#endif
+        match_draw_status();
     if (frame_clock.ticks >> 6 & 1)
     {
         if (match_settings.flow.current_mode == 2)
@@ -842,7 +848,7 @@ void frame_submit(void)
     xport_bios_enter_critical();
     if (!frame_render.skip_phase)
         frame_clock.draw_complete = 0;
-    uint32 overshoot = frame_clock.elapsed > threshold;
+    uint32 overshoot = !online_match && frame_clock.elapsed > threshold;
     frame_clock.elapsed = overshoot;
     xport_bios_exit_critical();
     uint32 budget;

@@ -17,7 +17,7 @@ void menu_update_password(void)
 MENU_PAGE *menu_route_new_game(void)
 {
     FUNCTION_MARKER(0x800517F8, "SCUS_942.49");
-    MENU_PAGE *target = serial_is_ready() ? &menu_pages[PAGE_LINK] : &menu_pages[PAGE_NEW_GAME];
+    MENU_PAGE *target = &menu_pages[PAGE_NEW_GAME];
     MENU_PAGE *menu = menu_state.page;
     menu->items[menu->selected].target = target;
     return target;

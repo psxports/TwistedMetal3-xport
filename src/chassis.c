@@ -1,4 +1,5 @@
 #include "game.h"
+#include "online.h"
 #include "hd.h"
 #include "psx_spu.h"
 
@@ -2106,6 +2107,14 @@ uint32 vehicle_apply_damage(GAME_OBJECT *vehicle, GAME_OBJECT *attacker, uint32 
     health = vehicle->vehicle.health;
     if (health <= 0)
         return 0;
+#if USE_NET
+    if (online_match)
+    {
+        damage = online_damage(vehicle, attacker, damage);
+        if (!damage)
+            return 1;
+    }
+#endif
     remaining = health - damage;
     if (match_settings.flow.display_mode != 2)
     {
@@ -2132,6 +2141,10 @@ uint32 vehicle_apply_damage(GAME_OBJECT *vehicle, GAME_OBJECT *attacker, uint32 
             hud_message_args(player, format, &arguments);
             va_end(arguments);
         }
+#if USE_NET
+        if (online_match)
+            online_kill(vehicle, attacker);
+#endif
         vehicle_explode(vehicle, impact);
         return 0;
     }

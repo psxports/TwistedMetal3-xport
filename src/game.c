@@ -2,6 +2,7 @@
 #include <stdlib.h>
 
 #include "game.h"
+#include "online.h"
 #include "hd.h"
 #include "psx_gpu.h"
 #include "disc_toc.h"
@@ -28,9 +29,17 @@ void game_fail(const char *operation)
     abort();
 }
 
+static void game_cleanup(void)
+{
+#if USE_NET
+    online_close();
+#endif
+    hd_free();
+}
+
 void xport_main(void)
 {
-    xport_set_cleanup(hd_free);
+    xport_set_cleanup(game_cleanup);
     assets.staging_base = 0x800D8EA0;
     assets.effects_volume = 16;
     if (CdSetToc(disc_toc, DISC_TRACK_COUNT) != DISC_TRACK_COUNT)
@@ -152,6 +161,14 @@ void game_run(void)
     sint32 startup_index = 0;
     pad_initialize();
     settings_initialize();
+#if USE_NET
+    online_menu_init();
+    #if defined(_WIN32)
+    const char *browser = getenv("TM3_ROOMS");
+    if (browser && *browser)
+        online_open();
+    #endif
+#endif
     disc_initialize();
     music_set_volume(16);
 #if defined(AP_WEB)
@@ -159,9 +176,11 @@ void game_run(void)
     movie_play_scene(0, 0);
     #endif
 #else
-    movie_play_scene(0, 0);
+    if (!online_menu)
+        movie_play_scene(0, 0);
 #endif
-    movie_play_scene(1, 1);
+    if (!online_menu)
+        movie_play_scene(1, 1);
     loading_environment = ASSET_LEGAL;
     music_set_volume(match_settings.options.music_volume);
     music_read_toc();
@@ -210,7 +229,12 @@ void game_run(void)
             tim_upload(screen);
             free(screen.data);
         }
-        match_apply_settings();
+#if USE_NET
+        if (online_match)
+            online_setup();
+        else
+#endif
+            match_apply_settings();
         if (match_settings.flow.reset_display != 0)
         {
             clear_image_and_wait(0, 240, 1024, 272, 0, 0, 0);
@@ -267,6 +291,10 @@ void game_run(void)
         world_init_navigation();
         world_spawn_objects();
         match_spawn_by_mode();
+#if USE_NET
+        if (online_match)
+            online_loaded();
+#endif
         if (match_settings.remote_players != 0)
         {
             serial_set_timeout(0, (SERIAL_TIMEOUT_CONFIG){NULL, 5, NULL});
@@ -359,6 +387,14 @@ void game_run(void)
         {
             for (;;)
             {
+#if USE_NET
+                if (room)
+                {
+                    online_poll();
+                    if (match_settings.flow.requested_mode)
+                        break;
+                }
+#endif
                 if (!frame_step_begin())
                     continue;
                 if (main_render_this_iteration != 0)
@@ -366,6 +402,40 @@ void game_run(void)
                     frame_advance();
                 }
                 pad_poll(4);
+#if USE_NET
+                if (online_match)
+                {
+                    sint32 advance = online_begin();
+                    if (match_settings.flow.requested_mode)
+                        break;
+                    if (advance)
+                    {
+                        if (advance == 1)
+                        {
+                            objects_update();
+                            online_end();
+                        }
+                        GAME_CAMERA *camera = &frame_render.cameras[0];
+                        if (camera->reset)
+                            hd_camera_cut(0);
+                        camera_update(camera, &pad_inputs[0]);
+                        camera->reset = 0;
+                        if (advance == 1)
+                        {
+                            sound_mix_voices();
+                            world_animate_texture();
+                            hud_tick_messages();
+                            ++match_iteration;
+                        }
+                    }
+                    frame_render_views();
+                    frame_submit();
+                    frame_step_end();
+                    if (match_settings.flow.requested_mode)
+                        break;
+                    continue;
+                }
+#endif
                 if (match_settings.flow.display_mode == 0)
                 {
                     if (match_settings.flow.current_mode - 1 < 2)
@@ -512,7 +582,12 @@ void game_run(void)
                 uint32 main_special_mode = match_settings.flow.display_mode;
                 if (main_special_mode != 0)
                 {
-                    menu_update();
+#if USE_NET
+                    if (online_menu)
+                        online_update();
+                    else
+#endif
+                        menu_update();
                 }
                 else if ((sint32)match_settings.local_players > 0)
                 {

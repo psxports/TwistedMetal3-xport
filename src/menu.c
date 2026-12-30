@@ -1,4 +1,5 @@
 #include "game.h"
+#include "online.h"
 #include "psx_spu.h"
 
 void menu_enter_password(sint32 entered, MENU_PAGE *menu)
@@ -550,7 +551,15 @@ uint32 menu_draw(void)
     }
     MENU_PAGE *menu = menu_state.page;
     uint32 title_y = menu->title_y;
-    if (menu == &menu_pages[PAGE_ROOT])
+    const char *title = menu->title;
+#if USE_NET
+    if (online_menu)
+    {
+        title = online_title();
+        title_y = 10;
+    }
+#endif
+    if (!online_menu && menu == &menu_pages[PAGE_ROOT])
     {
         static const uint8 palette[8][3] = {
             {255, 128, 128},
@@ -602,16 +611,18 @@ uint32 menu_draw(void)
         AddPrim(&draw->layers[1], poly);
         AddPrim(&draw->layers[1], &packets->logo_shadow);
     }
-    else if (menu->title)
+    else if (title)
     {
         uint32 center = 160;
-        if (match_settings.flow.display_mode == 2 && menu_vehicle_category(menu))
+#if USE_NET
+        if (online_preview())
             center = 240;
-        MENU_PAGE *current_menu = menu_state.page;
-        const char *title = current_menu->title;
+        else
+#endif
+            if (!online_menu && match_settings.flow.display_mode == 2 && menu_vehicle_category(menu))
+            center = 240;
         uint32 title_width = hud_measure_centered_text(&text_x_storage, &title_font, title, 2 * center);
         uint32 title_x;
-        title = menu_state.page->title;
         uint32 edge_y = title_y - 1;
         hud_draw_text(title, &title_font, text_x_storage, title_y, &draw->layers[1], 18, (uint32)terrain.environment.title.red, (uint32)terrain.environment.title.green, (uint32)terrain.environment.title.blue, 1u, 1u);
 
@@ -646,6 +657,13 @@ uint32 menu_draw(void)
             AddPrim(&draw->layers[1], &edges[edge]);
         }
     }
+#if USE_NET
+    if (online_menu)
+    {
+        online_draw();
+        return 1;
+    }
+#endif
     menu = menu_state.page;
     sint32 selected;
     uint32 help_index = menu->selected == -1 ? 0 : (uint32)menu->selected;

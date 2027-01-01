@@ -239,7 +239,7 @@ void online_close(void)
     online_reset();
 }
 
-static const NET_SESSION_CONFIG config = {"tm3", "T3RM", "T3NP", "T3LN", 4, 8 * RULES, 14, 0x334D5458, 37850, xport_frame, 0, 1};
+static const NET_SESSION_CONFIG config = {"tm3", "T3RM", "T3NP", "T3LN", 5, 8 * RULES, 14, 0x334D5458, 37850, xport_frame, 0, 1, NET_SESSION_SPARSE};
 
 static void open_directory(void)
 {
@@ -248,16 +248,12 @@ static void open_directory(void)
     endpoint = emscripten_run_script_string("new URLSearchParams(location.search).get('directory') || ''");
     #endif
     directory = net_session_open(&config, endpoint && *endpoint ? endpoint : "https://xport-net.xproger.workers.dev");
-    if (directory)
-        net_session_command_receiver(directory, online_echo);
 }
 
 static void open_nearby(void)
 {
     #ifdef _WIN32
     nearby = net_session_open(&config, "lan");
-    if (nearby)
-        net_session_command_receiver(nearby, online_echo);
     #endif
 }
 

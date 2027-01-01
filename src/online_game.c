@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stddef.h>
 #include "online.h"
 #include "hd.h"
 #if USE_NET
@@ -6,7 +7,9 @@
 /* the packet has a fixed upper bound independent of match duration */
 enum
 {
-    WINDOW = 6,
+    SIMULATION_HZ = 30,
+    AXIS_INTERVAL = SIMULATION_HZ / 10,
+    VERIFY_INTERVAL = SIMULATION_HZ / 2,
     PICKUPS = 62,
     SHOTS = 64,
     MAGIC = 0x35574d54
@@ -25,7 +28,7 @@ typedef struct
     sint32 scores[8];
     sint16 centers[8][3], health[8];
     uint32 present;
-    STEP steps[WINDOW];
+    STEP step;
     uint16 pickups, shots;
     uint16 sector_damage[22];
     uint8 sector_stage[22];
@@ -35,6 +38,7 @@ typedef struct
         uint16 elapsed, units, angle, delay;
         uint8 kind, state;
     } items[PICKUPS];
+    uint16 reserved;
 
     struct
     {
@@ -70,11 +74,42 @@ typedef struct
 } HEADER;
 
 sint32 online_applying;
-static HEADER state;
+static HEADER state, predictions[2];
+static uint32 urgent, last_members, last_prediction;
+
+/* use fixed record boundaries so unrelated objects can match a prediction */
+static uint32 world_record(const uint8 *data, uint32 size, uint32 offset, uint32 ordinal, uint32 *key)
+{
+    (void)data;
+    if (size != sizeof(HEADER) || offset >= size)
+        return 0;
+    /* keep each car out of prediction groups containing unrelated pickups or shots */
+    *key = ordinal * 16 + (ordinal & 7);
+    if (offset >= offsetof(HEADER, cars))
+    {
+        uint32 slot = (offset - offsetof(HEADER, cars)) / sizeof(state.cars[0]);
+        *key = ordinal * 16 + 8 + slot;
+        return sizeof(state.cars[0]);
+    }
+    if (offset >= offsetof(HEADER, missiles))
+        return sizeof(state.missiles[0]);
+    if (offset >= offsetof(HEADER, props))
+        return sizeof(state.props[0]);
+    if (offset >= offsetof(HEADER, items))
+    {
+        uint32 remaining = offsetof(HEADER, props) - offset;
+        return remaining < sizeof(state.items[0]) ? remaining : sizeof(state.items[0]);
+    }
+    if (offset < offsetof(HEADER, tokens))
+        return offsetof(HEADER, tokens) - offset;
+    if (offset < offsetof(HEADER, deaths))
+        return offsetof(HEADER, deaths) - offset;
+    return offsetof(HEADER, items) - offset;
+}
+static NET_SESSION_INPUT last_wire;
 static uint32 admitted_slots;
 static uint32 command, confirmed, target, epoch, rule, occupied, starting, ending, watching;
 static uint32 connections[8], controls[8], campaign_stage, last_packet;
-static uint32 ping[8], echoes[8];
 static uint32 goal, previous_keys, pause_choice;
 static sint32 paused, board, assigned, recovering, promoted;
 static char names[8][17];
@@ -130,7 +165,7 @@ static void bind_players(void)
         uint32 generation = net_session_connection(room, p->token);
         if (connections[slot] != generation)
         {
-            ping[slot] = echoes[slot] = 0;
+            urgent = 1;
             connections[slot] = generation;
         }
         if (connections[slot])
@@ -182,14 +217,17 @@ void online_setup(void)
         command = last_ack = roundtrip = target = 0;
         promoted = 0;
         memset(connections, 0, sizeof(connections));
-        memset(ping, 0, sizeof(ping));
-        memset(echoes, 0, sizeof(echoes));
         memset(sent_at, 0, sizeof(sent_at));
     }
     restoring = 0;
     paused = board = 0;
     previous_keys = pause_choice = watching = confirmed = ending = 0;
     memset(controls, 0, sizeof(controls));
+    last_wire = (NET_SESSION_INPUT){0};
+    net_session_events(room, world_record);
+    urgent = 1;
+    last_prediction = last_members = 0;
+    predictions[0].tick = predictions[1].tick = 0;
     confirmed = state.origin;
     assigned = host() && online_slot < state.count;
     starting = 1;
@@ -293,7 +331,7 @@ static void admit(void)
             }
             state.tokens[slot] = p->token;
             connections[slot] = net_session_connection(room, p->token);
-            controls[slot] = ping[slot] = echoes[slot] = 0;
+            controls[slot] = 0;
             admitted_slots |= 1u << slot;
             occupied |= 1u << slot;
             online_trace("assigned %u model %u", slot, state.choices[slot]);
@@ -327,6 +365,7 @@ void online_kill(GAME_OBJECT *car, GAME_OBJECT *attacker)
     uint32 dead = car->vehicle.actor;
     if (dead >= state.count)
         return;
+    urgent = 1;
     ++state.deaths[dead];
     if (!attacker || attacker->kind || attacker == car || attacker->vehicle.actor >= state.count)
         return;
@@ -422,6 +461,10 @@ static void capture(void)
     state.tick = confirmed;
     state.random = match_random_state();
     state.present = 0;
+    memset(state.items, 0, sizeof(state.items));
+    memset(state.cars, 0, sizeof(state.cars));
+    memset(state.health, 0, sizeof(state.health));
+    memset(state.centers, 0, sizeof(state.centers));
     state.pickups = state.shots = 0;
     for (uint32 i = 0; i < state.count; ++i)
     {
@@ -561,13 +604,42 @@ static void capture(void)
     }
 }
 
+static uint32 priority(void)
+{
+    uint32 value = state.present ^ (state.crown << 8);
+    for (uint32 i = 0; i < state.count; ++i)
+    {
+        value = value * 31 + state.scores[i];
+        value = value * 31 + state.deaths[i];
+        value = value * 31 + state.health[i];
+    }
+    return value;
+}
+
+static uint32 write_prediction(uint8 *data, uint32 size)
+{
+    if (size != sizeof(state))
+        return 0;
+    memcpy(data, &state, size);
+    return size;
+}
+
 static void publish(void)
 {
+    if (!urgent && !ending && !admitted_slots && last_members == occupied && confirmed % VERIFY_INTERVAL)
+        return;
     capture();
+    if (!urgent && !ending && !admitted_slots && last_members == occupied)
+        net_session_verify(room, confirmed, priority(), 2 * VERIFY_INTERVAL);
     sint32 result = net_session_state_publish(room, online_match, confirmed, (const uint8 *)&state, sizeof(state));
     if (result != NET_OK)
         online_trace("publish failed %d", result);
-    else if (admitted_slots)
+    else
+    {
+        urgent = 0;
+        last_members = occupied;
+    }
+    if (result == NET_OK && admitted_slots)
     {
         online_trace("published admission tick %u slots %u", confirmed, admitted_slots);
         admitted_slots = 0;
@@ -695,7 +767,7 @@ static sint32 correct(const HEADER *h, sint32 jump)
         o->pickup.kind = h->items[item++].kind;
         o->pickup.geometry = &terrain.pickup_meshes[o->pickup.kind];
     }
-    const STEP *last = &h->steps[(h->tick - 1) % WINDOW];
+    const STEP *last = &h->step;
     for (uint32 i = 0; i < state.count; i++)
     {
         if (match_settings.vehicle_types[i] != h->choices[i])
@@ -720,9 +792,8 @@ static sint32 correct(const HEADER *h, sint32 jump)
             v->health = h->health[i];
         v->freeze_timer = h->cars[i].freeze;
         if (jump)
-            hd_forget_object(car);
-        if (jump && (recovering || starting))
         {
+            hd_forget_object(car);
             memset(&v->input, 0, sizeof(v->input));
         }
         v->burning = h->cars[i].burning;
@@ -784,7 +855,7 @@ static sint32 correct(const HEADER *h, sint32 jump)
             }
         }
     }
-    if (jump && !restore_objects(h))
+    if (!restore_objects(h))
         return 0;
     objects_refresh_cells();
     state = *h;
@@ -797,11 +868,11 @@ static HEADER incoming;
 static sint32 receive(void)
 {
     NET_SESSION_STATE wire;
-    if (net_session_state_read(room, online_match, &wire) != NET_OK || wire.size < sizeof(HEADER))
+    if (net_session_state_read(room, online_match, &wire) != NET_OK || wire.tick <= target || wire.size != sizeof(HEADER))
         return 0;
     HEADER h;
     memcpy(&h, wire.data, sizeof(h));
-    if (h.magic != MAGIC || h.match != online_match || h.count != state.count || h.stage >= 8 || !h.tick || h.tick != wire.tick || h.origin >= h.tick || h.tick < target || (h.present >> h.count) || h.crown >= h.count || wire.size != sizeof(h) || h.tick < confirmed || h.pickups > PICKUPS || h.shots > SHOTS)
+    if (h.reserved || h.magic != MAGIC || h.match != online_match || h.count != state.count || h.stage >= 8 || !h.tick || h.tick != wire.tick || h.origin >= h.tick || (h.present >> h.count) || h.crown >= h.count || h.pickups > PICKUPS || h.shots > SHOTS)
         return 0;
     if (online_slot >= h.count || h.tokens[online_slot] != lobby->token || !h.generations[online_slot] || h.generations[online_slot] != net_session_connection(room, lobby->token))
         return 0;
@@ -822,14 +893,12 @@ static sint32 receive(void)
         if (h.items[i].kind >= 17 || h.items[i].state > PICKUP_ACTIVE)
             return 0;
     }
-    for (uint32 i = 0; i < WINDOW; ++i)
     {
-        const STEP *step = &h.steps[i];
+        const STEP *step = &h.step;
         if (step->reserved || ((step->active | step->analog) >> h.count) || (step->humans & ~step->active))
             return 0;
     }
-    if (h.tick > target)
-        last_packet = (uint32)xport_frame();
+    last_packet = (uint32)xport_frame();
     target = h.tick;
     incoming = h;
     uint32 ack = online_slot < 8 ? wire.source[online_slot] : 0;
@@ -917,7 +986,7 @@ static uint32 outcome(void)
 
 static void record(const NET_SESSION_FRAME *frame)
 {
-    STEP *step = &state.steps[confirmed % WINDOW];
+    STEP *step = &state.step;
     memset(step, 0, sizeof(*step));
     step->humans = (uint8)occupied;
     step->active = (uint8)((lobby->room.settings.fill_bots || rule == CAMPAIGN) ? (1u << state.count) - 1 : occupied);
@@ -932,50 +1001,51 @@ static void record(const NET_SESSION_FRAME *frame)
     apply(step);
 }
 
-static void commit(sint32 jump)
+static void commit(void)
 {
-    confirmed = jump ? target : confirmed + 1;
-    if (confirmed == target)
+    const HEADER *predicted = &predictions[(target / VERIFY_INTERVAL) & 1];
+    if (!recovering && !starting && predicted->tick == target && !memcmp(predicted, &incoming, sizeof(incoming)))
     {
-        last_packet = (uint32)xport_frame();
-        online_applying = jump;
-        sint32 restored = correct(&incoming, jump);
-        online_applying = 0;
-        if (!restored)
+        net_session_state_applied(room, target);
+        return;
+    }
+    predictions[0].tick = predictions[1].tick = 0;
+    uint32 local_buttons = controls[online_slot];
+    confirmed = target;
+    online_applying = 1;
+    sint32 restored = correct(&incoming, recovering || starting);
+    online_applying = 0;
+    if (!restored)
+    {
+        online_trace("world restore failed at %u", confirmed);
+        online_leave();
+        return;
+    }
+    assigned = 1;
+    if (!recovering && !starting)
+        controls[online_slot] = local_buttons;
+    match_iteration = confirmed - state.origin;
+    if (recovering || starting)
+    {
+        frame_render.cameras[0].reset = 1;
+        hud_reset_messages();
+        memset(sent_at, 0, sizeof(sent_at));
+        last_ack = command;
+        roundtrip = 0;
+        for (uint32 i = 0; i < state.count; ++i)
         {
-            online_trace("world restore failed at %u", confirmed);
-            online_leave();
-            return;
+            PAD_INPUT *pad = &pad_inputs[online_index(i)];
+            pad->previous = pad->buttons = (uint16)controls[i];
+            pad->pressed = pad->released = 0;
         }
-        assigned = 1;
-        if (jump)
-        {
-            match_iteration = confirmed - state.origin;
-            frame_render.cameras[0].reset = 1;
-            if (recovering || starting)
-            {
-                hud_reset_messages();
-                memset(echoes, 0, sizeof(echoes));
-                memset(ping, 0, sizeof(ping));
-                memset(sent_at, 0, sizeof(sent_at));
-                last_ack = command;
-                roundtrip = 0;
-                for (uint32 i = 0; i < state.count; ++i)
-                {
-                    PAD_INPUT *pad = &pad_inputs[online_index(i)];
-                    pad->previous = pad->buttons = (uint16)controls[i];
-                    pad->pressed = pad->released = 0;
-                }
-                online_trace("checkpoint tick %u size %u generation %u shots %u", confirmed, (uint32)sizeof(incoming), state.generations[online_slot], state.shots);
-            }
-        }
-        net_session_state_applied(room, confirmed);
-        recovering = 0;
-        if (promoted)
-        {
-            command = confirmed;
-            promoted = 0;
-        }
+        online_trace("checkpoint tick %u size %u generation %u shots %u", confirmed, (uint32)sizeof(incoming), state.generations[online_slot], state.shots);
+    }
+    net_session_state_applied(room, confirmed);
+    recovering = 0;
+    if (promoted)
+    {
+        command = confirmed;
+        promoted = 0;
     }
 }
 
@@ -1031,7 +1101,7 @@ sint32 online_begin(void)
     local_input(&input);
     if (!online_match)
         return 0;
-    if (lobby->finished && (host() || confirmed >= lobby->finished))
+    if (lobby->finished && (host() || target >= lobby->finished))
     {
         online_result();
         return 0;
@@ -1045,113 +1115,102 @@ sint32 online_begin(void)
     {
         epoch = lobby->room.directory.epoch;
         command = last_ack = 0;
-        target = confirmed;
+        last_wire = (NET_SESSION_INPUT){0};
+        target = last_prediction = 0;
+        predictions[0].tick = predictions[1].tick = 0;
+        urgent = 1;
         admitted_slots = 0;
         promoted = host();
         recovering = 1;
         online_trace("epoch %u host %d", epoch, host());
     }
+    if (online_slot >= state.count || !(lobby->loaded & (1u << online_slot)))
+        return 0;
+    if (!host() || promoted)
+    {
+        sint32 fresh = receive();
+        if (match_settings.flow.requested_mode)
+            return 0;
+        if (fresh)
+        {
+            sint32 resuming = recovering || starting;
+            commit();
+            if (!online_match)
+                return 0;
+            if (resuming || lobby->finished)
+            {
+                starting = 0;
+                observe();
+                return 2;
+            }
+        }
+        else if (promoted && !confirmed)
+            promoted = recovering = 0;
+        else if (recovering || !assigned)
+            return 0;
+    }
     if (host())
     {
-        if (promoted)
-        {
-            if (receive() && target == confirmed)
-            {
-                net_session_state_applied(room, confirmed);
-                promoted = recovering = 0;
-                command = confirmed;
-            }
-            else if (!confirmed && !target)
-                promoted = recovering = 0;
-        }
         if (net_session_handoff_wait(room, xport_frame()))
             return 0;
-        if (!promoted)
-            admit();
+        admit();
     }
-    else
-    {
-        if (online_slot >= state.count || !(lobby->loaded & (1u << online_slot)))
-            return 0;
-        sint32 fresh = receive();
-        if ((!assigned || recovering) && (!fresh || target <= confirmed))
-            return 0;
-    }
-    if (online_slot >= state.count || match_settings.flow.requested_mode)
-        return 0;
-    sint32 awaiting = !host() && (!assigned || recovering);
-    if (!awaiting)
-        starting = 0;
-    for (uint32 i = 0; i < state.count; i++)
-    {
-        if (i == online_slot || !(occupied & (1u << i)) || (!host() && state.tokens[i] != lobby->room.directory.host))
-            continue;
-        if (echoes[i] && net_session_command_send(room, state.tokens[i], online_match, echoes[i], 2, online_match) == NET_OK)
-            echoes[i] = 0;
-        if (command % 60 == 10)
-            net_session_command_send(room, state.tokens[i], online_match, (uint32)xport_frame(), 1, online_match);
-    }
+    starting = 0;
     if (host() && !promoted && ending)
     {
         publish();
         finish(ending - 1);
         return 0;
     }
-    if (!awaiting && !promoted && !lobby->finished)
-    {
-        NET_SESSION_FRAME frame;
-        if (net_session_step(room, online_match, command + 1, &input, &frame) != NET_OK)
-            return 0;
-        ++command;
-        sent_at[command % 128] = (uint32)xport_frame();
-        if (host())
-        {
-            record(&frame);
-            return 1;
-        }
-    }
-    if ((!host() || promoted) && target > confirmed && (!assigned || recovering || target - confirmed > WINDOW || memcmp(state.choices, incoming.choices, sizeof(state.choices))))
-    {
-        commit(1);
-        if (!online_match)
-            return 0;
-        starting = 0;
-        observe();
-        return 2;
-    }
-    if (confirmed >= target)
+    NET_SESSION_FRAME frame;
+    /* sample replaceable axes on the fixed step clock, never delay a button edge */
+    NET_SESSION_INPUT wire = input;
+    if (command && (command + 1) % AXIS_INTERVAL && input.type == last_wire.type &&
+        input.buttons == last_wire.buttons && input.raw_buttons == last_wire.raw_buttons)
+        wire.axes = last_wire.axes;
+    if (lobby->finished || net_session_step(room, online_match, command + 1, &wire, &frame) != NET_OK)
         return 0;
-    /* replay only short gaps between adjacent snapshots */
-    while (confirmed + 1 < target)
-    {
-        apply(&incoming.steps[confirmed % WINDOW]);
-        objects_update();
-        world_animate_texture();
-        hud_tick_messages();
-        ++match_iteration;
-        ++confirmed;
-    }
-    apply(&incoming.steps[confirmed % WINDOW]);
+    last_wire = wire;
+    frame.commands[online_slot] = input;
+    ++command;
+    sent_at[command % 128] = (uint32)xport_frame();
+    record(&frame);
     return 1;
 }
 
 void online_end(void)
 {
-    if (host() && !promoted)
+    ++confirmed;
+    if (host())
     {
-        ++confirmed;
         ending = outcome();
         publish();
         if (ending)
             finish(ending - 1);
     }
-    else
+    else if (!last_prediction || (!(confirmed % VERIFY_INTERVAL) && confirmed > last_prediction))
     {
-        commit(0);
-        if (!online_match)
-            return;
+        capture();
+        net_session_verify(room, confirmed, priority(), 0);
+        if (net_session_predict(room, online_match, confirmed, sizeof(state), write_prediction) == NET_OK)
+        {
+            predictions[(confirmed / VERIFY_INTERVAL) & 1] = state;
+            last_prediction = confirmed;
+        }
     }
+    net_session_flush(room);
     observe();
+    #ifndef AP_WEB
+    if (confirmed % 15 == 0 && getenv("TM3_ONLINE_TRACE"))
+    {
+        for (uint32 i = 0; i < state.count; ++i)
+        {
+            NET_STATS stats;
+            if (i != online_slot && state.tokens[i] && net_session_peer_stats(room, state.tokens[i], &stats) == NET_OK)
+                online_trace("meter %u %u %u %d %u", confirmed, (uint32)stats.sent_bytes, (uint32)stats.sent_messages, stats.relay, controls[i]);
+        }
+    }
+    #endif
     if (confirmed == 1 || confirmed % 60 == 0)
     {
         for (uint32 i = 0; i < state.count && i < 2; ++i)
@@ -1161,22 +1220,6 @@ void online_end(void)
                 online_trace("actor %u model %u pad %u camera %d", i, car->vehicle.type, car->vehicle.player, car == frame_render.cameras[0].vehicle);
         }
         online_trace("tick %u owner %d slot %u cars %u camera %u cmd %u ack %u rng %u", confirmed, host(), online_slot, match_settings.registry.count, watching, command, last_ack, match_random_state());
-    }
-}
-
-/* the reliable echo is independent of the command ACK delay */
-void online_echo(uint32 token, uint32 tick, uint32 word, uint32 check)
-{
-    if (!online_match || check != online_match || !tick)
-        return;
-    for (uint32 i = 0; i < state.count; i++)
-    {
-        if (state.tokens[i] != token || !connections[i])
-            continue;
-        if (word == 1)
-            echoes[i] = tick;
-        else if (word == 2 && (uint32)xport_frame() - tick < 600)
-            ping[i] = ((uint32)xport_frame() - tick) * 1000 / 60;
     }
 }
 
@@ -1219,12 +1262,13 @@ void online_hud(void)
         online_line(108, 1, "CONNECTION INTERRUPTED");
     else if (board)
     {
-        online_line(26, 1, "%s  K  D  MS", rules[rule]);
+        online_line(26, 1, "%s  K  D", rules[rule]);
         for (uint32 i = 0; i < state.count; i++)
         {
-            online_line(48 + i * 16, i == online_slot, "%s%.12s  %d  %u  %u", rule == JUGGERNAUT && state.crown == i ? "*" : "", names[i], state.scores[i], state.deaths[i], ping[i]);
+            online_line(48 + i * 16, i == online_slot, "%s%.12s  %d  %u", rule == JUGGERNAUT && state.crown == i ? "*" : "", names[i], state.scores[i], state.deaths[i]);
         }
-        online_line(193, 0, "INPUT ACK  %u MS", roundtrip);
+        if (!host() && roundtrip)
+            online_line(193, 0, "INPUT ACK  %u MS", roundtrip);
     }
     else
     {

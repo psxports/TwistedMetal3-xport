@@ -32,7 +32,6 @@ void online_setup(void);
 void online_loaded(void);
 sint32 online_begin(void);
 void online_end(void);
-void online_echo(uint32 token, uint32 tick, uint32 word, uint32 check);
 void online_hud(void);
 void online_leave(void);
 void online_result(void);
